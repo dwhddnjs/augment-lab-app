@@ -1,6 +1,6 @@
 # Android (Kotlin + Jetpack Compose) 작업 표
 
-**iOS W3(I-44)까지 끝난 뒤 시작한다.** 작업 파일(`android/A-xx-*.md`)은 A-00에서 만든다.
+**iOS W3(I-44)까지 끝난 뒤 시작한다.** 작업 파일(`android/A-xx-*.md`)은 A-00이 iOS 작업 파일에서 만들었다(I-04c·I-41-0x는 없음 — I-41-0x 수정은 해당 A 작업의 "iOS 교훈"에 넣었다). 플랫폼 차이는 `spec/android-mapping.md`.
 - 템플릿·규칙은 iOS와 같다.
 - iOS에서 나온 승격 후보·진행 기록의 교훈을 반영해 범위를 다시 다듬는다.
 - 동작 명세는 `spec/`를 그대로 쓴다.
@@ -11,7 +11,7 @@
 **ID·버전**
 - `applicationId = "com.porcana"` — Play 리스팅을 이어받으므로 **영구 고정**. 바꾸면 새 앱이 된다.
 - `namespace = "com.augmentlab"` — 코드 패키지 이름. applicationId와 따로 둔다.
-- minSdk 26, targetSdk 36(2026-08-31부터 Play 필수), compileSdk 36
+- minSdk 26, targetSdk 36(2026-08-31부터 Play 필수), compileSdk 37.2(Compose BOM 2026.11이 요구 — A-00)
 - versionCode는 porcana의 현재 값보다 커야 한다(`porcana-to-augmentlab.md` §0). versionName 2.0.0
 
 **구성**
@@ -20,7 +20,7 @@
   - UI: `com.augmentlab.ui.*`, `com.augmentlab.feature.*`
 - 의존성(A-00에서만 추가): Compose BOM + Material3(기반 컴포넌트만), Navigation Compose(type-safe), kotlinx.serialization, Coil 3, PostHog Android, Sentry Android, Play In-App Review
 - 저장: SharedPreferences(작은 값), 앱 파일(`builds:v1`) — 키 이름은 iOS·RN과 같다(백업 호환)
-- 데이터 JSON: `sourceSets.main.assets.srcDirs`로 `src/features/*/data`와 `src/lib/version.json`을 연결한다(복사하지 않음)
+- 데이터 JSON: 빌드 태스크 `copyDataJson`이 `src/features/*/data/*.json`과 `src/lib/version.json`을 `assets/data/`로 넣는다(`src/lib`에 TS 파일이 섞여 있어 srcDirs로는 못 고른다 — A-00)
 - 아이콘: RN의 `MaterialCommunityIcons.ttf`·`MaterialIcons.ttf`와 glyphmap. SF Symbol 자리는 A-00 매핑표의 Material 아이콘으로.
 
 **디자인**

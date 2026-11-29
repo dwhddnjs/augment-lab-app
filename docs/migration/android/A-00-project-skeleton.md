@@ -2,7 +2,7 @@
 id: A-00
 title: 프로젝트 골격 + Android 작업 파일
 wave: W0
-status: todo
+status: done
 depends: I-44
 owns: native/android/, docs/migration/android/, docs/migration/spec/android-mapping.md
 stubs: native/android/app/src/main/java/com/augmentlab/app/shell/MainActivity.kt (→ A-06a)
@@ -31,13 +31,13 @@ ios: docs/migration/ios/I-00-project-skeleton.md
 - [x] `native/android/Makefile` — `build`(assembleDebug) · `test`(testDebugUnitTest) · `release`(bundleRelease) · `clean`
 - [x] 진입점 스텁 `app/shell/MainActivity.kt`: edge-to-edge + "Augment Lab" 텍스트 (A-06a가 넘겨받는다)
 - [x] `docs/migration/spec/android-mapping.md` — 패키지 경로, 아이콘, glass 폴백, 시트, 뒤로가기, edge-to-edge, 회전, 백업, 햅틱
-- [ ] Android 작업 파일 `docs/migration/android/A-xx-*.md` 생성 (iOS 작업 파일을 경로 매핑하고 iOS 교훈을 붙인다)
+- [x] Android 작업 파일 `docs/migration/android/A-xx-*.md` 생성 (iOS 작업 파일을 경로 매핑하고 iOS 교훈을 붙인다)
 
 ## 완료 기준
-- [ ] `make -C native/android build` 통과
-- [ ] `make -C native/android test` 통과
-- [ ] `bash docs/migration/status.sh` 에 A-xx가 보인다
-- [ ] frontmatter `status: done`, 아래 진행 기록 작성 → 커밋 → push → `gh pr create --base dev`
+- [x] `make -C native/android build` 통과
+- [x] `make -C native/android test` 통과
+- [x] `bash docs/migration/status.sh` 에 A-xx가 보인다
+- [x] frontmatter `status: done`, 아래 진행 기록 작성 → 커밋 → push → `gh pr create --base dev`
 
 ## 사용자 확인 (사용자가 에뮬레이터에서 보고 체크)
 - [ ] Android Studio로 `native/android`가 열리고 에뮬레이터에 빈 앱이 뜬다
@@ -49,3 +49,16 @@ ios: docs/migration/ios/I-00-project-skeleton.md
 
 ## 진행 기록
 <!-- 세션마다 아래에 추가: ### YYYY-MM-DD · 한 일 / 다음 단계 / 주의점 -->
+
+### 2026-11-30 · A-00 완료
+- **한 일**
+  - Gradle 9.9.3 wrapper, AGP 9.5.3(내장 Kotlin) + Kotlin 2.4.21 Compose·serialization 플러그인, Sentry Gradle 6.28.0(업로드 꺼 둠). 라이브러리: Compose BOM 2026.11.01, activity 1.13.0, lifecycle 2.11.1, navigation 2.10.2, serialization 1.13.0, Coil 3.6.3, PostHog 4.1.0, Sentry 8.66.0, review-ktx 2.0.2.
+  - compileSdk 37.2: 최신 Compose가 37.1 이상을 요구한다. 로컬 SDK에 `platforms;android-37.2`를 설치했다. targetSdk는 36 그대로.
+  - 데이터 JSON: `copyDataJson` 태스크가 assets에 넣는다. `src/lib`에 TS가 섞여 있어 srcDirs는 못 쓴다.
+  - 이미지 42개 + `brand_logo` + `ic_launcher_foreground`, 폰트 2개, glyphmap 2개.
+  - 작업 파일: iOS 파일에서 스크립트로 43개를 만들고 A-45·A-46은 손으로 썼다. 빠진 것: I-00(이 작업), I-04c(이관 없음 → A-45), I-41-0x(해당 A 작업의 "iOS 교훈"에 넣음). A-42·A-43·A-44 체크리스트는 Android에 맞게 다시 썼다. iOS 승격 후보에 따라 A-14에 A-11, A-22에 A-06a 의존을 더했다.
+- **확인**: `make -C native/android build`·`test` 통과. `assembleRelease`(R8, 서명 없음)도 통과. APK 확인: `com.porcana` 2.0.0 (1), target 36, ko 라벨 `증강 연구소`, `assets/data/` 15개.
+- **주의점**
+  - versionCode는 아직 1이다. porcana 현재 값을 못 읽었다(`porcana-app`에 node_modules가 없다). A-43에서 §0 값 + 1로 바꾼다.
+  - 생성된 작업 파일의 체크리스트는 iOS 문장 그대로다. 각 작업을 시작할 때 Compose 기준으로 고쳐 쓴다.
+- **사용자가 볼 것**: Android Studio로 `native/android`를 열어 에뮬레이터 실행(위 사용자 확인 3줄).
