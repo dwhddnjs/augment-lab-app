@@ -13,6 +13,6 @@ class RgbaTest {
     }
 
     @Test fun rejectsTypos() {
-        for (bad in listOf("#0E0F1", "0E0F12", "#GGGGGG", "rgba(1,2,3)", "rgb(1,2,3)", "", "#-0E0F1")) assertNull(bad, Rgba.parse(bad))
+        for (bad in listOf("#0E0F1", "0E0F12", "#GGGGGG", "rgba(1,2,3)", "rgb(1,2,3)", "", "#+0E0F12F")) assertNull(bad, Rgba.parse(bad))
     }
 }

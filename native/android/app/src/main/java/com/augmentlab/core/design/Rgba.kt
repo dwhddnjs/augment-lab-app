@@ -10,8 +10,8 @@ data class Rgba(val r: Float, val g: Float, val b: Float, val a: Float = 1f) {
             val t = s.trim()
             if (t.startsWith("#")) {
                 val hex = t.drop(1)
-                if (hex.length != 6 && hex.length != 8) return null
-                val v = hex.toLongOrNull(16) ?: return null
+                if (hex.length != 6 && hex.length != 8 || !hex.all { it in "0123456789abcdefABCDEF" }) return null
+                val v = hex.toLong(16)
                 val n = if (hex.length == 8) v else (v shl 8) or 0xFF
                 return Rgba(ch(n shr 24), ch(n shr 16), ch(n shr 8), ch(n))
             }
