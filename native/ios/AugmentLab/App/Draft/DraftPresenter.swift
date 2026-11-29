@@ -19,13 +19,10 @@ final class DraftPresenter {
     /// 표시할 화면에 루트 환경(`appEnvironment(router)`)을 다시 넣을 때 쓴다.
     @ObservationIgnored unowned let router: Router
     @ObservationIgnored private weak var host: DraftHostingController?
-    /// 닫는 중 — 드래프트를 바탕색으로 덮었다(회전이 보이지 않게)
-    private(set) var covered = false
+    @ObservationIgnored private var closing = false
 
     /// 칼바람 위에 아이템을 덮는 페이드 (RN 모달 'fade' ≈ UIKit crossDissolve)
     private static let stackFade = Animation.easeInOut(duration: 0.3)
-    /// 닫기 전 드래프트를 덮는 페이드
-    private static let coverFade = Animation.easeIn(duration: 0.2)
 
     init(router: Router) { self.router = router }
 
@@ -44,20 +41,18 @@ final class DraftPresenter {
 
     // MARK: CloseDraft가 쓴다
 
-    /// 닫는다: ① 드래프트를 바탕색으로 덮고 ② 덮인 채 애니메이션 없이 세로로 돌리고 ③ 페이드로 닫는다.
-    /// 예전엔 회전을 닫는 전환에 맡겨 iOS가 창을 90° 돌리는 모습이 보였고(세로 홈·빌드 상세가 돌아 들어옴),
-    /// 그 회전에 탭바가 다시 배치되며 깜빡였다. 이제 닫는 전환엔 방향 변화가 없다.
+    /// 닫는다: ① 지금 화면의 정지 사진을 위 창에 깔고 ② 그 밑에서 시트·드래프트를 애니메이션 없이 닫고 세로로 돌린 뒤
+    /// ③ 사진을 페이드로 걷는다(`DraftCloseCover`). 도는 모습도 빈 화면도 없이 드래프트 → 빌드 상세(홈)로 겹쳐 바뀐다.
+    /// - 회전을 닫는 전환에 맡기면 iOS가 창을 90° 돌리는 모습이 보였고, 바탕색으로 덮고 돌리면 검은 화면이 0.6초 보였다.
+    /// - 드래프트가 떠 있는 동안(fullScreen) 루트는 창에서 빠져 있다. 그때 돌리면 돌아온 홈의 큰 제목이 본문에 겹쳤다
+    ///   → 먼저 닫아 루트를 창에 붙인 뒤 돌린다(닫힘 → `didClose` → `OrientationLock.release`).
+    /// - 시트 상태는 닫힘이 끝난 뒤 맞춘다(먼저 바꾸면 SwiftUI가 진행 중인 닫힘을 다시 건드린다).
     func close() {
-        guard let host, !covered, let root = Self.rootViewController() else { return }
-        withAnimation(Self.coverFade) { covered = true } completion: { [weak self] in
-            host.rotateToPortrait { self?.dismissAll(root) }
-        }
-    }
-
-    /// 시트·드래프트를 한 묶음으로 닫는다 — 루트에서 닫아 그 사이 시트가 비치지 않게 한다.
-    /// SwiftUI가 들고 있는 시트 상태는 닫힘이 끝난 뒤 맞춘다(먼저 바꾸면 SwiftUI가 진행 중인 닫힘을 다시 건드린다).
-    private func dismissAll(_ root: UIViewController) {
-        root.dismiss(animated: true) { [router] in
+        // 루트 뷰는 드래프트 밑에서 창에서 빠져 있다 → 창은 장면에서 찾는다
+        guard host != nil, !closing, let window = Self.keyWindow(), let root = window.rootViewController else { return }
+        closing = true
+        DraftCloseCover.show(over: window)
+        root.dismiss(animated: false) { [router] in
             var noAnimation = Transaction()
             noAnimation.disablesAnimations = true
             withTransaction(noAnimation) { router.sheet = nil }
@@ -76,7 +71,7 @@ final class DraftPresenter {
     // MARK: 내부
 
     private func present(_ draft: Draft?, items: ItemSelectParams?) {
-        guard host == nil, let root = Self.rootViewController() else { return }
+        guard host == nil, let root = Self.keyWindow()?.rootViewController else { return }
         var top = root
         while let next = top.presentedViewController, !next.isBeingDismissed { top = next }
 
@@ -98,15 +93,15 @@ final class DraftPresenter {
     private func didClose() {
         host = nil
         items = nil
-        covered = false
+        closing = false
         screenName = nil
         OrientationLock.release()
     }
 
-    private static func rootViewController() -> UIViewController? {
+    private static func keyWindow() -> UIWindow? {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         let scene = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
-        return scene?.keyWindow?.rootViewController
+        return scene?.keyWindow
     }
 }
 
@@ -119,42 +114,11 @@ private extension Draft {
     }
 }
 
-/// 떠 있는 동안 가로(`OrientationLock.mask`). 띄우는 전환이 회전을 함께 하고, 닫기 전엔 `rotateToPortrait`로 직접 돈다.
+/// 떠 있는 동안 가로(`OrientationLock.mask`). 띄우는 전환이 회전을 함께 한다. 닫을 땐 `DraftPresenter.close`가 돌린다.
 private final class DraftHostingController: UIHostingController<AnyView> {
     var onDisappear: (() -> Void)?
-    /// 애니메이션 없는 세로 회전이 끝나면 부른다(한 번)
-    private var onRotated: (() -> Void)?
 
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask { OrientationLock.mask }
-
-    /// 덮인 상태에서 세로로 돈다. 회전 애니메이션은 끈다 — 덮개 뒤라 보이지 않아도 창이 도는 모서리는 보인다.
-    func rotateToPortrait(then done: @escaping () -> Void) {
-        OrientationLock.set(.portrait)
-        guard let scene = view.window?.windowScene, view.bounds.width > view.bounds.height else { return done() }
-        onRotated = done
-        setNeedsUpdateOfSupportedInterfaceOrientations()
-        scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { _ in
-            DispatchQueue.main.async { [weak self] in self?.finishRotation() }
-        }
-        // ponytail: 회전 소식이 안 오면 1초 뒤 그냥 닫는다(덮개에 갇히지 않게)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.finishRotation() }
-    }
-
-    override func viewWillTransition(to size: CGSize, with coordinator: any UIViewControllerTransitionCoordinator) {
-        guard onRotated != nil else { return super.viewWillTransition(to: size, with: coordinator) }
-        UIView.setAnimationsEnabled(false)
-        super.viewWillTransition(to: size, with: coordinator)
-        coordinator.animate(alongsideTransition: nil) { [weak self] _ in
-            UIView.setAnimationsEnabled(true)
-            self?.finishRotation()
-        }
-    }
-
-    private func finishRotation() {
-        guard let done = onRotated else { return }
-        onRotated = nil
-        done()
-    }
 
     // 위에 뜨는 건 확인창뿐이라(이 화면을 가리지 않는다) 사라짐 = 닫힘이다.
     override func viewDidDisappear(_ animated: Bool) {
@@ -180,9 +144,6 @@ private struct DraftStack: View {
             if let items = presenter.items {
                 layer(ItemSelectScreen(params: items)).transition(.opacity)
             }
-            if presenter.covered {
-                palette.surface.base.ignoresSafeArea().transition(.opacity)
-            }
         }
     }
 
@@ -191,5 +152,68 @@ private struct DraftStack: View {
         screen
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(palette.surface.base)
+    }
+}
+
+/// 드래프트를 닫는 동안 화면을 그대로 붙잡는 정지 사진 — 앱 창 바로 위의 별도 창.
+/// 떠 있는 동안 UIKit 애니메이션을 꺼서 밑에서 일어나는 닫힘·회전이 순간에 끝나게 한다(회전 요청 전에 꺼야 창 회전까지 꺼진다).
+/// 세로가 되면 사진을 반대로 돌려 화면엔 그대로 보이게 하고, 회전이 끝나면 애니메이션을 켜고 페이드로 걷힌다.
+private final class DraftCloseCover: UIViewController {
+    private let photo: UIView
+    /// 가로 화면을 세로 창에서 같은 자리에 그리는 각 — 가로일 때 화면이 기기 기준으로 돌아 있던 만큼
+    private let turn: CGFloat
+    /// 걷힐 때까지 창이 이 컨트롤러를 붙잡고, 컨트롤러가 창을 붙잡는다(걷히면 끊는다)
+    private var window: UIWindow?
+
+    static func show(over source: UIWindow) {
+        guard let scene = source.windowScene, let photo = source.snapshotView(afterScreenUpdates: false) else { return }
+        let cover = DraftCloseCover(photo: photo, turn: scene.interfaceOrientation == .landscapeLeft ? -.pi / 2 : .pi / 2)
+        let window = UIWindow(windowScene: scene)
+        window.windowLevel = UIWindow.Level(source.windowLevel.rawValue + 1)
+        window.rootViewController = cover
+        window.isHidden = false
+        cover.window = window
+        UIView.setAnimationsEnabled(false)
+        // ponytail: 회전 소식이 안 오면 1초 뒤 그냥 걷는다(사진에 갇히지 않게, 애니메이션도 다시 켠다)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak cover] in cover?.fadeOut() }
+    }
+
+    private init(photo: UIView, turn: CGFloat) {
+        self.photo = photo
+        self.turn = turn
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func loadView() {
+        view = UIView()
+        view.addSubview(photo)
+    }
+
+    override var prefersStatusBarHidden: Bool { true }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        let turned = (view.bounds.width > view.bounds.height) != (photo.bounds.width > photo.bounds.height)
+        photo.transform = turned ? CGAffineTransform(rotationAngle: turn) : .identity
+        photo.center = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
+    }
+
+    override func viewWillTransition(to size: CGSize, with coordinator: any UIViewControllerTransitionCoordinator) {
+        super.viewWillTransition(to: size, with: coordinator)
+        coordinator.animate(alongsideTransition: nil) { [weak self] _ in self?.fadeOut() }
+    }
+
+    private func fadeOut() {
+        guard let window else { return }
+        self.window = nil
+        UIView.setAnimationsEnabled(true)
+        UIView.animate(withDuration: 0.3, delay: 0, options: .curveEaseInOut) {
+            window.alpha = 0
+        } completion: { _ in
+            window.isHidden = true
+            window.rootViewController = nil
+        }
     }
 }
