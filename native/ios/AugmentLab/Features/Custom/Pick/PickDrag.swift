@@ -20,7 +20,8 @@ enum DragPayload {
 /// - `boundary` = 본문 왼쪽 끝(global x) + `leftWidth(bodyWidth:)` — 좌우 폭과 경계를 같은 숫자에서 낸다.
 /// - 패널은 `dropping`만 읽는다(경계를 넘나들 때만 바뀐다 → 매 프레임 다시 그리지 않는다).
 /// - 화면 맨 위에 `PickGhost(drag:)`를 얹는다(그리드 안에 두면 왼쪽 패널 경계에서 잘린다).
-/// 좌표는 모두 global(윈도) — UIKit 제스처가 윈도 좌표를 준다.
+/// 좌표는 모두 SwiftUI global = 드래프트 호스팅 뷰 기준. 윈도 기준이 아니다 — 세로 앱 위에 가로 전용 화면을 띄워
+/// 윈도는 세로 좌표로 남는다(윈도 좌표를 쓰면 축이 90° 돌아 고스트가 엉뚱하게 가고 드롭이 안 된다).
 @MainActor @Observable
 final class PickDrag {
     /// 좌:우 = 6.5:4.5 → 합 11. 드롭 판정 경계도 이 비율에서 나온다.
@@ -157,7 +158,8 @@ private struct LongPressDrag: UIViewRepresentable {
         init(_ parent: LongPressDrag) { self.parent = parent }
 
         @objc func handle(_ press: UILongPressGestureRecognizer) {
-            let point = press.location(in: nil)
+            // SwiftUI `.global`과 같은 공간 = 이 뷰를 품은 뷰컨트롤러(드래프트 호스팅)의 뷰
+            let point = press.location(in: press.view?.owningViewController?.view)
             switch press.state {
             case .began: parent.onBegan(point)
             case .changed: parent.onMoved(point)
@@ -165,5 +167,11 @@ private struct LongPressDrag: UIViewRepresentable {
             default: parent.onEnded(nil)
             }
         }
+    }
+}
+
+private extension UIView {
+    var owningViewController: UIViewController? {
+        sequence(first: self as UIResponder, next: \.next).lazy.compactMap { $0 as? UIViewController }.first
     }
 }
