@@ -2,7 +2,7 @@ import SwiftUI
 
 /// 드래프트 닫기 계약 (app-shell §3, RN `useCloseDraft`). 칼바람·아이템·커스텀이 같이 쓴다.
 /// 드래프트 화면은 `router.closeDraft.openBuild(id)` / `.confirmExit(...)`만 부른다.
-/// 회전은 `DraftPresenter.close`가 바탕으로 덮은 뒤 애니메이션 없이 한다 — 도는 모습이 보이지 않는다.
+/// 회전은 `DraftPresenter.close`가 정지 사진 밑에서 애니메이션 없이 한다 — 도는 모습도 빈 화면도 보이지 않는다.
 @MainActor
 struct CloseDraft {
     let router: Router
