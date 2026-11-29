@@ -37,7 +37,7 @@ PostHog·Sentry를 RN과 같은 설정·같은 화면 이름으로 연결한다.
 
 ## 승격 후보
 <!-- 공용 파일(다른 작업 소유)을 바꿔야 했던 것. 임시로 자기 폴더에 구현하고 여기에 적는다. -->
-- **`AndroidManifest.xml`에 Sentry 자동 초기화 끄기 (중요 — 시작 시 크래시 가능)**
+- ✅ 반영됨(2026-11-30, `native/promote-manifest`) — **`AndroidManifest.xml`에 Sentry 자동 초기화 끄기 (중요 — 시작 시 크래시 가능)**
   - `sentry-android`가 `SentryInitProvider`를 manifest에 넣어 앱 시작 때 자동으로 초기화한다. manifest에 `io.sentry.dsn`이 없으면 DSN이 null인 채 `Sentry.init`이 `IllegalArgumentException("DSN is required…")`을 던지고, `SentryAndroid.init`은 이 예외를 잡지 않는다(8.66.0 바이트코드로 확인, 실기기 실행은 안 함). 디버그·릴리스 모두 해당된다.
   - 고칠 것: `<application>` 안에 `<meta-data android:name="io.sentry.auto-init" android:value="false" />` 한 줄. 그러면 `Analytics.start()`의 수동 초기화만 남는다.
   - manifest는 소유 작업이 없다(A-00 완료). 짧은 직렬 작업으로 반영하거나 A-06a에 맡긴다.

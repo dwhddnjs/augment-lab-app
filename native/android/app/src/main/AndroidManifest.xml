@@ -10,11 +10,16 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.AugmentLab">
 
-        <!-- 회전은 코드에서(requestedOrientation): 기본 세로, 드래프트만 가로. configChanges로 Activity 재생성을 막는다. -->
+        <!-- Sentry는 Analytics.start()에서 수동 초기화한다. 자동 초기화는 DSN 없이 돌아 IllegalArgumentException을 던진다(A-07). -->
+        <meta-data android:name="io.sentry.auto-init" android:value="false" />
+
+        <!-- 회전은 코드에서(requestedOrientation): 기본 세로, 드래프트만 가로. configChanges로 Activity 재생성을 막는다.
+             singleTask: 딥링크가 Activity를 새로 쌓지 않고 onNewIntent로 들어온다(A-06a). -->
         <activity
             android:name=".app.shell.MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|locale|layoutDirection|density"
             android:exported="true"
+            android:launchMode="singleTask"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
