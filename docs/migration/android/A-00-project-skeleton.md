@@ -30,7 +30,7 @@ ios: docs/migration/ios/I-00-project-skeleton.md
 - [x] 서명 틀: `keystore.properties`(gitignore, 예시 `keystore.properties.example`) 있으면 release에 업로드 키 서명
 - [x] `native/android/Makefile` — `build`(assembleDebug) · `test`(testDebugUnitTest) · `release`(bundleRelease) · `clean`
 - [x] 진입점 스텁 `app/shell/MainActivity.kt`: edge-to-edge + "Augment Lab" 텍스트 (A-06a가 넘겨받는다)
-- [ ] `docs/migration/spec/android-mapping.md` — 패키지 경로, 아이콘, glass 폴백, 시트, 뒤로가기, edge-to-edge, 회전, 백업, 햅틱
+- [x] `docs/migration/spec/android-mapping.md` — 패키지 경로, 아이콘, glass 폴백, 시트, 뒤로가기, edge-to-edge, 회전, 백업, 햅틱
 - [ ] Android 작업 파일 `docs/migration/android/A-xx-*.md` 생성 (iOS 작업 파일을 경로 매핑하고 iOS 교훈을 붙인다)
 
 ## 완료 기준
