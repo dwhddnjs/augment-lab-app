@@ -123,11 +123,14 @@ struct BuildDetailScreen: View {
                 .scrollIndicators(.hidden)
                 .coordinateSpace(.named(Self.scrollSpace))
 
-                // 접히면 페이드 인되는 헤더 배경 — 상태 표시줄 + 내비게이션 바 높이
-                GlassSurface(cornerRadius: 0) { Color.clear }
-                    .frame(height: geo.safeAreaInsets.top)
-                    .opacity(fade)
-                    .allowsHitTesting(false)
+                // 접히면 페이드 인되는 헤더 배경 — 상태 표시줄 + 내비게이션 바 높이.
+                // 26+는 시스템 스크롤 가장자리 블러가 이미 깔린다. 여기에 화면 폭 글라스 판을 겹치면 우윳빛 판이 본문을 덮었다.
+                if #unavailable(iOS 26) {
+                    GlassSurface(cornerRadius: 0) { Color.clear }
+                        .frame(height: geo.safeAreaInsets.top)
+                        .opacity(fade)
+                        .allowsHitTesting(false)
+                }
             }
             .ignoresSafeArea(edges: .top)
         }
