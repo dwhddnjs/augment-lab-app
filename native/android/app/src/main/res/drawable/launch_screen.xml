@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- API 26~30 스플래시: 배경 #0E0F12 + 로고 폭 220 가운데 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/launch_background" />
+    <item android:width="220dp" android:height="220dp" android:gravity="center" android:drawable="@drawable/brand_logo" />
+</layer-list>
