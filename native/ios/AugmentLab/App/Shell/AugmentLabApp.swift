@@ -57,9 +57,15 @@ struct AugmentLabApp: App {
         let title: [NSAttributedString.Key: Any] = [.foregroundColor: dynamic { $0.text.primary }]
 
         let standard = UINavigationBarAppearance()
-        standard.configureWithOpaqueBackground()
-        standard.backgroundColor = dynamic { $0.surface.base }
-        standard.shadowColor = .clear
+        if #available(iOS 26, *) {
+            // 26+는 막대를 칠하지 않는다 — 시스템 스크롤 가장자리 효과(아래로 옅어지는 블러)가 혼자 맡는다.
+            // 불투명 바탕을 깔면 바 높이만큼 본문이 통째로 가려지고, 그 아래로 가장자리 블러 띠가 한 겹 더 붙었다.
+            standard.configureWithTransparentBackground()
+        } else {
+            standard.configureWithOpaqueBackground()
+            standard.backgroundColor = dynamic { $0.surface.base }
+            standard.shadowColor = .clear
+        }
         standard.titleTextAttributes = title
         standard.largeTitleTextAttributes = title
 
