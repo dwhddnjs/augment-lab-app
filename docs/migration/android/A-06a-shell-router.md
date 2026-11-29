@@ -54,10 +54,10 @@ ios: docs/migration/ios/I-06a-shell-router.md
 
 ## 승격 후보
 <!-- 공용 파일(다른 작업 소유)을 바꿔야 했던 것. 임시로 자기 폴더에 구현하고 여기에 적는다. -->
-- **`AndroidManifest.xml`** (소유 작업 없음, A-00 완료) — 한 번에 고친다:
+- ✅ 반영됨(2026-11-30, `native/promote-manifest`) — **`AndroidManifest.xml`** (소유 작업 없음, A-00 완료) — 한 번에 고친다:
   1. `<application>` 안 `<meta-data android:name="io.sentry.auto-init" android:value="false" />` — **안 넣으면 시작 시 크래시 가능**(A-07 승격 후보와 같은 건). DSN 없이 자동 초기화가 `IllegalArgumentException`을 던진다.
   2. `MainActivity`에 `android:launchMode="singleTask"` — 지금(standard)은 앱이 떠 있을 때 딥링크를 열면 Activity가 하나 더 쌓인다(새 Router, 분석 SDK 재설정). singleTask면 기존 Activity의 `onNewIntent`로 들어온다(이미 처리함).
-- **`app/MainActivity.kt` 삭제** (A-00 소유, 완료) — Manifest는 `.app.shell.MainActivity`를 가리킨다. `com.augmentlab.app.MainActivity`는 쓰이지 않는 중복 스텁이다.
+- ✅ 반영됨(2026-11-30, `native/promote-manifest`) — **`app/MainActivity.kt` 삭제** (A-00 소유, 완료) — Manifest는 `.app.shell.MainActivity`를 가리킨다. `com.augmentlab.app.MainActivity`는 쓰이지 않는 중복 스텁이다.
 
 ## 진행 기록
 <!-- 세션마다 아래에 추가: ### YYYY-MM-DD · 한 일 / 다음 단계 / 주의점 -->
