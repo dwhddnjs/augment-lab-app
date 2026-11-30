@@ -4,7 +4,7 @@ title: 증강 카드 프레임·타일
 wave: W1
 status: todo
 depends: A-01, A-02b, A-05
-owns: native/android/app/src/main/java/com/augmentlab/ui/cards/
+owns: native/android/app/src/main/java/com/augmentlab/ui/cards/, native/android/app/src/test/java/com/augmentlab/ui/cards/
 spec: design-system.md §2.6~§2.8, android-mapping.md
 rn: src/components/ui/{rarity-card-frame,augment-tile,augment-image}.tsx
 ios: docs/migration/ios/I-11-rarity-card.md
@@ -19,10 +19,10 @@ ios: docs/migration/ios/I-11-rarity-card.md
 
 ## 체크리스트
 > iOS 체크리스트를 옮겨 왔다. SwiftUI 용어·경로는 `android-mapping.md`대로 바꿔 읽는다. 맞지 않는 줄은 시작할 때 고쳐 쓴다.
-- [ ] `RarityCardFrame`: 14:9, 모서리, 아트 2겹, 배치 비율, 글자 크기(일반·compact), 설명 줄 수 계산, 골드 수치 강조, 그림자·글로우(라이트·다크), 카드 텍스트 Dynamic Type 끔
-- [ ] 카드 폭 계산 헬퍼(§2.6)
-- [ ] `AugmentTile`
-- [ ] Preview: 희귀도 3종 × 라이트·다크 × 일반·compact
+- [x] `RarityCardFrame`: 14:9, 모서리, 아트 2겹, 배치 비율, 글자 크기(일반·compact), 설명 줄 수 계산(이름 줄 수는 `TextMeasurer`로 미리 잰다), 골드 수치 강조, 그림자·글로우(라이트·다크, `dropShadow` + CSS blur 환산), 카드 텍스트 글자 크기 설정 끔(`rnText(scales = false)`)
+- [x] 카드 폭 계산 헬퍼(§2.6) `CardLayout.cardWidth` + JVM 테스트(RN 골든 144·137)
+- [x] `AugmentTile`
+- [x] Preview: 희귀도 3종 × 라이트·다크 × 일반·compact
 
 ## 완료 기준
 - [ ] `make -C native/android build` 통과
