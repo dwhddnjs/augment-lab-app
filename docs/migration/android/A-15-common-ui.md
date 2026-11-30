@@ -2,7 +2,7 @@
 id: A-15
 title: 소형 공용 (MoreLink·SettingsRow·TierMark)
 wave: W1
-status: todo
+status: done
 depends: A-01
 owns: native/android/app/src/main/java/com/augmentlab/ui/common/
 spec: design-system.md §2.9, android-mapping.md
@@ -19,17 +19,18 @@ ios: docs/migration/ios/I-15-common-ui.md
 
 ## 체크리스트
 > iOS 체크리스트를 옮겨 왔다. SwiftUI 용어·경로는 `android-mapping.md`대로 바꿔 읽는다. 맞지 않는 줄은 시작할 때 고쳐 쓴다.
-- [ ] `MoreLink`
-- [ ] `SettingsRow`
-- [ ] `TierMark`(heading·label 크기)
+- [x] `MoreLink`
+- [x] `SettingsRow`
+- [x] `TierMark`(heading·label 크기)
 
 ## 완료 기준
-- [ ] `make -C native/android build` 통과
-- [ ] `bash docs/migration/status.sh diff A-15` → 소유 경로 밖 변경 없음
-- [ ] frontmatter `status: done`, 아래 진행 기록 작성 → 커밋 → push → `gh pr create --base dev`
+- [x] `make -C native/android build` 통과
+- [x] `bash docs/migration/status.sh diff A-15` → 소유 경로 밖 변경 없음
+- [x] frontmatter `status: done`, 아래 진행 기록 작성 → 커밋 → push → `gh pr create --base dev`
 
 ## 사용자 확인 (사용자가 에뮬레이터에서 보고 체크)
-- [ ] (선택) Xcode Canvas에서 `UI/Common/TierMark.swift` Preview — S~D 배너 그라데이션·테두리가 RN 티어리스트와 같다
+- [ ] (선택) Android Studio Preview `공용 다크/라이트`(`ui/common/Common.kt`) — S~D 배너 그라데이션·테두리가 RN 티어리스트와 같다
+- [ ] 티어 글자가 RN처럼 자간 절반만큼 왼쪽에 놓인다(아래 주의점 — 확신 70%)
 
 ## iOS 교훈 (시작 전에 읽는다)
 - iOS 작업 파일의 **진행 기록** 주의점: `docs/migration/ios/I-15-common-ui.md`
@@ -41,3 +42,17 @@ ios: docs/migration/ios/I-15-common-ui.md
 
 ## 진행 기록
 <!-- 세션마다 아래에 추가: ### YYYY-MM-DD · 한 일 / 다음 단계 / 주의점 -->
+
+### 2026-12-01 · 완료
+- 한 일: `ui/common/Common.kt` 하나에 셋 + Preview(다크·라이트)
+  - `MoreLink(label, modifier, onClick)` — label accent + chevron 12, gap 2, 눌림 표시 없음
+  - `SettingsRow(label, icon: IconRef, iconColor, modifier, value, description, labelColor, onClick)` — 아이콘 17(폭 26) · 간격 12 · 라벨 17/설명 13(iOS 본문·footnote) · 값 · chevron 13. `onClick`이 있을 때만 행 전체 클릭(물결)·chevron
+  - `TierMark(tier, type: TypeStyle, shape, modifier)` — 가로 그라데이션 1A→A6→1A, 테두리 1(66), 800, 자간 heading 2 · label 1
+- 검증: 최신 dev(A-11·A-04b·A-12b 머지 후) 위로 rebase → `make build`·`make test` 통과.
+- 주의점
+  - **I-41-04 반영**: 값·설명·chevron은 기본 글자색(text.primary). RN `secondaryLabel`은 색 이름 변환 실패로 실제 화면에서 기본색이었다. 클릭은 행 전체(테마·언어 메뉴도 행에 붙인다 — A-32).
+  - SettingsRow는 행 내용만. 둥근 그룹 카드(`surface.raised`)·구분선·행 높이 맞춤은 호출측(A-32·커스텀 설정 서랍).
+  - MoreLink hitSlop 8: 따로 넣지 않았다. Compose가 48dp보다 작은 클릭 영역을 넓혀 준다.
+  - TierMark 자간: RN iOS는 자간을 글자 뒤에만 붙여 한 글자가 자간 절반만큼 왼쪽으로 치우친다고 보고 `offset(-자간/2)`로 맞췄다(Android는 앞뒤 반씩). RN 캡처와 다르면 offset 한 줄을 지운다.
+  - 글자색은 `text.primary` 직접(RN ThemedText 기본) — 감싼 쪽의 content color를 따르지 않는다.
+- 사용자가 볼 것: 위 **사용자 확인**.
