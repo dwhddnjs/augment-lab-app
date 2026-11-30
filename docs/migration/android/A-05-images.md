@@ -4,7 +4,7 @@ title: 이미지 로딩·프리웜
 wave: W0
 status: todo
 depends: A-01, A-02a, A-03
-owns: native/android/app/src/main/java/com/augmentlab/infra/images/
+owns: native/android/app/src/main/java/com/augmentlab/infra/images/, native/android/app/src/test/java/com/augmentlab/infra/images/
 spec: app-shell.md §6, design-system.md §2.8, storage.md §4(이미지 캐시), android-mapping.md
 rn: src/lib/image-prewarm.ts, src/hooks/use-image-prewarm.ts, src/components/ui/remote-image.tsx, src/components/ui/augment-image.tsx
 ios: docs/migration/ios/I-05-images.md
@@ -19,16 +19,16 @@ ios: docs/migration/ios/I-05-images.md
 
 ## 체크리스트
 > iOS 체크리스트를 옮겨 왔다. SwiftUI 용어·경로는 `android-mapping.md`대로 바꿔 읽는다. 맞지 않는 줄은 시작할 때 고쳐 쓴다.
-- [ ] SDWebImage 설정: 기본 캐시 사용(기존 캐시와 이어지게), 디스크 만료 무제한
-- [ ] `RemoteImage`: 로딩 배경 raised, 200ms 페이드, cover
-- [ ] `AugmentImage`: 로컬 아이콘 → large → base → small → 희귀도 글리프(0.62)
-- [ ] `prefetch(chain)`: URL마다 15초 타임아웃과 경쟁, 성공하면 멈춤
-- [ ] `@Observable PrewarmService`
+- [ ] Coil 설정: 기본 싱글턴 로더 그대로 쓴다. 디스크 캐시에 시간 만료가 없다(Coil 3 `DefaultCacheStrategy`는 캐시 헤더를 무시하고 항상 캐시를 읽는다 — 크기 LRU만). "기존 캐시와 이어지게"는 Android에 기존 사용자가 없어 해당 없음
+- [ ] `RemoteImage`: 로딩 배경 raised, 200ms 크로스페이드, Crop
+- [ ] `AugmentImage`: 로컬 아이콘(drawable) → large → base → small → 희귀도 글리프(0.62)
+- [ ] `ImagePrefetch.prefetch(context, chain)`: `ImageLoader.enqueue` + URL마다 15초 타임아웃과 경쟁(타임아웃돼도 다운로드는 취소 안 함), 성공하면 멈춤
+- [ ] `PrewarmService`(Compose state)
     - 체인 순서·중복 제거(Map 의미) → 현재 473개
     - 동시 작업자 12, 진행률(실패도 셈)
     - 플래그 `prewarm:done:<ver>`
-    - 보충: 첫 URL 캐시 확인, `scenePhase == .active`마다 실행
-- [ ] 단위 테스트가 어려운 부분은 체인 목록 생성 함수만 따로 빼서 검증한다(473개, 순서)
+    - 보충: 첫 URL 디스크 캐시 확인, `ON_START`마다 실행(`ImagePrewarmEffect`)
+- [x] 체인 목록 생성 함수(`prewarmChains`)를 따로 빼서 JVM 테스트(모양·Map 의미). RN 골든 473개·순서는 한 번 전체 비교(진행 기록)
 
 ## 완료 기준
 - [ ] `make -C native/android build` 통과
