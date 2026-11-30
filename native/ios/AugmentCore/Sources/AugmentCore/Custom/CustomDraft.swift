@@ -9,7 +9,7 @@ import Observation
 @Observable
 public final class CustomDraft {
     /// 한 빌드에 담는 증강 수. 아이템은 `Item.maxPerBuild`(6).
-    public static let maxAugments = 5
+    public static let maxAugments = 6
 
     public enum SortKey: String, CaseIterable, Sendable { case `default`, name, rarity }
     /// 왼쪽 목록이 펼친 것 = 담기는 곳

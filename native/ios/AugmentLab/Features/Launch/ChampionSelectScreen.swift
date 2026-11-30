@@ -25,7 +25,6 @@ struct ChampionSelectScreen: View {
     /// 드래프트가 뜨는 동안 ✓가 계속 눌린다 — 두 번 나가면 드래프트가 겹쳐 뜬다
     @State private var starting = false
 
-    private static let headerIcon: CGFloat = 22
     private static let disabledOpacity = 0.4
     private static let largeTitleSize: CGFloat = 28
 
@@ -86,12 +85,9 @@ struct ChampionSelectScreen: View {
         }
     }
 
+    /// 크기는 시스템 툴바에 맡긴다 — 22pt로 키웠더니 글라스 버튼 안에서 기호가 너무 컸다
     private func headerIcon(_ name: String, _ color: Color) -> some View {
-        Image(systemName: name)
-            .resizable()
-            .scaledToFit()
-            .frame(width: Self.headerIcon, height: Self.headerIcon)
-            .foregroundStyle(color)
+        Image(systemName: name).foregroundStyle(color)
     }
 }
 

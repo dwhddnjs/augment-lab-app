@@ -75,7 +75,8 @@ struct AugmentPickGrid: View {
                 }
         }
         .buttonStyle(PressDim(opacity: draft.quickMode ? 0.7 : 1))
-        .dragCell(.augment(augment), enabled: !draft.quickMode, drag: drag)
+        // 이미 담긴 카드는 끌 수 없다
+        .dragCell(.augment(augment), enabled: !draft.quickMode && !checked, drag: drag)
     }
 }
 

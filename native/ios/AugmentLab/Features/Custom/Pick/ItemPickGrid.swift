@@ -74,6 +74,6 @@ struct ItemPickGrid: View {
                 }
         }
         .buttonStyle(PressDim(opacity: draft.quickMode ? 0.7 : 1))
-        .dragCell(.item(item), enabled: !draft.quickMode, drag: drag)
+        .dragCell(.item(item), enabled: !draft.quickMode && !picked, drag: drag)
     }
 }

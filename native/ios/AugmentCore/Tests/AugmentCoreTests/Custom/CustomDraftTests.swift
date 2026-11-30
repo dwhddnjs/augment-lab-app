@@ -67,10 +67,10 @@ struct CustomDraftTests {
         let pool = Self.ko.augmentPool
         // 같은 것을 연타
         #expect([d.add(pool[0]), d.add(pool[0]), d.add(pool[0])] == [.added, .duplicate, .duplicate])
-        // 정원 5를 넘겨 연타
+        // 정원 6을 넘겨 연타
         let results = pool[1...7].map { d.add($0) }
-        #expect(results == [.added, .added, .added, .added, .full, .full, .full])
-        #expect(d.picked.map(\.id) == pool[0...4].map(\.id))
+        #expect(results == [.added, .added, .added, .added, .added, .full, .full])
+        #expect(d.picked.map(\.id) == pool[0...5].map(\.id))
         #expect(d.add(pool[2]) == .duplicate) // 가득 차도 중복이 먼저
 
         let items = Self.ko.itemPool

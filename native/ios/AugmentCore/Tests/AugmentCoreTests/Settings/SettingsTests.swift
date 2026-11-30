@@ -6,7 +6,7 @@ import Testing
 struct SettingsTests {
     @Test func defaultsWhenEmpty() {
         let s = AppSettings(store: MemoryKeyValueStore(), preferredLanguages: ["en-US"])
-        #expect(s.theme == .system)
+        #expect(s.theme == .dark)
         #expect(s.locale == .en)
     }
 
@@ -21,7 +21,7 @@ struct SettingsTests {
     @Test func correctsUnknownValues() {
         let store = MemoryKeyValueStore(["theme:v1": "sepia", "locale:v1": "fr"])
         let s = AppSettings(store: store, preferredLanguages: ["ko-KR"])
-        #expect(s.theme == .system)
+        #expect(s.theme == .dark)
         #expect(s.locale == .ko)
     }
 
@@ -58,11 +58,11 @@ struct SettingsTests {
     @Test func reloadAfterResetFallsBackToDefaults() {
         let store = MemoryKeyValueStore()
         let s = AppSettings(store: store, preferredLanguages: ["en"])
-        s.setTheme(.dark)
+        s.setTheme(.light)
         s.setLocale(.ko)
         store.values = [:]
         s.reload()
-        #expect(s.theme == .system)
+        #expect(s.theme == .dark)
         #expect(s.locale == .en)
     }
 

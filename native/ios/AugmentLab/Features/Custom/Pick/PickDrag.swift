@@ -69,7 +69,7 @@ final class PickDrag {
         if let x, x > boundary { commit(payload) }
     }
 
-    /// 드롭 · 빠른 모드 탭 공통. 추가됨 light, 중복·가득 참(증강 5 · 아이템 6) warning.
+    /// 드롭 · 빠른 모드 탭 공통. 추가됨 light, 중복·가득 참(증강 6 · 아이템 6) warning.
     func commit(_ payload: DragPayload) {
         let result = switch payload {
         case .augment(let a): draft.add(a)
