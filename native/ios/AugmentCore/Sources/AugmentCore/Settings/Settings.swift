@@ -7,9 +7,9 @@ public enum ThemePreference: String, CaseIterable, Sendable {
 
     public static let key = "theme:v1"
 
-    /// 저장값 보정: 없거나 모르는 값은 system.
+    /// 저장값 보정: 없거나 모르는 값은 dark — 첫 설치·초기화 뒤 기본은 다크 고정(시스템은 사용자가 고를 때만).
     public init(stored: String?) {
-        self = stored.flatMap(Self.init(rawValue:)) ?? .system
+        self = stored.flatMap(Self.init(rawValue:)) ?? .dark
     }
 }
 
@@ -48,7 +48,7 @@ public struct LocaleStore {
 /// 테마·언어 전역 상태. 앱 루트에서 하나 만들어 환경으로 넘긴다.
 @MainActor @Observable
 public final class AppSettings {
-    public private(set) var theme: ThemePreference = .system
+    public private(set) var theme: ThemePreference = .dark
     public private(set) var locale: AppLocale
 
     @ObservationIgnored private let store: KeyValueStore

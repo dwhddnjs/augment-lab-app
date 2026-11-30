@@ -13,7 +13,7 @@ let removeBadgeSize: CGFloat = 14
 /// 반대편 칸 전환 탭은 칸 전체를 덮는 한 겹이 아니라 머리 · 각 행 · 목록 아래 빈자리가 각자 받는다 — 안쪽 목록이 스크롤돼야 한다.
 struct PickColumn<Content: View>: View {
     let label: String
-    /// "3/5"
+    /// "3/6"
     let count: String
     let active: Bool
     let dropping: Bool

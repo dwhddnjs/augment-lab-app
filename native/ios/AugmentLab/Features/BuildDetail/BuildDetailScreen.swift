@@ -122,6 +122,8 @@ struct BuildDetailScreen: View {
                 }
                 .scrollIndicators(.hidden)
                 .coordinateSpace(.named(Self.scrollSpace))
+                // 26+ 시스템 가장자리 블러는 접히기 시작할 때만 — 맨 위에선 배너 윗부분을 뿌옇게 덮었다
+                .buildDetailTopEdgeEffectHidden(fade == 0)
 
                 // 접히면 페이드 인되는 헤더 배경 — 상태 표시줄 + 내비게이션 바 높이.
                 // 26+는 시스템 스크롤 가장자리 블러가 이미 깔린다. 여기에 화면 폭 글라스 판을 겹치면 우윳빛 판이 본문을 덮었다.
@@ -216,5 +218,11 @@ struct BuildDetailScreen: View {
         f.locale = Locale(identifier: locale == .ko ? "ko_KR" : "en_US")
         f.setLocalizedDateFormatFromTemplate("yMd")
         return f.string(from: date)
+    }
+}
+
+private extension View {
+    @ViewBuilder func buildDetailTopEdgeEffectHidden(_ hidden: Bool) -> some View {
+        if #available(iOS 26, *) { scrollEdgeEffectHidden(hidden, for: .top) } else { self }
     }
 }

@@ -64,26 +64,26 @@ struct BackupTests {
     /// 적용은 교체다: 파일 키 쓰기 → 빠진 키 지우기 → 저장소 다시 불러오기. 리뷰·프리웜 플래그는 그대로.
     @Test func applyReplaces() throws {
         let files = MemoryKeyValueStore(["builds:v1": "[]"])
-        let prefs = MemoryKeyValueStore(["theme:v1": "dark", "locale:v1": "ko", "review:requested": "1"])
+        let prefs = MemoryKeyValueStore(["theme:v1": "light", "locale:v1": "ko", "review:requested": "1"])
         let s = storage(files, prefs)
         s.builds.load()
         try s.apply(Backup.parse(Backup.serialize(["builds:v1": Self.builds, "locale:v1": "en"], exportedAt: Self.exportedAt)))
         #expect(files.values == ["builds:v1": Self.builds])
         #expect(prefs.values == ["locale:v1": "en", "review:requested": "1"])
         #expect(s.builds.builds?.map(\.id) == ["a", "b"])
-        #expect(s.settings.theme == .system)
+        #expect(s.settings.theme == .dark)
         #expect(s.settings.locale == .en)
     }
 
     @Test func resetKeepsFlags() throws {
         let files = MemoryKeyValueStore(["builds:v1": Self.builds])
-        let prefs = MemoryKeyValueStore(["theme:v1": "dark", "review:requested": "1", "prewarm:done:16.23.1": "1"])
+        let prefs = MemoryKeyValueStore(["theme:v1": "light", "review:requested": "1", "prewarm:done:16.23.1": "1"])
         let s = storage(files, prefs)
         try s.reset()
         #expect(files.values.isEmpty)
         #expect(prefs.values == ["review:requested": "1", "prewarm:done:16.23.1": "1"])
         #expect(s.builds.builds == [])
-        #expect(s.settings.theme == .system)
+        #expect(s.settings.theme == .dark)
     }
 
     /// 내보내기: 빌드 원문은 정리된 목록으로(아레나 제거·최신순). 저장된 적 없는 키는 빠진다.
