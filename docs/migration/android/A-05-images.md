@@ -19,9 +19,9 @@ ios: docs/migration/ios/I-05-images.md
 
 ## 체크리스트
 > iOS 체크리스트를 옮겨 왔다. SwiftUI 용어·경로는 `android-mapping.md`대로 바꿔 읽는다. 맞지 않는 줄은 시작할 때 고쳐 쓴다.
-- [ ] Coil 설정: 기본 싱글턴 로더 그대로 쓴다. 디스크 캐시에 시간 만료가 없다(Coil 3 `DefaultCacheStrategy`는 캐시 헤더를 무시하고 항상 캐시를 읽는다 — 크기 LRU만). "기존 캐시와 이어지게"는 Android에 기존 사용자가 없어 해당 없음
-- [ ] `RemoteImage`: 로딩 배경 raised, 200ms 크로스페이드, Crop
-- [ ] `AugmentImage`: 로컬 아이콘(drawable) → large → base → small → 희귀도 글리프(0.62)
+- [x] Coil 설정: 기본 싱글턴 로더 그대로 쓴다. 디스크 캐시에 시간 만료가 없다(Coil 3 `DefaultCacheStrategy`는 캐시 헤더를 무시하고 항상 캐시를 읽는다 — 크기 LRU만). "기존 캐시와 이어지게"는 Android에 기존 사용자가 없어 해당 없음
+- [x] `RemoteImage`: 로딩 배경 raised, 200ms 크로스페이드, Crop
+- [x] `AugmentImage`: 로컬 아이콘(drawable) → large → base → small → 희귀도 글리프(0.62)
 - [ ] `ImagePrefetch.prefetch(context, chain)`: `ImageLoader.enqueue` + URL마다 15초 타임아웃과 경쟁(타임아웃돼도 다운로드는 취소 안 함), 성공하면 멈춤
 - [ ] `PrewarmService`(Compose state)
     - 체인 순서·중복 제거(Map 의미) → 현재 473개
