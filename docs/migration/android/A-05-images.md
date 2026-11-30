@@ -22,8 +22,8 @@ ios: docs/migration/ios/I-05-images.md
 - [x] Coil 설정: 기본 싱글턴 로더 그대로 쓴다. 디스크 캐시에 시간 만료가 없다(Coil 3 `DefaultCacheStrategy`는 캐시 헤더를 무시하고 항상 캐시를 읽는다 — 크기 LRU만). "기존 캐시와 이어지게"는 Android에 기존 사용자가 없어 해당 없음
 - [x] `RemoteImage`: 로딩 배경 raised, 200ms 크로스페이드, Crop
 - [x] `AugmentImage`: 로컬 아이콘(drawable) → large → base → small → 희귀도 글리프(0.62)
-- [ ] `ImagePrefetch.prefetch(context, chain)`: `ImageLoader.enqueue` + URL마다 15초 타임아웃과 경쟁(타임아웃돼도 다운로드는 취소 안 함), 성공하면 멈춤
-- [ ] `PrewarmService`(Compose state)
+- [x] `ImagePrefetch.prefetch(context, chain)`: `ImageLoader.enqueue` + URL마다 15초 타임아웃과 경쟁(타임아웃돼도 다운로드는 취소 안 함), 성공하면 멈춤
+- [x] `PrewarmService`(Compose state)
     - 체인 순서·중복 제거(Map 의미) → 현재 473개
     - 동시 작업자 12, 진행률(실패도 셈)
     - 플래그 `prewarm:done:<ver>`
