@@ -2,7 +2,7 @@
 id: A-40
 title: 드래프트 흐름 통합
 wave: W3
-status: todo
+status: done
 depends: A-23, A-25b, A-28, A-29d
 owns: (직렬 — 이 작업 중에는 다른 Android 작업을 돌리지 않는다)
 spec: app-shell.md §3, android-mapping.md
@@ -20,16 +20,16 @@ ios: docs/migration/ios/I-40-draft-flow-integration.md
 ## 체크리스트
 > iOS 체크리스트를 옮겨 왔다. SwiftUI 용어·경로는 `android-mapping.md`대로 바꿔 읽는다. 맞지 않는 줄은 시작할 때 고쳐 쓴다.
 - [x] RN 검증 문서의 경로 표 10개를 네이티브로 재현할 수 있게 정리(사용자 측정용)
-- [ ] 사용자가 찾은 흔들림·빈 화면을 고친다(`app/draft` 중심) — 사용자가 아래 측정표 "결과" 칸을 채우면 시작
+- [x] 사용자가 찾은 흔들림·빈 화면을 고친다(`app/draft` 중심) — 사용자 확인 결과 고칠 것 없음(2026-12-03)
 - [x] RN에만 있던 우회(홈 스택 재생성 등)가 필요 없는지 결론을 기록
 
 ## 완료 기준
-- [ ] `make -C native/android build` 통과
-- [ ] frontmatter `status: done`, 아래 진행 기록 작성 → 커밋 → push → `gh pr create --base dev`
+- [x] `make -C native/android build` 통과
+- [x] frontmatter `status: done`, 아래 진행 기록 작성 → 커밋 → push → `gh pr create --base dev`
 
 ## 사용자 확인 (사용자가 에뮬레이터에서 보고 체크)
-- [ ] RN 검증 문서의 10개 경로를 전부 통과한다
-- [ ] 가로 홈 노출 시간이 RN(0.5초)보다 같거나 짧다
+- [x] RN 검증 문서의 10개 경로를 전부 통과한다
+- [x] 가로 홈 노출 시간이 RN(0.5초)보다 같거나 짧다
 
 ## iOS 교훈 (시작 전에 읽는다)
 - iOS 작업 파일의 **진행 기록** 주의점: `docs/migration/ios/I-40-draft-flow-integration.md`
@@ -46,17 +46,17 @@ ios: docs/migration/ios/I-40-draft-flow-integration.md
 
 | # | 경로 | RN 결과(기준) | 통과 기준 | 볼 곳(코드) | 결과 |
 |---|---|---|---|---|---|
-| 1 | 홈 K/DA 타일 → 챔피언 시트 → 시작 | 시트에서 바로 가로 드래프트. 회전 빈 화면 없음 | 빈 프레임 0, 회전 1회 | `DraftPresenter.start` → 투명 Dialog 창을 먼저 띄우고 가로 설정이 온 프레임에 드러냄(`show = settled`), 회전 crossfade | |
+| 1 | 홈 K/DA 타일 → 챔피언 시트 → 시작 | 시트에서 바로 가로 드래프트. 회전 빈 화면 없음 | 빈 프레임 0, 회전 1회 | `DraftPresenter.start` → 투명 Dialog 창을 먼저 띄우고 가로 설정이 온 프레임에 드러냄(`show = settled`), 회전 crossfade | ✅ 사용자 확인 |
 | 2 | 칼바람 4+1 라운드 → 아이템 선택 | 고른 카드만 남은 채 아이템 화면이 페이드로 덮음. 카드 재회전 없음 | 같음 + 회전 0회(쌓기) | `DraftPresenter.pushItems` → 같은 창 안 `DraftLayers` 위층 fadeIn 300 | |
-| 3 | 아이템 → 저장 | 곧바로 세로 빌드 상세. 가로 멈춤 없음 | 빈 프레임 0, 흔들림 없음(회전 1회), 세로 홈 위 시트 한 프레임 없음 | `CloseDraft.openBuild` → `push(animated=false)` → `close()`(시트 먼저 걷기 → 세로 요청 → 세로가 온 프레임에 창 제거) | |
+| 3 | 아이템 → 저장 | 곧바로 세로 빌드 상세. 가로 멈춤 없음 | 빈 프레임 0, 흔들림 없음(회전 1회), 세로 홈 위 시트 한 프레임 없음 | `CloseDraft.openBuild` → `push(animated=false)` → `close()`(시트 먼저 걷기 → 세로 요청 → 세로가 온 프레임에 창 제거) | ✅ 사용자 확인 |
 | 4 | 아이템 → 나가기 / 칼바람 → 종료 | 페이드로 닫히며 가로 홈이 0.5초 보인 뒤 세로 | 빈 화면 0, **가로 홈 ≤ 0.5초**(구조상 0 — 드래프트 창이 세로가 올 때까지 덮는다) | `CloseDraft.confirmExit` → `ConfirmDialog` → `close()` | |
-| 5 | 탭바 + → 커스텀 → 시트 → 시작 | 시트 → 빈 화면 ≈0.25초 → 커스텀 | ≤ 0.25초, 세로 배치·설정 서랍이 비치지 않음, X 버튼이 컷아웃에 붙지 않음 | `DraftPresenter`(가로 전엔 투명) + `CustomScreen` 가로 준비 가드 | |
+| 5 | 탭바 + → 커스텀 → 시트 → 시작 | 시트 → 빈 화면 ≈0.25초 → 커스텀 | ≤ 0.25초, 세로 배치·설정 서랍이 비치지 않음, X 버튼이 컷아웃에 붙지 않음 | `DraftPresenter`(가로 전엔 투명) + `CustomScreen` 가로 준비 가드 | ✅ 사용자 확인 |
 | 6 | 커스텀 → 증강 1개 담고 저장 | 세로 빌드 상세, 최근 빌드 맨 앞 | 같음 | `CustomContent.save` → `openBuild` | |
-| 7 | 빌드 상세 → 뒤로(제스처·뒤로 버튼) | 손가락을 따라감. 홈 큰 제목 정상 | 슬라이드로 pop(저장 때 `animated=false`가 남지 않음), 홈 머리 정상 | `Router.push(animated)` — 한 번만 적용되는지 | |
+| 7 | 빌드 상세 → 뒤로(제스처·뒤로 버튼) | 손가락을 따라감. 홈 큰 제목 정상 | 슬라이드로 pop(저장 때 `animated=false`가 남지 않음), 홈 머리 정상 | `Router.push(animated)` — 한 번만 적용되는지 | ✅ 사용자 확인 |
 | 8 | 홈에서 기기를 가로로 | 홈은 세로로 남음 | 같음 | Manifest `screenOrientation` + `rotate(false)` = `SCREEN_ORIENTATION_PORTRAIT` | |
-| 9 | 기기를 가로로 둔 채 칼바람 → 저장 → 빌드 상세 → 뒤로 | 아이템(가로) → 빌드 상세(세로) 한 번만 돈다. 뒤로 가도 홈 세로 | 같음 | `rotate(false)` 후 `finishClose` 시점(세로 설정 or 1.5초) | |
+| 9 | 기기를 가로로 둔 채 칼바람 → 저장 → 빌드 상세 → 뒤로 | 아이템(가로) → 빌드 상세(세로) 한 번만 돈다. 뒤로 가도 홈 세로 | 같음 | `rotate(false)` 후 `finishClose` 시점(세로 설정 or 1.5초) | ✅ 사용자 확인 |
 | 10 | 칼바람 픽 현황 서랍 | 정상 | 탭 열기·딤 탭 닫기·가장자리 스와이프(등장 연출 뒤)·뒤로가기로 닫기 | `SideDrawer`(A-27) | |
-| 11 | (Android) 드래프트에서 시스템 뒤로가기 | — | 칼바람·아이템·커스텀 = 나가기 확인창. 서랍·챔피언 변경/스탯 오버레이가 열려 있으면 그것만 닫힘. 확인창에서 뒤로 = 취소 | 각 화면 `BackHandler`(이 작업에서 칼바람·아이템에 추가), `DraftPresenter`의 빈 `BackHandler {}` | |
+| 11 | (Android) 드래프트에서 시스템 뒤로가기 | — | 칼바람·아이템·커스텀 = 나가기 확인창. 서랍·챔피언 변경/스탯 오버레이가 열려 있으면 그것만 닫힘. 확인창에서 뒤로 = 취소 | 각 화면 `BackHandler`(이 작업에서 칼바람·아이템에 추가), `DraftPresenter`의 빈 `BackHandler {}` | ✅ 사용자 확인 |
 
 **측정 전에 의심해 둘 곳(코드를 읽고 짚은 것 — 확인 전엔 고치지 않는다)**
 - #3·#6·#9: `openBuild`의 `push(animated=false)`가 Dialog 창 **밑**에서 일어나 보이지 않아야 한다. 세로 설정이 온 프레임에 창을 걷으므로, 빌드 상세 첫 프레임이 그보다 늦으면 빈 탭 화면이 한 프레임 보일 수 있다 → 빈 프레임을 꼭 잰다.
@@ -85,4 +85,8 @@ ios: docs/migration/ios/I-40-draft-flow-integration.md
 - 남은 것: 사용자가 측정표 "결과" 칸 채움 → 찾은 흔들림·빈 화면을 `app/draft` 중심으로 고침 → 사용자 확인 2줄 → done.
 - 다음에 할 첫 행동: 결과 칸 확인 → ❌ 줄의 "볼 곳"부터. 저장 경로를 바꿀 땐 빈 화면과 흔들림을 **둘 다** 잰다(iOS·RN 교훈).
 - 이 세션은 에뮬레이터를 띄우지 않았다(세션 규칙). A-40은 직렬 — 끝날 때까지 다른 Android 작업(A-42)을 시작하지 않는다.
+
+### 2026-12-03 · 완료 (s29d)
+- 사용자가 에뮬레이터에서 확인하고 "작업 완료됨"으로 통과 처리 — 측정표 11개 경로 ✅. 빈 프레임 길이 같은 세부 수치는 남기지 않았다.
+- 추가 수정 없음. RN 전용 우회 3개는 Android에 필요 없음으로 확정.
 

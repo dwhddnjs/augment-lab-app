@@ -31,9 +31,9 @@ ios: docs/migration/ios/I-29d-custom-screen.md
 - [x] frontmatter `status: done`, 아래 진행 기록 작성 → 커밋 → push → `gh pr create --base dev`
 
 ## 사용자 확인 (사용자가 에뮬레이터에서 보고 체크)
-- [ ] 증강 1개 담고 저장 → 최근 빌드 맨 앞
-- [ ] 토글 노브 움직임
-- [ ] 드래그 중 서랍이 열리지 않는다
+- [x] 증강 1개 담고 저장 → 최근 빌드 맨 앞
+- [x] 토글 노브 움직임
+- [x] 드래그 중 서랍이 열리지 않는다
 
 ## iOS 교훈 (시작 전에 읽는다)
 - iOS 작업 파일의 **진행 기록** 주의점: `docs/migration/ios/I-29d-custom-screen.md`
