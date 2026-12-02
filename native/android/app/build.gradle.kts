@@ -19,7 +19,7 @@ android {
         applicationId = "com.porcana" // Play 리스팅(porcana)을 이어받는다 — 영구 고정, 바꾸면 새 앱
         minSdk = 26
         targetSdk = 36
-        versionCode = 1 // A-43: porcana 현재 값 + 1 이상으로 (porcana-to-augmentlab.md §0)
+        versionCode = 17 // porcana 프로덕션 최신 16(1.3.0, Play·EAS 원격 2026-12-03) + 1. 올릴 때마다 +1
         versionName = "2.0.0"
     }
 
@@ -61,9 +61,16 @@ androidComponents {
     onVariants { variant -> variant.sources.assets?.addGeneratedSourceDirectory(copyData, CopyDataJson::out) }
 }
 
-// 매핑 파일·소스 업로드는 A-43에서 켠다(SENTRY_AUTH_TOKEN 필요). 지금은 플러그인만 걸고 업로드는 끈다.
+// R8 매핑 업로드: SENTRY_AUTH_TOKEN이 있을 때만(iOS dSYM과 같은 토큰·프로젝트). 없으면 경고만 내고 빌드는 통과 —
+// 매핑 UUID는 그래도 AAB에 박히니 나중에 RELEASE.md 절차로 올리면 된다.
+val sentryToken = providers.environmentVariable("SENTRY_AUTH_TOKEN").isPresent
+if (!sentryToken && gradle.startParameter.taskNames.any { "Release" in it || it == "release" }) {
+    logger.warn("SENTRY_AUTH_TOKEN 없음 — R8 매핑을 Sentry에 올리지 않는다(native/android/RELEASE.md 6번으로 나중에)")
+}
 sentry {
-    autoUploadProguardMapping.set(false)
+    org.set("aram-augment-lab")
+    projectName.set("augment-lab-app")
+    autoUploadProguardMapping.set(sentryToken)
     uploadNativeSymbols.set(false)
     includeSourceContext.set(false)
     autoInstallation.enabled.set(false)
