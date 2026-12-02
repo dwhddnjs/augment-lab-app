@@ -16,9 +16,14 @@ class PorcanaCleanupTest {
         "shared_prefs/com.google.android.gms.signin.xml",
         "files/.expo-internal/abc/app.bundle", "files/mmkv/mmkv.default",
         "cache/image_manager_disk_cache/x.0", "cache/http-cache/journal",
+        // A-42 에뮬레이터 설치본에서 본 것
+        "cache/updates.db.lck", "files/dev.expo.modules.core.logging.dev.expo.updates", "files/okhttp/journal",
+        "shared_prefs/expo.modules.kotlin.PersistentDataManager.xml", "shared_prefs/WebViewChromiumPrefs.xml",
+        "app_webview/Default/Cookies", "cache/WebView/x",
     )
     private val augmentLab = listOf(
-        "files/builds:v1", "shared_prefs/augmentlab.xml", "cache/image_cache/abc.1", "cache/sentry/env",
+        "files/builds:v1", "shared_prefs/augmentlab.xml", "cache/coil3_disk_cache/abc.1", "cache/sentry/env",
+        "cache/posthog-disk-queue/q", "app_app_posthog-disk-queue/q", "files/INSTALLATION",
         "databases/other.db",
     )
 
