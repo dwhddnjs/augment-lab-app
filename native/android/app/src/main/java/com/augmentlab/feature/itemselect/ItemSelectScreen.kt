@@ -1,5 +1,6 @@
 package com.augmentlab.feature.itemselect
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -131,6 +132,9 @@ private fun ItemSelectContent(params: ItemSelectParams) {
 
     // 저장 외의 유일한 출구 — 빌드는 저장하지 않는다.
     fun exit() = router.closeDraft.confirmExit(t("exitConfirm"), cancel = t("exitCancel"), ok = t("exitOk"))
+
+    // 시스템 뒤로가기 = 나가기 확인(android-mapping §6). 칼바람 위에 쌓였을 때는 나중에 그려진 이쪽이 받는다.
+    BackHandler { exit() }
 
     // 오른쪽이 빠지면 헤더 오른쪽 끝 저장 버튼이 제스처 영역에 걸린다. 위·아래는 가로라 쓰지 않는다.
     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {

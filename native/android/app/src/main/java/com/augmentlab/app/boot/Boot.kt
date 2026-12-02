@@ -38,6 +38,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.augmentlab.app.cleanup.PorcanaCleanup
 import com.augmentlab.R
 import com.augmentlab.app.shell.LocalGameData
 import com.augmentlab.core.settings.AppSettings
@@ -66,6 +67,8 @@ import kotlinx.coroutines.withContext
  */
 object Boot {
     fun start(context: Context, settings: AppSettings) {
+        // porcana를 덮어 깐 첫 실행이면 남은 데이터를 지운다(A-45, 백그라운드 스레드)
+        PorcanaCleanup.run(context)
         settings.reload()
     }
 }
