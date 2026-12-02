@@ -4,19 +4,20 @@ import SwiftUI
 import UIKit
 
 private let githubURL = URL(string: "https://github.com/dwhddnjs/aram-augment-lab-app")!
+private let privacyURL = URL(string: "https://dwhddnjs.github.io/augment-lab-app/privacy/")!
 private let feedbackURL = URL(string: "mailto:syd1215no@gmail.com")! // RN mypage-screen.tsx FEEDBACK_EMAIL 그대로
 
 private let L = L10n(
     ko: [
         "general": "일반", "theme": "테마", "system": "시스템", "light": "라이트", "dark": "다크",
         "language": "언어", "dataManage": "데이터 관리", "info": "정보", "version": "앱 버전",
-        "patch": "패치 버전", "github": "GitHub", "feedback": "피드백 보내기",
+        "patch": "패치 버전", "github": "GitHub", "feedback": "피드백 보내기", "privacy": "개인정보처리방침",
         "disclaimer": "이 앱은 Riot Games가 제작·후원·승인하지 않은 비공식 앱입니다. League of Legends 및 Riot Games는 Riot Games, Inc.의 상표 또는 등록 상표입니다.",
     ],
     en: [
         "general": "General", "theme": "Theme", "system": "System", "light": "Light", "dark": "Dark",
         "language": "Language", "dataManage": "Manage Data", "info": "About", "version": "App Version",
-        "patch": "Game Patch", "github": "GitHub", "feedback": "Send feedback",
+        "patch": "Game Patch", "github": "GitHub", "feedback": "Send feedback", "privacy": "Privacy Policy",
         "disclaimer": "This app is unofficial and is not endorsed by, sponsored by, or affiliated with Riot Games. League of Legends and Riot Games are trademarks or registered trademarks of Riot Games, Inc.",
     ]
 )
@@ -67,6 +68,10 @@ struct MyPageScreen: View {
                     presentSafari(githubURL)
                 }
                 SettingsRow(t("feedback"), icon: "envelope", iconColor: icon, rowBackground: row) { openURL(feedbackURL) }
+                SettingsRow(t("privacy"), icon: "hand.raised", iconColor: icon, rowBackground: row) {
+                    // en 페이지는 /privacy/en/
+                    presentSafari(settings.locale == .ko ? privacyURL : privacyURL.appending(path: "en/"))
+                }
             } header: {
                 Text(t("info"))
             } footer: {

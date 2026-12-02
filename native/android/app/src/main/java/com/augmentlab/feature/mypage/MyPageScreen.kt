@@ -55,6 +55,8 @@ import com.augmentlab.ui.design.rnText
 // RN `features/mypage/screens/mypage-screen.tsx`. spec mypage.md §1. 큰 제목 "마이페이지"는 셸이 단다.
 
 private const val GITHUB_URL = "https://github.com/dwhddnjs/aram-augment-lab-app"
+/** ko 방침. en은 뒤에 `en/` */
+private const val PRIVACY_URL = "https://dwhddnjs.github.io/augment-lab-app/privacy/"
 /** RN `mypage-screen.tsx`의 피드백 주소 그대로 */
 private const val FEEDBACK_EMAIL = "syd1215no@gmail.com"
 
@@ -62,13 +64,13 @@ private val L = L10n(
     ko = mapOf(
         "general" to "일반", "theme" to "테마", "system" to "시스템", "light" to "라이트", "dark" to "다크",
         "language" to "언어", "dataManage" to "데이터 관리", "info" to "정보", "version" to "앱 버전", "patch" to "패치 버전",
-        "github" to "GitHub", "feedback" to "피드백 보내기",
+        "github" to "GitHub", "feedback" to "피드백 보내기", "privacy" to "개인정보처리방침",
         "disclaimer" to "이 앱은 Riot Games가 제작·후원·승인하지 않은 비공식 앱입니다. League of Legends 및 Riot Games는 Riot Games, Inc.의 상표 또는 등록 상표입니다.",
     ),
     en = mapOf(
         "general" to "General", "theme" to "Theme", "system" to "System", "light" to "Light", "dark" to "Dark",
         "language" to "Language", "dataManage" to "Manage Data", "info" to "About", "version" to "App Version", "patch" to "Game Patch",
-        "github" to "GitHub", "feedback" to "Send feedback",
+        "github" to "GitHub", "feedback" to "Send feedback", "privacy" to "Privacy Policy",
         "disclaimer" to "This app is unofficial and is not endorsed by, sponsored by, or affiliated with Riot Games. League of Legends and Riot Games are trademarks or registered trademarks of Riot Games, Inc.",
     ),
 )
@@ -120,6 +122,10 @@ fun MyPageScreen() {
             SettingsRow(t("github"), Sf("chevron.left.forwardslash.chevron.right"), icon) { openInAppBrowser(context, GITHUB_URL) }
             Divider()
             SettingsRow(t("feedback"), Sf("envelope"), icon) { open(context, Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$FEEDBACK_EMAIL"))) }
+            Divider()
+            SettingsRow(t("privacy"), Sf("hand.raised"), icon) {
+                openInAppBrowser(context, if (settings.locale == AppLocale.ko) PRIVACY_URL else "${PRIVACY_URL}en/")
+            }
         }
     }
 }
