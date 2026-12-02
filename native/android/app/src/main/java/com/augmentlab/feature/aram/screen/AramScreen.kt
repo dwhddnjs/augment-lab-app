@@ -1,5 +1,6 @@
 package com.augmentlab.feature.aram.screen
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -157,6 +158,9 @@ fun AramScreen(params: AramParams) {
         router.pushItems(ItemSelectParams(result.picked, result.progress.toBuildHeadliner(), params.championId, params.mode))
         return true
     }
+
+    // 시스템 뒤로가기 = 나가기 확인(android-mapping §6). 서랍이 열려 있으면 SideDrawer 것이 뒤에 선언돼 먼저 받는다.
+    BackHandler { router.closeDraft.confirmExit(t("exitConfirmAram"), cancel = t("exitCancel"), ok = t("exitOk")) }
 
     SideDrawer(
         open = drawerOpen,
