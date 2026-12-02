@@ -18,7 +18,7 @@ ios: docs/migration/ios/I-43-ios-release.md
 Play Console에 업로드할 수 있는 서명된 AAB를 만든다.
 
 ## 체크리스트
-- [ ] versionCode = porcana 현재 값 + 1 이상(`porcana-to-augmentlab.md` §0에서 확인한 값), versionName 2.0.0
+- [x] versionCode = porcana 현재 값 + 1 이상(`porcana-to-augmentlab.md` §0에서 확인한 값), versionName 2.0.0
 - [ ] 업로드 키 서명: `keystore.properties`(커밋 금지) → `make -C native/android release` → `jarsigner -verify`로 서명 확인
 - [ ] R8: release로 전 화면을 한 번씩 돌려 직렬화·리플렉션 누락이 없는지(필요한 keep 규칙만 `proguard-rules.pro`에)
 - [ ] Sentry: `autoUploadProguardMapping` 켜기(토큰 없으면 경고만), 매핑 업로드 확인

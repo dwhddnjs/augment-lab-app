@@ -19,7 +19,7 @@ android {
         applicationId = "com.porcana" // Play 리스팅(porcana)을 이어받는다 — 영구 고정, 바꾸면 새 앱
         minSdk = 26
         targetSdk = 36
-        versionCode = 1 // A-43: porcana 현재 값 + 1 이상으로 (porcana-to-augmentlab.md §0)
+        versionCode = 17 // porcana 프로덕션 최신 16(1.3.0, Play·EAS 원격 2026-12-03) + 1. 올릴 때마다 +1
         versionName = "2.0.0"
     }
 
