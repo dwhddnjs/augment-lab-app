@@ -10,7 +10,7 @@ object SfSymbols {
         "list.bullet" to "format-list-bulleted", "square.grid.2x2.fill" to "view-grid", "slider.horizontal.3" to "tune-variant",
         "plus" to "plus", "circle.lefthalf.filled" to "circle-half-full", "globe" to "web", "externaldrive" to "harddisk",
         "info.circle" to "information-outline", "gamecontroller" to "gamepad-variant-outline",
-        "chevron.left.forwardslash.chevron.right" to "code-tags", "envelope" to "email-outline",
+        "chevron.left.forwardslash.chevron.right" to "code-tags", "envelope" to "email-outline", "hand.raised" to "shield-lock-outline",
         "square.and.arrow.up" to "tray-arrow-up", "square.and.arrow.down" to "tray-arrow-down", "trash" to "trash-can-outline",
     )
     val mi = mapOf("house" to "home", "chart.bar" to "bar-chart", "person.crop.circle" to "account-circle")
