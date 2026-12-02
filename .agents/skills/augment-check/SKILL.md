@@ -28,20 +28,23 @@ node scripts/gen-data-check.mjs   # → docs/index.html
 - 데이터 변경 후 `docs/index.html`도 **함께 커밋**할 것.
 - 새 패치를 반영하면 `src/lib/version.json` 의 `patch`(마이페이지 "패치 버전")도 올릴 것.
 
-## 네이티브 앱(`native/ios`)도 같은 JSON을 쓴다
+## 네이티브 앱(`native/ios`·`native/android`)도 같은 JSON을 쓴다
 
-RN과 네이티브는 데이터 파일을 **하나만** 둔다. 네이티브는 빌드 단계 "Copy Data JSON"
+RN과 네이티브는 데이터 파일을 **하나만** 둔다. iOS는 빌드 단계 "Copy Data JSON"
 (`native/ios/Scripts/copy-data.sh`)이 `src/features/*/data/*.json`·`src/lib/version.json`을 번들
-`Data/`로 복사한다. 그래서 데이터를 고친 뒤에는 RN 확인과 함께 다음 둘을 돌린다:
+`Data/`로, Android는 빌드 태스크 `copyDataJson`(`native/android/app/build.gradle.kts`)이 같은 파일을
+`assets/data/`로 복사한다. 그래서 데이터를 고친 뒤에는 RN 확인과 함께 다음 넷을 돌린다:
 
 ```bash
-make -C native/ios build   # JSON만 바뀌어도 다시 복사된다(입력 목록 data-files.xcfilelist)
-make -C native/ios test    # AugmentCore 테스트가 저장소 JSON을 그대로 읽어 정합성을 본다
+make -C native/ios build       # JSON만 바뀌어도 다시 복사된다(입력 목록 data-files.xcfilelist)
+make -C native/ios test        # AugmentCore 테스트가 저장소 JSON을 그대로 읽어 정합성을 본다
+make -C native/android build   # copyDataJson이 glob 입력이라 JSON만 바뀌어도 다시 복사된다
+make -C native/android test    # core JVM 테스트가 저장소 JSON을 그대로 읽는다(iOS 테스트와 같은 검사)
 ```
 
 - **JSON 파일을 새로 만들면** `native/ios/Scripts/data-files.xcfilelist`와 `data-outputs.xcfilelist`에
-  한 줄씩 넣는다. 빠뜨리면 네이티브 번들에 안 들어간다.
-- **테스트가 데이터 검사 역할을 한다.** `GameDataTests.itemPoolKeepsItemOrder`는
+  한 줄씩 넣는다. 빠뜨리면 iOS 번들에 안 들어간다. Android는 glob(`features/*/data/*.json`)이라 따로 할 일 없다.
+- **테스트가 데이터 검사 역할을 한다.** `GameDataTests.itemPoolKeepsItemOrder`(Android `GameDataTest`도 같은 이름)는
   `aram-item-ids.json`의 id가 전부 `items.*.json`에 있어야 통과한다 — DDragon이 아이템을 지우거나
   **id를 바꾸면** 여기서 걸린다.
 - **걸리면 "삭제"로 단정하지 말고 이전·새 DDragon `item.json`을 이름으로 대조한다.** 라이엇은 같은
@@ -53,7 +56,7 @@ make -C native/ios test    # AugmentCore 테스트가 저장소 JSON을 그대�
   패치로 풀이 정말 바뀌었으면 `check-augment-data.mjs`의 `EXPECTED`처럼 지우지 말고 갱신하고,
   바뀐 내용을 검증 기록에 남긴다.
 - 설명 길이 기준이 되는 네이티브 카드는 `native/ios/AugmentLab/UI/Cards/RarityCardFrame.swift`
-  (`TextSpec` — 글자 크기 고정, 글 칸을 넘으면 잘린다)다. RN `rarity-card-frame.tsx`는 R-01까지 함께 본다.
+  (`TextSpec` — 글자 크기 고정, 글 칸을 넘으면 잘린다)와 Android `ui/cards/RarityCardFrame.kt`다. RN `rarity-card-frame.tsx`는 R-01까지 함께 본다.
 
 ## 모드 구분이 먼저다 — 여기서 틀리면 전부 틀린다
 
@@ -150,7 +153,9 @@ UI 가 아니라 데이터에서 맞춘다 — `rarity-card-frame.tsx` 가 `numb
   - **네이티브도 등록한다**: 같은 png를 `native/ios/AugmentLab/Assets.xcassets/augments-<이름>.imageset/`에
     넣고(`Contents.json`은 기존 imageset 복사), `AugmentCore/Sources/AugmentCore/Data/CDN.swift`의
     `localAugmentNames`에 이름을 추가한다. `CDNTests`가 `assets/augments/` 파일 목록과 이 표가 같은지 본다.
-  - CDragon 이 `_large` 를 내면 표와 파일을 지운다(네이티브 imageset·`localAugmentNames` 포함).
+  - **Android도 등록한다**: 같은 png를 `native/android/app/src/main/res/drawable-nodpi/augments_<이름>.png`로
+    넣고(리소스 이름은 소문자·밑줄만), `core/data/Cdn.kt`의 `LOCAL_AUGMENT_NAMES`에 이름을 추가한다(`CdnTest`).
+  - CDragon 이 `_large` 를 내면 표와 파일을 지운다(네이티브 imageset·`localAugmentNames`, Android drawable·`LOCAL_AUGMENT_NAMES` 포함).
 
 - **ARAM Mayhem 증강은 `.../UX/Kiwi/Augments/Icons/...` 폴더 사용**. `Cherry`/`Strawberry`(Arena) 폴더를 쓰지 말 것.
 - CDragon `cherry-augments.json`에서 rarity(`kSilver`/`kGold`/`kPrismatic`)가 데이터와 일치하는 `Kiwi` 항목을 정답으로 삼는다.

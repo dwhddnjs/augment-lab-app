@@ -53,11 +53,19 @@ make -C native/ios clean   # 빌드 캐시 삭제(워크트리마다 5~7GB)
 npm run data:refresh       # 패치 데이터 갱신 — RN·네이티브 공용 JSON(src/**/data)을 고친다
 ```
 
+네이티브 Android(`native/android`, Kotlin + Compose — Play의 porcana `com.porcana` 리스팅을 이어받는다):
+
+```bash
+make -C native/android build     # debug APK(JSON은 빌드 태스크 copyDataJson이 assets/data/로 넣는다)
+make -C native/android test      # JVM 단위 테스트(core 로직이 저장소 JSON을 그대로 읽는다)
+make -C native/android release   # 서명 AAB — keystore.properties 필요, 절차는 native/android/RELEASE.md
+```
+
 ## 아키텍처
 
 **Expo SDK 56 / React 19 / React Native 0.85** 기반 **iOS 전용** 앱(Android·웹 미지원). 파일 기반 라우팅(Expo Router v56), `experiments.typedRoutes` + `reactCompiler` 활성.
 
-Android 지원 코드는 제거했다. `.android.tsx` 파일이나 `Platform.OS === 'android'` 분기를 새로 만들지 말 것. 남아 있는 플랫폼 폴백(`custom-tabs.tsx`, `glass-button-fallback.tsx`)은 Android가 아니라 **iOS 26 미만** 대응이다.
+RN의 Android 지원 코드는 제거했다(Android 앱은 `native/android`로 따로 만든다). `.android.tsx` 파일이나 `Platform.OS === 'android'` 분기를 새로 만들지 말 것. 남아 있는 플랫폼 폴백(`custom-tabs.tsx`, `glass-button-fallback.tsx`)은 Android가 아니라 **iOS 26 미만** 대응이다.
 
 ### 폴더 구조 — 필수 규칙
 
@@ -117,3 +125,21 @@ native/ios/
 - 번역은 파일 상단 `L10n(ko:en:)` → `L.t(settings.locale)("키")`. 키 누락 시 en 폴백(위 i18n 원칙과 같다).
 - 경계 규칙은 RN과 같다: 화면(`Features/`)끼리 참조 금지, 공유는 `UI/`·`AugmentCore`로 올린다. 앱은 모듈이 하나라 `private` 타입도 같은 이름의 `internal` 타입과 부딪힌다 — 새 internal 타입 이름엔 기능 접두어를 붙인다.
 - 새 의존성(SPM 패키지)을 함부로 추가하지 않는다.
+
+## 네이티브 Android 아키텍처 (`native/android`)
+
+모듈 하나(`:app`). `applicationId = com.porcana`(영구 고정 — 바꾸면 새 앱), 코드 패키지 `namespace = com.augmentlab`. 구조는 iOS와 같은 경계다.
+
+```
+native/android/app/src/main/java/com/augmentlab/
+├── core/      # UI 없는 순수 로직(iOS AugmentCore 대응) — 데이터 모델·칼바람/커스텀 규칙·저장소·백업. JVM 테스트는 src/test/
+├── app/       # 셸(탭·라우터)·부팅·드래프트 표시·porcana 잔여 정리(cleanup/)
+├── feature/   # 화면 단위 (iOS Features/ 대응)
+├── ui/        # 공용 UI·디자인 토큰(ui/design — Palette·Spacing·Radius 등, 리터럴 대신 이것만)
+└── infra/     # 이미지(Coil)·분석(PostHog·Sentry)·설정(SharedPreferences) 연결
+```
+
+- **데이터는 RN·iOS와 공용이다.** 빌드 태스크 `copyDataJson`(`app/build.gradle.kts`)이 `src/features/*/data/*.json`·`src/lib/version.json`을 glob으로 골라 `assets/data/`에 넣는다 — 새 JSON 파일도 목록 수정 없이 들어간다.
+- 앱에 넣는 이미지는 `res/drawable-nodpi/`(리소스 이름 규칙 때문에 `<폴더>_<파일>` 밑줄, 예: `augments_bees.png`).
+- 번역은 파일 상단 `L10n(ko = mapOf(…), en = mapOf(…))` → 컴포저블 안 `L.t()("키")`. 키 누락 시 en 폴백.
+- 경계 규칙은 iOS와 같다: `feature/`끼리 참조 금지, 공유는 `ui/`·`core/`로 올린다. 새 의존성(Gradle)을 함부로 추가하지 않는다(`gradle/libs.versions.toml`).
