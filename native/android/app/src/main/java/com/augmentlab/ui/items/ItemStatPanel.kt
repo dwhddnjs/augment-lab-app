@@ -4,6 +4,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -53,12 +54,13 @@ fun ItemStatPanel(baseStats: ChampionStats, itemStats: List<Map<String, Double>>
     val shape = RoundedCornerShape(Radius.lg)
     GlassSurface(modifier.border(1.dp, p.border.subtle, shape), shape) {
         // RN: 테두리 1 안쪽에 padding 8
-        Column(Modifier.padding(Spacing.two + 1.dp), verticalArrangement = Arrangement.spacedBy(Spacing.one)) {
+        Column(Modifier.fillMaxWidth().padding(Spacing.two + 1.dp), verticalArrangement = Arrangement.spacedBy(Spacing.one)) {
             StatKey.entries.forEach { key ->
                 val v = computed.getValue(key)
                 if (!isVisible(key, v)) return@forEach
+                // 폭을 채워야 이름 ↔ 값이 양 끝으로 갈린다(A-41: 안 채우면 붙어서 그려졌다)
                 Row(
-                    Modifier.padding(horizontal = Spacing.half),
+                    Modifier.fillMaxWidth().padding(horizontal = Spacing.half),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
