@@ -47,15 +47,15 @@ ios: docs/migration/ios/I-40-draft-flow-integration.md
 | # | 경로 | RN 결과(기준) | 통과 기준 | 볼 곳(코드) | 결과 |
 |---|---|---|---|---|---|
 | 1 | 홈 K/DA 타일 → 챔피언 시트 → 시작 | 시트에서 바로 가로 드래프트. 회전 빈 화면 없음 | 빈 프레임 0, 회전 1회 | `DraftPresenter.start` → 투명 Dialog 창을 먼저 띄우고 가로 설정이 온 프레임에 드러냄(`show = settled`), 회전 crossfade | ✅ 사용자 확인 |
-| 2 | 칼바람 4+1 라운드 → 아이템 선택 | 고른 카드만 남은 채 아이템 화면이 페이드로 덮음. 카드 재회전 없음 | 같음 + 회전 0회(쌓기) | `DraftPresenter.pushItems` → 같은 창 안 `DraftLayers` 위층 fadeIn 300 | |
+| 2 | 칼바람 4+1 라운드 → 아이템 선택 | 고른 카드만 남은 채 아이템 화면이 페이드로 덮음. 카드 재회전 없음 | 같음 + 회전 0회(쌓기) | `DraftPresenter.pushItems` → 같은 창 안 `DraftLayers` 위층 fadeIn 300 | ✅ 사용자 확인 |
 | 3 | 아이템 → 저장 | 곧바로 세로 빌드 상세. 가로 멈춤 없음 | 빈 프레임 0, 흔들림 없음(회전 1회), 세로 홈 위 시트 한 프레임 없음 | `CloseDraft.openBuild` → `push(animated=false)` → `close()`(시트 먼저 걷기 → 세로 요청 → 세로가 온 프레임에 창 제거) | ✅ 사용자 확인 |
-| 4 | 아이템 → 나가기 / 칼바람 → 종료 | 페이드로 닫히며 가로 홈이 0.5초 보인 뒤 세로 | 빈 화면 0, **가로 홈 ≤ 0.5초**(구조상 0 — 드래프트 창이 세로가 올 때까지 덮는다) | `CloseDraft.confirmExit` → `ConfirmDialog` → `close()` | |
+| 4 | 아이템 → 나가기 / 칼바람 → 종료 | 페이드로 닫히며 가로 홈이 0.5초 보인 뒤 세로 | 빈 화면 0, **가로 홈 ≤ 0.5초**(구조상 0 — 드래프트 창이 세로가 올 때까지 덮는다) | `CloseDraft.confirmExit` → `ConfirmDialog` → `close()` | ✅ 사용자 확인 |
 | 5 | 탭바 + → 커스텀 → 시트 → 시작 | 시트 → 빈 화면 ≈0.25초 → 커스텀 | ≤ 0.25초, 세로 배치·설정 서랍이 비치지 않음, X 버튼이 컷아웃에 붙지 않음 | `DraftPresenter`(가로 전엔 투명) + `CustomScreen` 가로 준비 가드 | ✅ 사용자 확인 |
-| 6 | 커스텀 → 증강 1개 담고 저장 | 세로 빌드 상세, 최근 빌드 맨 앞 | 같음 | `CustomContent.save` → `openBuild` | |
+| 6 | 커스텀 → 증강 1개 담고 저장 | 세로 빌드 상세, 최근 빌드 맨 앞 | 같음 | `CustomContent.save` → `openBuild` | ✅ 사용자 확인 |
 | 7 | 빌드 상세 → 뒤로(제스처·뒤로 버튼) | 손가락을 따라감. 홈 큰 제목 정상 | 슬라이드로 pop(저장 때 `animated=false`가 남지 않음), 홈 머리 정상 | `Router.push(animated)` — 한 번만 적용되는지 | ✅ 사용자 확인 |
-| 8 | 홈에서 기기를 가로로 | 홈은 세로로 남음 | 같음 | Manifest `screenOrientation` + `rotate(false)` = `SCREEN_ORIENTATION_PORTRAIT` | |
+| 8 | 홈에서 기기를 가로로 | 홈은 세로로 남음 | 같음 | Manifest `screenOrientation` + `rotate(false)` = `SCREEN_ORIENTATION_PORTRAIT` | ✅ 사용자 확인 |
 | 9 | 기기를 가로로 둔 채 칼바람 → 저장 → 빌드 상세 → 뒤로 | 아이템(가로) → 빌드 상세(세로) 한 번만 돈다. 뒤로 가도 홈 세로 | 같음 | `rotate(false)` 후 `finishClose` 시점(세로 설정 or 1.5초) | ✅ 사용자 확인 |
-| 10 | 칼바람 픽 현황 서랍 | 정상 | 탭 열기·딤 탭 닫기·가장자리 스와이프(등장 연출 뒤)·뒤로가기로 닫기 | `SideDrawer`(A-27) | |
+| 10 | 칼바람 픽 현황 서랍 | 정상 | 탭 열기·딤 탭 닫기·가장자리 스와이프(등장 연출 뒤)·뒤로가기로 닫기 | `SideDrawer`(A-27) | ✅ 사용자 확인 |
 | 11 | (Android) 드래프트에서 시스템 뒤로가기 | — | 칼바람·아이템·커스텀 = 나가기 확인창. 서랍·챔피언 변경/스탯 오버레이가 열려 있으면 그것만 닫힘. 확인창에서 뒤로 = 취소 | 각 화면 `BackHandler`(이 작업에서 칼바람·아이템에 추가), `DraftPresenter`의 빈 `BackHandler {}` | ✅ 사용자 확인 |
 
 **측정 전에 의심해 둘 곳(코드를 읽고 짚은 것 — 확인 전엔 고치지 않는다)**
