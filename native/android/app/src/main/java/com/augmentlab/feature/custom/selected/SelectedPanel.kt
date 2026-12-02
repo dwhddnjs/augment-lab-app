@@ -1,5 +1,7 @@
 package com.augmentlab.feature.custom.selected
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -212,7 +214,11 @@ internal fun SelectedChampionRow(champion: Champion?, onShowStats: () -> Unit, o
             Text(t("change"), Modifier.padding(horizontal = Spacing.double), color = p.accent.default, style = pillText)
         }
         Pill(t("reset"), onClear) {
-            Box(Modifier.width(PILL_HEIGHT), contentAlignment = Alignment.Center) { Icon(Mci("restart"), 16.dp, tint = p.status.danger) }
+            // 아이콘뿐이라 이름을 따로 단다(RN accessibilityLabel "선택 초기화")
+            val resetLabel = t("reset")
+            Box(Modifier.width(PILL_HEIGHT).semantics { contentDescription = resetLabel }, contentAlignment = Alignment.Center) {
+                Icon(Mci("restart"), 16.dp, tint = p.status.danger)
+            }
         }
     }
 }
