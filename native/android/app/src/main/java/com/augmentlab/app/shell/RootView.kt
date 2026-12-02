@@ -25,7 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -167,6 +167,10 @@ private fun StackScreen(route: StackRoute?, tab: AppTab, router: Router) {
  * RN 스택 헤더(`stack-screen-options.ts` + 테마 card 색): 배경 `surface.base`, 그림자 없음(스크롤해도 색이 안 바뀜),
  * 제목 `text.primary`, 뒤로는 화살표만(tint accent). 큰 제목은 본문 스크롤을 따라 접힌다(nestedScroll).
  */
+/** iOS 스택 헤더 제목 17/22 semibold (RN 기본 headerTitleStyle) */
+private const val NAV_TITLE = 17f
+private const val NAV_TITLE_LINE = 22f
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ShellHeader(title: String, large: Boolean, onBack: (() -> Unit)? = null, content: @Composable () -> Unit) {
@@ -187,7 +191,8 @@ private fun ShellHeader(title: String, large: Boolean, onBack: (() -> Unit)? = n
                 // 높이: 접힘 56(Android 앱바) + 큰 제목 줄 56 — M3 기본 152는 iOS 큰 제목(44+52)보다 훨씬 높다
                 LargeTopAppBar(title = { Text(title) }, navigationIcon = nav, collapsedHeight = 56.dp, expandedHeight = 112.dp, colors = colors, scrollBehavior = behavior)
             } else {
-                TopAppBar(title = { Text(title) }, navigationIcon = nav, expandedHeight = 56.dp, colors = colors, scrollBehavior = behavior)
+                // 작은 제목은 iOS 스택 헤더처럼 가운데(데이터 관리, A-41 — RN은 가운데)
+                CenterAlignedTopAppBar(title = { Text(title, style = rnText(NAV_TITLE, NAV_TITLE_LINE, FontWeight.SemiBold)) }, navigationIcon = nav, expandedHeight = 56.dp, colors = colors, scrollBehavior = behavior)
             }
         },
         containerColor = p.surface.base,
