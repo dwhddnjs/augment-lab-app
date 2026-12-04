@@ -1,5 +1,8 @@
 package com.augmentlab.feature.aram.screen
 
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.WindowInsetsSides
+import com.augmentlab.ui.design.iosLandscapeSides
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +18,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Text
+import com.augmentlab.ui.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -169,7 +172,7 @@ fun AramScreen(params: AramParams) {
         panel = { w -> PickedDrawer(picked, w, params.championId, progress.toBuildHeadliner()) },
     ) {
         Box(Modifier.fillMaxSize().background(palette.surface.base)) {
-            Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+            Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical)).iosLandscapeSides()) {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = HEADER_PAD, vertical = Spacing.two),
                     horizontalArrangement = Arrangement.SpaceBetween,

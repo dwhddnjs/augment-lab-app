@@ -1,5 +1,11 @@
 package com.augmentlab.feature.tierlist.list
 
+import androidx.compose.foundation.layout.offset
+import com.augmentlab.ui.design.ios
+import com.augmentlab.ui.design.GlyphIcon
+import com.augmentlab.ui.design.Glyph
+import androidx.compose.ui.text.font.FontWeight
+import com.augmentlab.app.shell.LocalTabBarInset
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,7 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Text
+import com.augmentlab.ui.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -88,8 +94,18 @@ private val Inset = Spacing.three
 /** 셀 아이콘 한 변 — 이름·승률 두 줄과 높이를 맞춘다 */
 private val ChampionIcon = 46.dp
 private val IconBorder = 1.5.dp
-private val SearchHeight = 36.dp
-private val SearchIcon = 18.dp
+/** iOS 26 내비 바 검색창: 높이 44 캡슐 · 돋보기 왼쪽 14 · 글자 시작 40.3 (2026-12-05 3x 캡처) */
+private val SearchHeight = 44.dp
+private val SearchIconStart = 14.dp
+private val SearchTextStart = 39.1.dp
+/** iOS 돋보기는 가운데보다 0.5 위 */
+private val SearchIconLift = 0.5.dp
+private val ClearIcon = 18.dp
+private const val SEARCH_TEXT = 17f
+private const val SEARCH_LINE = 22f
+/** 검색 줄 = 위 1.1 + 검색창 44 + 아래 15 — 펼치면 S 배너가 iOS처럼 60.1 내려간다 */
+private val SearchTop = 1.1.dp
+private val SearchBottom = 15.dp
 
 /** 티어리스트 탭 본문. 큰 제목 "티어리스트"·접힘은 셸이 단다. 앱은 티어를 계산하지 않는다(aram.gg 그대로). */
 @Composable
@@ -111,9 +127,9 @@ fun TierlistScreen() {
         list.interactionSource.interactions.collect { if (it is DragInteraction.Start) focus.clearFocus() }
     }
 
-    LazyColumn(Modifier.fillMaxSize().background(p.surface.base), state = list, contentPadding = PaddingValues(bottom = Spacing.five)) {
+    LazyColumn(Modifier.fillMaxSize().background(p.surface.base), state = list, contentPadding = PaddingValues(bottom = LocalTabBarInset.current + Spacing.five)) {
         item("search") {
-            SearchField(query, { query = it }, t("searchPlaceholder"), t("clear"), Modifier.padding(horizontal = Inset, vertical = Spacing.two))
+            SearchField(query, { query = it }, t("searchPlaceholder"), t("clear"), Modifier.padding(start = Inset, end = Inset, top = SearchTop, bottom = SearchBottom))
         }
         sections.forEach { section ->
             item("banner-${section.tier}") {
@@ -187,39 +203,32 @@ private fun ChampionCell(champion: Champion, row: TierRow, pickShort: String, mo
     }
 }
 
-/**
- * iOS 26 미만 검색창 모양: 둥근 sunken 막대 + 돋보기, 글자가 있으면 지우기.
- * ponytail: 챔피언 선택(feature/launch)에도 같은 private 복사본이 있다 — 화면끼리 참조 금지라 베꼈다. `ui/common` 승격 후보.
- */
+/** iOS 26 내비 바 검색창(UISearchController): 회색 캡슐 + 돋보기, 글자가 있으면 지우기. */
 @Composable
 private fun SearchField(value: String, onChange: (String) -> Unit, placeholder: String, clearLabel: String, modifier: Modifier) {
     val p = LocalPalette.current
     val focus = LocalFocusManager.current
-    val style = rnText(TypeStyle.Body).copy(color = p.text.primary)
+    val style = rnText(SEARCH_TEXT, SEARCH_LINE, FontWeight.Normal).copy(color = p.ios.label)
     BasicTextField(
         value, onChange,
-        modifier.fillMaxWidth().height(SearchHeight),
+        modifier.fillMaxWidth().height(SearchHeight).background(p.ios.navSearchFill, CircleShape),
         textStyle = style,
         singleLine = true,
         cursorBrush = SolidColor(p.accent.default),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
         decorationBox = { field ->
-            Row(
-                Modifier.fillMaxSize().clip(RoundedCornerShape(Radius.md)).background(p.surface.sunken).padding(horizontal = Spacing.two),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.one + Spacing.half),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Mci("magnify"), SearchIcon, tint = p.text.tertiary)
-                Box(Modifier.weight(1f)) {
-                    if (value.isEmpty()) Text(placeholder, color = p.text.tertiary, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Box(Modifier.fillMaxSize()) {
+                GlyphIcon(Glyph.Search, p.ios.navSearchPlaceholder, Modifier.align(Alignment.CenterStart).padding(start = SearchIconStart).offset(y = -SearchIconLift))
+                Box(Modifier.align(Alignment.CenterStart).fillMaxWidth().padding(start = SearchTextStart, end = SearchTextStart)) {
+                    if (value.isEmpty()) Text(placeholder, color = p.ios.navSearchPlaceholder, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     field()
                 }
                 if (value.isNotEmpty()) Box(
-                    Modifier
+                    Modifier.align(Alignment.CenterEnd).padding(end = SearchIconStart)
                         .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button) { onChange("") }
                         .semantics { contentDescription = clearLabel },
-                ) { Icon(Mci("close-circle"), SearchIcon, tint = p.text.tertiary) }
+                ) { Icon(Mci("close-circle"), ClearIcon, tint = p.ios.navSearchPlaceholder) }
             }
         },
     )

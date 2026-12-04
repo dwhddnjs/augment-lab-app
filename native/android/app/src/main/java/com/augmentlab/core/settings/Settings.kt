@@ -13,8 +13,8 @@ enum class ThemePreference {
     companion object {
         const val KEY = "theme:v1"
 
-        /** 저장값 보정: 없거나 모르는 값은 system. */
-        fun fromStored(stored: String?) = entries.firstOrNull { it.name == stored } ?: system
+        /** 저장값 보정: 없거나 모르는 값은 dark — 첫 설치·초기화 뒤 기본은 다크(시스템은 사용자가 고를 때만). iOS와 같다. */
+        fun fromStored(stored: String?) = entries.firstOrNull { it.name == stored } ?: dark
     }
 }
 
@@ -52,7 +52,7 @@ class AppSettings(
 ) {
     private val localeStore = LocaleStore(store, preferredLanguages)
 
-    private var themeState by mutableStateOf(ThemePreference.system)
+    private var themeState by mutableStateOf(ThemePreference.dark)
     private var localeState by mutableStateOf(localeStore.deviceDefault)
 
     /** 넣으면 즉시 반영하고 저장한다(쓰기 실패는 무시). */

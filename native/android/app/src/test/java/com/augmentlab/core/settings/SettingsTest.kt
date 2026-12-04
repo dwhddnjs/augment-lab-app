@@ -8,7 +8,7 @@ import org.junit.Test
 class SettingsTest {
     @Test fun defaultsWhenEmpty() {
         val s = AppSettings(MemoryKeyValueStore(), listOf("en-US"))
-        assertEquals(ThemePreference.system, s.theme)
+        assertEquals(ThemePreference.dark, s.theme)
         assertEquals(AppLocale.en, s.locale)
     }
 
@@ -22,7 +22,7 @@ class SettingsTest {
 
     @Test fun correctsUnknownValues() {
         val s = AppSettings(MemoryKeyValueStore(mapOf("theme:v1" to "sepia", "locale:v1" to "fr")), listOf("ko-KR"))
-        assertEquals(ThemePreference.system, s.theme)
+        assertEquals(ThemePreference.dark, s.theme)
         assertEquals(AppLocale.ko, s.locale)
     }
 
@@ -58,11 +58,11 @@ class SettingsTest {
     @Test fun reloadAfterResetFallsBackToDefaults() {
         val store = MemoryKeyValueStore()
         val s = AppSettings(store, listOf("en"))
-        s.theme = ThemePreference.dark
+        s.theme = ThemePreference.light
         s.locale = AppLocale.ko
         store.values.clear()
         s.reload()
-        assertEquals(ThemePreference.system, s.theme)
+        assertEquals(ThemePreference.dark, s.theme)
         assertEquals(AppLocale.en, s.locale)
     }
 

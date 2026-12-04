@@ -6,26 +6,30 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
+import com.augmentlab.ui.design.Glyph
+import com.augmentlab.ui.design.GlyphIcon
+import com.augmentlab.ui.design.Sf
+import androidx.compose.ui.text.font.FontWeight
+import com.augmentlab.ui.design.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.unit.DpOffset
+import com.augmentlab.ui.design.ios
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.platform.LocalViewConfiguration
-import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.augmentlab.ui.design.Icon
 import com.augmentlab.ui.design.IconRef
@@ -35,8 +39,6 @@ import com.augmentlab.ui.design.ProvidePalette
 import com.augmentlab.ui.design.Radius
 import com.augmentlab.ui.design.Spacing
 import com.augmentlab.ui.design.TypeStyle
-import com.augmentlab.ui.design.elevationLevel1
-import com.augmentlab.ui.design.hairline
 import com.augmentlab.ui.design.rnText
 import com.augmentlab.ui.design.surfaceBackground
 
@@ -44,40 +46,89 @@ import com.augmentlab.ui.design.surfaceBackground
 // Android 기준 디자인은 iOS 26 미만 폴백이다 — 리퀴드글라스가 없다.
 
 /**
- * 표면(RN `GlassSurface`). 단색 `surface.raised` + 클립. [edge]면 hairline `border.default`
- * (밝은 배경 위에서 면이 사라지지 않게 — RN 블러 폴백과 같은 조건).
+ * 표면(RN `GlassSurface` → iOS 26 `glassEffect(.regular)`). 유리 채움 + 테두리 + 클립.
+ * [edge]는 iOS 26 미만에서만 의미가 있었다(유리는 늘 테두리가 있다) — 호출측 호환으로 남긴다.
+ * [rim] = false: 화면 폭 막대(빌드 상세 헤더)처럼 테두리 선이 보이면 안 되는 면.
  * ponytail: 뒤 배경 블러 없음 — Compose엔 뒤를 흐리는 기본 API가 없다(RenderEffect는 자기 내용만 흐린다).
  *   필요해지면 Haze 같은 라이브러리가 있어야 한다(의존성 추가 = 사용자 합의).
  */
+@Suppress("UNUSED_PARAMETER")
 @Composable
 fun GlassSurface(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(0.dp),
     edge: Boolean = false,
+    rim: Boolean = true,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val p = LocalPalette.current
     Box(
-        modifier
-            .clip(shape)
-            .background(p.surface.raised, shape)
-            .then(if (edge) Modifier.border(hairline(), p.border.default, shape) else Modifier),
+        (if (rim) modifier.iosGlass(shape, content = true) else modifier.background(p.ios.contentGlassFill, shape)).clip(shape),
         content = content,
     )
 }
 
-/** 아이콘 전용 원 지름 — iOS 네이티브 glass 버튼과 같다 */
-private val CircleSize = 44.dp
-private val IconSize = 22.dp
-/** RN `hitSlop={8}` */
-private val HitSlop = 8.dp
+/** iOS 26 유리 테두리 — 3x 캡처에서 2px(0.67pt) */
+private val GlassRim = 0.75.dp
 
 /**
- * 버튼(RN `GlassButton` → 26 미만 `GlassButtonFallback`). [label]이 없으면 44 원, 있으면 캡슐.
- * - [tint]: 주요 액션 — 채운 accent 배경 + `accent.onAccent` 아이콘(색 값은 쓰지 않고 "강조 여부"만 본다. RN도 같다)
- * - [destructive]: `status.danger` 아이콘
- * - 그 밖: `surface.raised` + hairline `border.subtle`, `text.secondary`
- * 아이콘은 iOS SF 이름을 그대로 넘겨도 된다(`Sf("xmark")` → MCI close).
+ * iOS 26 리퀴드 글라스 근사(탭바·내비 바 버튼·알림·검색창). 채움 + 위가 밝은 테두리 + 라이트만 옅은 그림자.
+ * ponytail: 뒤 배경 흐림은 없다(Compose에 백드롭 블러가 없다) — 채움을 불투명하게 둬 뒤 글자가 비치지 않게 한다.
+ */
+@Composable
+fun Modifier.iosGlass(shape: Shape, fill: Color? = null, content: Boolean = false): Modifier {
+    val s = LocalPalette.current.ios
+    return this
+        .then(
+            if (s.glassShadowAlpha > 0f) Modifier.dropShadow(shape, Shadow(radius = 20.dp, color = Color.Black, offset = DpOffset(0.dp, 2.dp), alpha = s.glassShadowAlpha))
+            else Modifier,
+        )
+        .background(fill ?: if (content) s.contentGlassFill else s.glassFill, shape)
+        .then(
+            if (content) Modifier.border(ContentRim, s.contentGlassRim, shape)
+            else Modifier.border(GlassRim, Brush.verticalGradient(listOf(s.glassRimTop, s.glassRimBottom)), shape),
+        )
+}
+
+/** 화면 안 유리 테두리 — 1pt 안쪽으로 옅어지는 띠를 고른 색 하나로 */
+private val ContentRim = 1.dp
+
+/** iOS 26 내비 바·툴바 원형 유리 버튼 44 — 안에 [content](기호)를 가운데 둔다 */
+@Composable
+fun GlassCircleButton(
+    onClick: () -> Unit, contentDescription: String, modifier: Modifier = Modifier, enabled: Boolean = true, inContent: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier
+            .size(CircleSize)
+            .iosGlass(CircleShape, content = inContent)
+            .clip(CircleShape)
+            .pressable(PressedOpacity.TILE, enabled = enabled, onClick = onClick)
+            .semantics { this.contentDescription = contentDescription },
+        contentAlignment = Alignment.Center,
+    ) { content() }
+}
+
+/** 아이콘 전용 원 지름 — iOS 네이티브 glass 버튼과 같다 */
+private val CircleSize = 44.dp
+/** SF 18pt에 해당하는 MCI 크기(글리프로 옮기지 않은 기호) */
+private val IconSize = 22.dp
+
+/** iOS `GlassButton`이 쓰는 SF 18pt 기호 → 같은 크기로 다시 그린 글리프 */
+private fun glyphOf(icon: IconRef?): Glyph? = when (icon) {
+    Sf("xmark") -> Glyph.Close
+    Sf("list.bullet") -> Glyph.ListBullet
+    Sf("checkmark") -> Glyph.Checkmark
+    Sf("slider.horizontal.3") -> Glyph.Sliders
+    else -> null
+}
+
+/**
+ * 버튼(RN `GlassButton` → iOS 26 `glassEffect` 원 44). 기호는 SF 18pt 크기, 시스템 라벨색.
+ * - [tint]: 기호를 accent로(iOS `tint:`) — 원은 그대로 유리다
+ * - [destructive]: `status.danger` 기호
+ * [label]이 있으면 `.buttonStyle(.glass)` 캡슐(글자 16 medium).
  */
 @Composable
 fun GlassButton(
@@ -90,39 +141,35 @@ fun GlassButton(
     contentDescription: String? = null,
 ) {
     val p = LocalPalette.current
-    val background = if (tint) p.accent.default else p.surface.raised
-    val content = when {
-        tint -> p.accent.onAccent
+    val color = when {
+        tint -> p.accent.default
         destructive -> p.status.danger
-        else -> p.text.secondary
+        else -> p.ios.label
     }
-    val border = if (tint) Color.Transparent else p.border.subtle
-    val shape = CircleShape // Radius.full — 원·캡슐 모두
-
-    // hitSlop: 레이아웃은 그대로 두고 눌리는 영역만 사방 8 넓힌다(Compose는 최소 터치 크기만큼 히트 테스트를 넓힌다).
-    val vc = LocalViewConfiguration.current
-    val slop = object : ViewConfiguration by vc {
-        override val minimumTouchTargetSize = DpSize(CircleSize + HitSlop * 2, CircleSize + HitSlop * 2)
-    }
-    CompositionLocalProvider(LocalViewConfiguration provides slop) {
-        Row(
-            modifier
-                .pressable(PressedOpacity.TILE, onClick = onClick) // 맨 앞 — RN처럼 배경·그림자까지 함께 흐려진다
-                .elevationLevel1(shape)
-                .then(if (label == null) Modifier.size(CircleSize) else Modifier)
-                .background(background, shape)
-                .border(hairline(), border, shape)
-                .clip(shape)
-                .semantics { contentDescription?.let { this.contentDescription = it } } // 없으면 라벨 글자를 읽는다
-                .padding(if (label == null) PaddingValues(0.dp) else PaddingValues(Spacing.three, Spacing.two)),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.two, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (icon != null) Icon(icon, IconSize, tint = content)
-            if (label != null) Text(label, color = content, style = rnText(TypeStyle.Label))
+    if (label == null) {
+        GlassCircleButton(onClick, contentDescription.orEmpty(), modifier, inContent = true) {
+            val g = glyphOf(icon)
+            if (g != null) GlyphIcon(g, color) else if (icon != null) Icon(icon, IconSize, tint = color)
         }
+        return
+    }
+    Row(
+        modifier
+            .iosGlass(CircleShape, content = true)
+            .clip(CircleShape)
+            .pressable(PressedOpacity.TILE, onClick = onClick)
+            .semantics { contentDescription?.let { this.contentDescription = it } }
+            .padding(horizontal = Spacing.three, vertical = Spacing.two),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.one + Spacing.half, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        glyphOf(icon)?.let { GlyphIcon(it, color) } ?: icon?.let { Icon(it, IconSize, tint = color) }
+        Text(label, color = color, style = rnText(LABEL_TEXT, LABEL_LINE, FontWeight.Medium))
     }
 }
+
+private const val LABEL_TEXT = 16f
+private const val LABEL_LINE = 21f
 
 @Preview(name = "다크")
 @Composable

@@ -43,7 +43,7 @@ import kotlin.math.abs
 /**
  * 오른쪽 front 서랍 (RN `react-native-drawer-layout` 기본값 그대로, iOS `SideDrawer.swift`). spec/design-system.md §3.10.
  * - 폭 min(340, 화면 폭 × 0.38), 배경 `surface.base`, 딤 rgba(0,0,0,0.5) × 진행도, 딤을 누르면 닫힌다.
- * - 스프링 stiffness 1000 · damping 500 · mass 3(과감쇠), 동작 줄이기 무시. 그릴 때 0~1로 자른다(overshootClamping).
+ * - 스프링 stiffness 1000 · damping 500 · mass 3(iOS처럼 임계 감쇠로 돈다), 동작 줄이기 무시. 그릴 때 0~1로 자른다(overshootClamping).
  * - 스와이프: 닫혀 있으면 오른쪽 가장자리 32에서만, 열려 있으면 어디서나. 가로 5에 시작, 세로가 먼저 5면 포기.
  *   손을 떼면 60 넘게 끌었거나 5 넘게 + 속도 500 초과면 그 방향으로, 아니면 원래대로.
  * - [swipeEnabled]: 칼바람은 등장 연출이 끝난 뒤부터, 커스텀은 끔.
@@ -172,7 +172,8 @@ private const val DIM = "rgba(0,0,0,0.5)"
 
 /**
  * RN 스프링 mass 3 · stiffness 1000 · damping 500을 Compose(질량 1) 값으로 바꾼 것.
- * stiffness = k/m = 333.3, dampingRatio = c / (2√(km)) = 500 / (2√3000) ≈ 4.56(과감쇠라 넘치지 않는다).
+ * stiffness = k/m = 333.3. 계산상 감쇠비는 500 / (2√3000) ≈ 4.56이지만 iOS `interpolatingSpring`은 과감쇠를 막아
+ * (`Spring(allowOverDamping: false)`) 임계 감쇠 1로 돈다 — 4.56 그대로면 1초 뒤에도 13% 덜 열려 iOS(0.4초)보다 4배 느렸다.
  * visibilityThreshold: RN rest 0.01px를 진행도로 — 340 폭 기준 0.00003, 넉넉히 1e-4.
  */
-private val SPRING = spring(dampingRatio = 4.564f, stiffness = 333.33f, visibilityThreshold = 0.0001f)
+private val SPRING = spring(dampingRatio = 1f, stiffness = 333.33f, visibilityThreshold = 0.0001f)

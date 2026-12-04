@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -26,6 +27,13 @@ enum class TypeStyle(val size: Float, val lineHeight: Float, val weight: FontWei
 private val RnLineHeight = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
 
 /**
+ * iOS 기본 텍스트처럼 한글을 **어절(띄어쓰기) 단위**로 줄바꿈한다 — Android 기본은 음절 단위라 "스킬\n을"처럼 낱말이 갈렸다.
+ * 전략은 iOS와 같은 탐욕(Simple). Phrase는 Android 13+에서만 먹는다(그 아래는 음절 단위 그대로).
+ * 카드 설명처럼 iOS도 음절 단위인 곳은 호출측이 `LineBreak.Simple`로 덮는다.
+ */
+private val HangulWordBreak = LineBreak(LineBreak.Strategy.Simple, LineBreak.Strictness.Normal, LineBreak.WordBreak.Phrase)
+
+/**
  * RN 텍스트 재현 (`ThemedText type=` 대응). 글자 크기 설정은 RN처럼 크기·줄높이를 함께 키운다(sp).
  * - `scales = false`: 글자 크기 설정 무시(카드·스티커 텍스트, RN `allowFontScaling={false}`).
  * - 상속 주의: RN `ThemedText`는 덮어쓰지 않은 속성을 body 16/24/500에서 물려받는다(spec §1.2).
@@ -41,7 +49,7 @@ fun rnText(size: Float, lineHeight: Float, weight: FontWeight = FontWeight.Mediu
     // 고정 크기는 dp→sp로 바꾼다. Android 14 비선형 글자 배율도 이 변환이 되돌린다.
     val d = LocalDensity.current
     fun sp(v: Float) = if (scales) v.sp else with(d) { v.dp.toSp() }
-    return TextStyle(fontSize = sp(size), lineHeight = sp(lineHeight), fontWeight = weight, lineHeightStyle = RnLineHeight)
+    return TextStyle(fontSize = sp(size), lineHeight = sp(lineHeight), fontWeight = weight, lineHeightStyle = RnLineHeight, lineBreak = HangulWordBreak)
 }
 
 /** `ThemedView surface=` 대응: `Modifier.surfaceBackground { raised }` */

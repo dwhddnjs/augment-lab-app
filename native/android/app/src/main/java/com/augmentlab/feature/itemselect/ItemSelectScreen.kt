@@ -1,5 +1,7 @@
 package com.augmentlab.feature.itemselect
 
+import com.augmentlab.ui.design.iosLandscapeSides
+import com.augmentlab.ui.common.IosAlert
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -8,17 +10,10 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.augmentlab.ui.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -137,7 +132,7 @@ private fun ItemSelectContent(params: ItemSelectParams) {
     BackHandler { exit() }
 
     // 오른쪽이 빠지면 헤더 오른쪽 끝 저장 버튼이 제스처 영역에 걸린다. 위·아래는 가로라 쓰지 않는다.
-    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
+    Column(Modifier.fillMaxSize().iosLandscapeSides()) {
         Row(
             Modifier.fillMaxWidth().padding(start = Spacing.two, end = Spacing.three, top = Spacing.double, bottom = Spacing.two),
             horizontalArrangement = Arrangement.spacedBy(Spacing.three),
@@ -171,11 +166,6 @@ private fun ItemSelectContent(params: ItemSelectParams) {
     }
 
     if (saveFailed) {
-        AlertDialog(
-            onDismissRequest = { saveFailed = false },
-            title = { Text(t("saveError")) },
-            confirmButton = { TextButton(onClick = { saveFailed = false }) { Text(t("ok"), color = palette.text.primary) } },
-            containerColor = palette.surface.raised,
-        )
+        IosAlert(t("saveError"), t("ok"), onConfirm = { saveFailed = false })
     }
 }

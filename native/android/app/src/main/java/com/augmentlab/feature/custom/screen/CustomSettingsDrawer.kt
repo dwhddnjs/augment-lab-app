@@ -1,12 +1,11 @@
 package com.augmentlab.feature.custom.screen
 
+import com.augmentlab.ui.common.IosSwitch
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -24,12 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.Text
+import com.augmentlab.ui.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -45,10 +38,10 @@ import com.augmentlab.core.custom.CustomDraft
 import com.augmentlab.core.custom.CustomDraft.SortKey
 import com.augmentlab.core.settings.L10n
 import com.augmentlab.infra.settings.t
+import com.augmentlab.ui.common.IosSegmented
 import com.augmentlab.ui.design.LocalPalette
 import com.augmentlab.ui.design.Spacing
 import com.augmentlab.ui.design.TypeStyle
-import com.augmentlab.ui.design.hairline
 import com.augmentlab.ui.design.rnText
 import com.augmentlab.ui.design.toColor
 
@@ -94,61 +87,44 @@ internal fun SettingsDrawer(open: Boolean, onOpenChange: (Boolean) -> Unit, pane
 private val MAX_WIDTH = 340.dp
 private const val WIDTH_RATIO = 0.38f
 private const val DIM = "rgba(0,0,0,0.5)"
-/** 원본 `SideDrawer`와 같은 값(RN mass 3 · stiffness 1000 · damping 500 → 질량 1) */
-private val SPRING = spring(dampingRatio = 4.564f, stiffness = 333.33f, visibilityThreshold = 0.0001f)
+/** 원본 `SideDrawer`와 같은 값 — iOS처럼 임계 감쇠(과감쇠 막힘) */
+private val SPRING = spring(dampingRatio = 1f, stiffness = 333.33f, visibilityThreshold = 0.0001f)
 
-/** iOS insetGrouped 행 좌우 여백 */
-private val ROW_INSET = 20.dp
-/** 그룹(제목+컨트롤) 사이. 제목↔컨트롤은 [Spacing.two]로 붙여 묶음이 읽히게 한다. */
-private val GROUP_GAP = Spacing.four
-private val SEGMENT_HEIGHT = 32.dp
+/**
+ * iOS 서랍 안 위치 — 3x 캡처(2026-12-05). 내용은 서랍 왼쪽에서 32(insetGrouped 16 + 행 16), 세그먼트 오른쪽 끝은 서랍 끝에서 44,
+ * 스위치는 30(행 끝 여백을 넘어 그려진다). 세로는 제목 글리프 75.7 · 스위치 90 · 정렬 제목 143.7 · 세그먼트 164.3.
+ */
+private val ROW_START = Spacing.five
+private val SEGMENT_END = 44.dp
+private val SWITCH_END = 30.dp
+private val PANEL_TOP = 73.3.dp
+private val TITLE_TO_CONTROL = 0.7.dp
+private val SWITCH_TO_SORT = 23.3.dp
+private val SORT_TITLE_TO_SEGMENT = 7.dp
 
 /** 서랍 내용 (RN `custom-settings-drawer.tsx`): 퀵모드 스위치 · 정렬 세그먼트(증강에만 적용). 행 카드는 벗긴다 — 컨트롤이 스스로 배경을 그린다. */
 @Composable
 internal fun CustomSettingsPanel(draft: CustomDraft, onChange: (CustomDraft) -> Unit) {
     val p = LocalPalette.current
     val t = L.t()
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = ROW_INSET).padding(top = Spacing.four + Spacing.three),
-        verticalArrangement = Arrangement.spacedBy(GROUP_GAP),
-    ) {
-        Group(t("control")) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(t("quick"), Modifier.weight(1f), style = rnText(13f, 18f), color = p.text.primary)
-                Switch(
-                    draft.quickMode, { onChange(draft.copy(quickMode = it)) },
-                    colors = SwitchDefaults.colors(
-                        checkedTrackColor = p.accent.default, checkedThumbColor = p.accent.onAccent, checkedBorderColor = p.accent.default,
-                        uncheckedTrackColor = p.surface.raised, uncheckedThumbColor = p.text.tertiary, uncheckedBorderColor = p.border.default,
-                    ),
-                )
-            }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = ROW_START, top = PANEL_TOP)) {
+        GroupTitle(t("control"))
+        Row(
+            Modifier.fillMaxWidth().padding(top = TITLE_TO_CONTROL, end = SWITCH_END),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(t("quick"), Modifier.weight(1f), style = rnText(13f, 18f), color = p.text.primary)
+            IosSwitch(draft.quickMode, { onChange(draft.copy(quickMode = it)) })
         }
-        Group(t("sortTitle")) {
-            val entries = SortKey.entries
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(SEGMENT_HEIGHT)) {
-                entries.forEachIndexed { i, key ->
-                    SegmentedButton(
-                        selected = draft.sort == key,
-                        onClick = { onChange(draft.copy(sort = key)) },
-                        shape = SegmentedButtonDefaults.itemShape(i, entries.size),
-                        icon = {},
-                        border = BorderStroke(hairline(), p.border.default),
-                        colors = SegmentedButtonDefaults.colors(
-                            activeContainerColor = p.accent.default, activeContentColor = p.accent.onAccent,
-                            inactiveContainerColor = p.surface.raised, inactiveContentColor = p.text.primary,
-                        ),
-                    ) { Text(t(key.name), style = rnText(13f, 18f), maxLines = 1) }
-                }
-            }
-        }
+        GroupTitle(t("sortTitle"), Modifier.padding(top = SWITCH_TO_SORT))
+        val entries = SortKey.entries
+        IosSegmented(
+            entries.map { t(it.name) }, entries.indexOf(draft.sort),
+            Modifier.padding(top = SORT_TITLE_TO_SEGMENT, end = SEGMENT_END),
+        ) { onChange(draft.copy(sort = entries[it])) }
     }
 }
 
 @Composable
-private fun Group(title: String, control: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.two)) {
-        Text(title, style = rnText(TypeStyle.Caption), color = LocalPalette.current.text.secondary)
-        control()
-    }
-}
+private fun GroupTitle(title: String, modifier: Modifier = Modifier) =
+    Text(title, modifier, style = rnText(TypeStyle.Caption), color = LocalPalette.current.text.secondary)

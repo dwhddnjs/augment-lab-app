@@ -1,5 +1,12 @@
 package com.augmentlab.ui.design
 
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -53,3 +60,20 @@ fun hairline(): Dp = (1f / LocalDensity.current.density).dp
  */
 fun Modifier.elevationLevel1(shape: Shape) =
     dropShadow(shape, Shadow(radius = 4.dp, color = Color.Black, offset = DpOffset(0.dp, 1.dp), alpha = 0.08f))
+
+/**
+ * iOS 가로 안전 영역 — iPhone 17 Pro를 눕히면 좌우가 62씩 비고(Dynamic Island·둥근 모서리) 가로 화면은 그 안에 그린다.
+ * Android는 컷아웃이 없거나 한쪽뿐이라 화면 끝까지 그려 드래프트·커스텀 카드가 iOS보다 25% 커지고 버튼이 모서리에 붙었다.
+ * 가로 전용 화면은 좌우를 이만큼 비운다(시스템 인셋이 더 크면 그것).
+ */
+private val IosLandscapeSide = 62.dp
+
+@Composable
+fun Modifier.iosLandscapeSides(): Modifier {
+    val dir = LocalLayoutDirection.current
+    val safe = WindowInsets.safeDrawing.asPaddingValues()
+    return padding(
+        start = maxOf(safe.calculateStartPadding(dir), IosLandscapeSide),
+        end = maxOf(safe.calculateEndPadding(dir), IosLandscapeSide),
+    )
+}

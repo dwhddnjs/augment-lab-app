@@ -86,27 +86,27 @@ class BackupTest {
     /** 교체(병합 아님) — 파일에 없는 키는 지우고, 백업 밖 키(리뷰 플래그)는 그대로, 저장소를 다시 읽는다. */
     @Test fun applyReplacesAndReloads() {
         val files = MemoryKeyValueStore()
-        val prefs = MemoryKeyValueStore(mapOf("theme:v1" to "dark", "locale:v1" to "ko", "review:requested" to "1"))
+        val prefs = MemoryKeyValueStore(mapOf("theme:v1" to "light", "locale:v1" to "ko", "review:requested" to "1"))
         val (s, b, settings) = storage(files, prefs)
-        assertEquals(ThemePreference.dark, settings.theme)
+        assertEquals(ThemePreference.light, settings.theme)
 
         s.apply(Backup.parse(Backup.serialize(mapOf("builds:v1" to builds, "locale:v1" to "en"), exportedAt)))
         assertEquals(mapOf("builds:v1" to builds), files.values)
         assertEquals(mapOf("locale:v1" to "en", "review:requested" to "1"), prefs.values)
         assertEquals(listOf("a", "b"), b.builds?.map { it.id })
-        assertEquals(ThemePreference.system, settings.theme)
+        assertEquals(ThemePreference.dark, settings.theme)
         assertEquals(AppLocale.en, settings.locale)
     }
 
     @Test fun resetRemovesBackupKeysOnly() {
         val files = MemoryKeyValueStore(mapOf("builds:v1" to builds))
-        val prefs = MemoryKeyValueStore(mapOf("theme:v1" to "dark", "locale:v1" to "en", "review:requested" to "1"))
+        val prefs = MemoryKeyValueStore(mapOf("theme:v1" to "light", "locale:v1" to "en", "review:requested" to "1"))
         val (s, b, settings) = storage(files, prefs)
         s.reset()
         assertEquals(emptyMap<String, String>(), files.values)
         assertEquals(mapOf("review:requested" to "1"), prefs.values)
         assertEquals(emptyList<Any>(), b.builds)
-        assertEquals(ThemePreference.system, settings.theme)
+        assertEquals(ThemePreference.dark, settings.theme)
         assertEquals(AppLocale.ko, settings.locale) // 기기 언어로
     }
 

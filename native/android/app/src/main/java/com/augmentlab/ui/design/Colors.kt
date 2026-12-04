@@ -127,6 +127,10 @@ object HeroOverlay {
     val tileBorder = "rgba(255,255,255,0.14)".toColor()
     val textPrimary = "#F2F4F7".toColor()
     val textSecondary = "#B5BAC1".toColor()
+    /** 배너 위 유리 버튼(빌드 상세 뒤로·삭제) — 흐린 배너 위 옅은 흰 막 + 위가 밝은 테두리 */
+    val glassTint = "rgba(255,255,255,0.08)".toColor()
+    val glassRimTop = "rgba(255,255,255,0.26)".toColor()
+    val glassRimBottom = "rgba(255,255,255,0.08)".toColor()
 }
 
 /** 증강 카드 색 (`AugmentCardColors`) */
@@ -195,3 +199,77 @@ object SkillCardColors {
 object Brand {
     val splashBg = "#0E0F12".toColor()
 }
+
+/**
+ * iOS 26 시스템 UI 색 — iOS 앱(SwiftUI 기본 탭바·내비 바·insetGrouped 리스트·알림)을 똑같이 그리려고
+ * iOS 시뮬레이터 3x 캡처에서 잰 값(2026-12-05). 유리는 흐림 대신 채움색으로 근사한다.
+ */
+@Immutable
+data class IosSystem(
+    /** 리스트 행 글자·chevron (`UIColor.label`) */
+    val label: Color,
+    /** 리스트 머리글·꼬리글 (`secondaryLabel`) */
+    val secondaryLabel: Color,
+    /** 리스트 구분선 */
+    val separator: Color,
+    /** 유리 채움·테두리(위→아래)·그림자 알파 */
+    val glassFill: Color,
+    val glassRimTop: Color,
+    val glassRimBottom: Color,
+    val glassShadowAlpha: Float,
+    /** 유리 위 기호(+·chevron·X)와 탭 라벨 */
+    val glassContent: Color,
+    /** 탭바 선택 캡슐·세그먼트 선택 칸 */
+    val glassSelected: Color,
+    /** 탭바 선택 색 — 유리 위 accent가 생생하게 보정된 값 */
+    val tabTint: Color,
+    /** 세그먼트 바탕·선택 칸 */
+    val segmentTrack: Color,
+    val segmentSelected: Color,
+    /** 메뉴 패널 바탕 */
+    val menuFill: Color,
+    /** 툴바 검색 캡슐 바탕 · 돋보기·안내 글자 */
+    val searchFill: Color,
+    val searchPlaceholder: Color,
+    /** 내비 바 검색창(UISearchController, 티어리스트) 바탕·안내 글자 */
+    val navSearchFill: Color,
+    val navSearchPlaceholder: Color,
+    /** 시트 뒤 딤 */
+    val sheetScrim: Color,
+    /** 화면 안 유리(`glassEffect(.regular)` — 드래프트 버튼·라운드 pill 등). 툴바 유리보다 어둡고 테두리가 고르다 */
+    val contentGlassFill: Color,
+    val contentGlassRim: Color,
+    /** 알림 패널·윗테두리·캡슐 버튼, 파괴 동작 글자(시스템 빨강) */
+    val alertFill: Color,
+    val alertRim: Color,
+    val alertButton: Color,
+    val destructive: Color,
+    /** 스위치 꺼짐 트랙 · 손잡이(두 모드 모두 흰색) */
+    val switchOff: Color,
+    /** 메시지가 있는 알림의 본문(보조 글자) */
+    val alertMessage: Color,
+    val switchKnob: Color,
+) {
+    companion object {
+        val Dark = IosSystem(
+            label = "#FFFFFF".toColor(), secondaryLabel = "#93939A".toColor(), separator = "#35363A".toColor(),
+            glassFill = "#1D1F23".toColor(), glassRimTop = "#3A3F45".toColor(), glassRimBottom = "#34363D".toColor(), glassShadowAlpha = 0f,
+            glassContent = "#F3F4F8".toColor(), glassSelected = "#3E4044".toColor(), tabTint = "#1FFFB6".toColor(),
+            segmentTrack = "#27272D".toColor(), segmentSelected = "#626269".toColor(), menuFill = "#191A1D".toColor(),
+            searchFill = "#202125".toColor(), searchPlaceholder = "#9A9AA2".toColor(), navSearchFill = "#2C2D30".toColor(), navSearchPlaceholder = "#9F9FA6".toColor(), sheetScrim = "rgba(0,0,0,0.5)".toColor(),
+            contentGlassFill = "#161618".toColor(), contentGlassRim = "#2D2F33".toColor(),
+            alertFill = "#18191B".toColor(), alertRim = "#414346".toColor(), alertButton = "#343536".toColor(), destructive = "#FF4245".toColor(), switchOff = "#505156".toColor(), alertMessage = "#93939A".toColor(), switchKnob = "#FFFFFF".toColor(),
+        )
+        val Light = IosSystem(
+            label = "#000000".toColor(), secondaryLabel = "#838389".toColor(), separator = "#E3E3E6".toColor(),
+            glassFill = "#FAFAFF".toColor(), glassRimTop = "#FFFFFF".toColor(), glassRimBottom = "#FFFFFF".toColor(), glassShadowAlpha = 0.10f,
+            glassContent = "#19191D".toColor(), glassSelected = "#E9E9ED".toColor(), tabTint = "#0C975F".toColor(),
+            segmentTrack = "#E3E3E8".toColor(), segmentSelected = "#FFFFFF".toColor(), menuFill = "#FAFAFF".toColor(),
+            searchFill = "#FAFAFF".toColor(), searchPlaceholder = "#838389".toColor(), navSearchFill = "#DEDEE5".toColor(), navSearchPlaceholder = "#7D7D84".toColor(), sheetScrim = "rgba(0,0,0,0.2)".toColor(),
+            contentGlassFill = "#F5F5F7".toColor(), contentGlassRim = "#FFFFFF".toColor(),
+            alertFill = "#E9EBED".toColor(), alertRim = "#FFFFFF".toColor(), alertButton = "#CDCFD1".toColor(), destructive = "#FF383C".toColor(), switchOff = "#BCBCC1".toColor(), alertMessage = "#656667".toColor(), switchKnob = "#FFFFFF".toColor(),
+        )
+    }
+}
+
+val Palette.ios: IosSystem get() = if (isDark) IosSystem.Dark else IosSystem.Light
