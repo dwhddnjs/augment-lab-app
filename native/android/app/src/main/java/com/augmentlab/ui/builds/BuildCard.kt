@@ -1,5 +1,6 @@
 package com.augmentlab.ui.builds
 
+import com.augmentlab.ui.common.IosAlert
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -22,9 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.augmentlab.ui.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -282,19 +281,14 @@ private fun StageBadge(build: SavedBuild) {
 fun ConfirmDeleteBuild(build: SavedBuild?, onDismiss: () -> Unit) {
     if (build == null) return
     val store = LocalBuildStore.current
-    val p = LocalPalette.current
     val t = L.t()
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(t("deleteConfirm")) },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(t("cancel"), color = p.text.primary) } },
-        confirmButton = {
-            TextButton(onClick = {
-                onDismiss()
-                runCatching { store.remove(build.id) }
-            }) { Text(t("deleteOk"), color = p.status.danger) }
+    IosAlert(
+        t("deleteConfirm"), t("deleteOk"),
+        onConfirm = {
+            onDismiss()
+            runCatching { store.remove(build.id) }
         },
-        containerColor = p.surface.raised,
+        cancel = t("cancel"), onCancel = onDismiss, destructive = true,
     )
 }
 

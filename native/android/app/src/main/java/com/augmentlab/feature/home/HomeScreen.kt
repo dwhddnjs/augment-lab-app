@@ -1,5 +1,7 @@
 package com.augmentlab.feature.home
 
+import com.augmentlab.ui.design.BottomTabInset
+import com.augmentlab.app.shell.LocalTabBarInset
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,7 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
+import com.augmentlab.ui.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -124,8 +126,8 @@ fun HomeScreen() {
 
     Column(
         Modifier.fillMaxSize().background(p.surface.base).verticalScroll(rememberScrollState())
-            // 탭바가 본문 아래에 따로 놓여 RN의 BottomTabInset은 필요 없다
-            .padding(start = Spacing.three, end = Spacing.three, top = Spacing.two, bottom = Spacing.four),
+            // iOS처럼 떠 있는 탭바 높이(안전 영역) + BottomTabInset + 24
+            .padding(start = Spacing.three, end = Spacing.three, top = Spacing.two, bottom = LocalTabBarInset.current + BottomTabInset + Spacing.four),
         verticalArrangement = Arrangement.spacedBy(Spacing.five - Spacing.one),
     ) {
         // 연타하면 챔피언 시트가 두 번 열린다 — 시트가 떠 있는 동안은 열지 않는다(시트는 바로 세워진다)

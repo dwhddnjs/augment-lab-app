@@ -1,5 +1,8 @@
 package com.augmentlab.feature.tierlist.champion
 
+import com.augmentlab.ui.design.GlyphIcon
+import com.augmentlab.ui.design.Glyph
+import com.augmentlab.ui.surface.GlassCircleButton
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -26,7 +29,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
+import com.augmentlab.ui.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -69,11 +72,9 @@ import com.augmentlab.infra.settings.t
 import com.augmentlab.ui.cards.AugmentTile
 import com.augmentlab.ui.common.TierMark
 import com.augmentlab.ui.design.HeroOverlay
-import com.augmentlab.ui.design.Icon
 import com.augmentlab.ui.design.LocalPalette
 import com.augmentlab.ui.design.Radius
 import com.augmentlab.ui.design.RarityColors
-import com.augmentlab.ui.design.Sf
 import com.augmentlab.ui.design.Spacing
 import com.augmentlab.ui.design.TierColors
 import com.augmentlab.ui.design.TypeStyle
@@ -106,8 +107,10 @@ private val L = L10n(
 /** RN `ModalLargeTitleStyle` 28 — 챔피언 선택(A-23)에도 같은 값. 승격 후보. */
 private const val LARGE_TITLE_SIZE = 28f
 private const val LARGE_TITLE_LINE = 34f
-private val HeaderHeight = 44.dp
-private val CloseIcon = 18.dp
+/** iOS 26 시트 내비 바: 위 16에 닫기 유리 원 44 → 큰 제목 줄 상자 위 80 · 아래 본문까지 32.3 (2026-12-05 3x 캡처) */
+private val ToolbarTop = Spacing.three
+private val TitleTop = 20.dp
+private val TitleBottom = 24.3.dp
 /** 본문 하단 여백 — 마지막 아이템 줄이 홈 인디케이터에 붙지 않게 */
 private val BottomInset = 120.dp
 private val TierBadge = 26.dp
@@ -144,19 +147,18 @@ private fun ChampionDetail(championKey: String) {
 
     Column(Modifier.fillMaxSize().background(p.surface.base)) {
         // 챔피언을 못 찾아도 닫기는 있어야 빠져나간다. 딥링크로 열었으면 Router가 이미 티어리스트 탭을 골라 둔다.
-        Row(Modifier.fillMaxWidth().height(HeaderHeight).padding(horizontal = Spacing.three), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier
-                    .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button) { router.back() }
-                    .semantics { contentDescription = t("close") },
-            ) { Icon(Sf("xmark"), CloseIcon, tint = p.text.secondary) }
+        GlassCircleButton({ router.back() }, t("close"), Modifier.padding(start = Spacing.three, top = ToolbarTop)) {
+            GlyphIcon(Glyph.Xmark, p.text.secondary)
         }
         Column(
             Modifier.fillMaxSize().verticalScroll(scroll).padding(start = Spacing.three, end = Spacing.three, bottom = BottomInset),
             verticalArrangement = Arrangement.spacedBy(Spacing.two),
         ) {
             // 큰 제목은 본문과 함께 스크롤된다 — 맨 위로 가면(펼치기) 다시 보인다
-            Text(t("screenTitle"), color = p.text.primary, style = rnText(LARGE_TITLE_SIZE, LARGE_TITLE_LINE, FontWeight.Bold))
+            Text(
+                t("screenTitle"), Modifier.padding(top = TitleTop, bottom = TitleBottom),
+                color = p.text.primary, style = rnText(LARGE_TITLE_SIZE, LARGE_TITLE_LINE, FontWeight.Bold),
+            )
             if (champion != null && row != null) {
                 Header(champion, row)
                 AugmentSection(row) { scope.launch { scroll.animateScrollTo(0) } }

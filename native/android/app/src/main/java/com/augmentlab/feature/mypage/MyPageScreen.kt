@@ -6,22 +6,15 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Text
+import com.augmentlab.ui.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -42,14 +34,23 @@ import com.augmentlab.core.settings.L10n
 import com.augmentlab.core.settings.ThemePreference
 import com.augmentlab.infra.settings.LocalAppSettings
 import com.augmentlab.infra.settings.t
+import com.augmentlab.app.shell.LocalTabBarInset
+import com.augmentlab.ui.common.IosList
+import com.augmentlab.ui.common.IosMenu
+import com.augmentlab.ui.common.IosRow
+import com.augmentlab.ui.common.IosSection
+import com.augmentlab.ui.common.IosSeparator
 import com.augmentlab.ui.common.SettingsRow
+import com.augmentlab.ui.design.Glyph
+import com.augmentlab.ui.design.GlyphIcon
+import com.augmentlab.ui.design.IconRef
+import com.augmentlab.ui.surface.PressedOpacity
+import com.augmentlab.ui.surface.pressable
 import com.augmentlab.ui.design.Icon
 import com.augmentlab.ui.design.LocalPalette
-import com.augmentlab.ui.design.Mci
-import com.augmentlab.ui.design.Radius
 import com.augmentlab.ui.design.Sf
 import com.augmentlab.ui.design.Spacing
-import com.augmentlab.ui.design.hairline
+import com.augmentlab.ui.design.ios
 import com.augmentlab.ui.design.rnText
 
 // RN `features/mypage/screens/mypage-screen.tsx`. spec mypage.md §1. 큰 제목 "마이페이지"는 셸이 단다.
@@ -75,17 +76,6 @@ private val L = L10n(
     ),
 )
 
-/** iOS 설정 리스트 글자 — 행 본문 17, 섹션 머리·꼬리 footnote 13 (SettingsRow와 같은 값) */
-private const val ROW_TEXT = 17f
-private const val ROW_LINE = 22f
-private const val NOTE_TEXT = 13f
-private const val NOTE_LINE = 18f
-private val RowIcon = 17.dp
-private val RowIconFrame = 26.dp
-private val PickerChevron = 13.dp
-/** 구분선 시작 = 행 좌우 16 + 아이콘 칸 26 + 간격 12 (iOS insetGrouped처럼 글자 아래부터) */
-private val DividerInset = Spacing.three + RowIconFrame + Spacing.double
-
 @Composable
 fun MyPageScreen() {
     val router = LocalRouter.current
@@ -99,30 +89,31 @@ fun MyPageScreen() {
 
     Column(
         Modifier.fillMaxSize().background(p.surface.base).verticalScroll(rememberScrollState())
-            .padding(horizontal = Spacing.three, vertical = Spacing.two),
+            .padding(start = Spacing.three, end = Spacing.three, top = IosList.ListTopLarge, bottom = LocalTabBarInset.current + Spacing.three),
+        verticalArrangement = Arrangement.spacedBy(IosList.SectionGap),
     ) {
-        Group(t("general")) {
+        IosSection(t("general")) {
             PickerRow(
-                Sf("circle.lefthalf.filled"), t("theme"), settings.theme,
+                Sf("circle.lefthalf.filled"), t("theme"), settings.theme, rowsBelow = 2,
                 ThemePreference.entries.map { it to t(it.name) },
             ) { settings.theme = it }
-            Divider()
+            IosSeparator()
             PickerRow(
-                Sf("globe"), t("language"), settings.locale,
+                Sf("globe"), t("language"), settings.locale, rowsBelow = 1,
                 listOf(AppLocale.ko to "한국어", AppLocale.en to "English"),
             ) { settings.locale = it }
-            Divider()
+            IosSeparator()
             SettingsRow(t("dataManage"), Sf("externaldrive"), icon) { router.push(StackRoute.Data) }
         }
-        Group(t("info"), footer = t("disclaimer")) {
+        IosSection(t("info"), footer = t("disclaimer")) {
             SettingsRow(t("version"), Sf("info.circle"), icon, value = version)
-            Divider()
+            IosSeparator()
             SettingsRow(t("patch"), Sf("gamecontroller"), icon, value = data.version.patch)
-            Divider()
+            IosSeparator()
             SettingsRow(t("github"), Sf("chevron.left.forwardslash.chevron.right"), icon) { openInAppBrowser(context, GITHUB_URL) }
-            Divider()
+            IosSeparator()
             SettingsRow(t("feedback"), Sf("envelope"), icon) { open(context, Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$FEEDBACK_EMAIL"))) }
-            Divider()
+            IosSeparator()
             SettingsRow(t("privacy"), Sf("hand.raised"), icon) {
                 openInAppBrowser(context, if (settings.locale == AppLocale.ko) PRIVACY_URL else "${PRIVACY_URL}en/")
             }
@@ -130,52 +121,28 @@ fun MyPageScreen() {
     }
 }
 
-/** insetGrouped 섹션: 머리글(footnote) + 둥근 `surface.raised` 카드 + 꼬리글 */
+/** 메뉴 Picker 행 — 행 어디를 눌러도 iOS 26 메뉴가 행 위에 뜬다(I-41-04). 값은 accent + 위아래 화살표. */
 @Composable
-private fun Group(title: String, footer: String? = null, rows: @Composable () -> Unit) {
-    val p = LocalPalette.current
-    val note = rnText(NOTE_TEXT, NOTE_LINE, FontWeight.Normal)
-    Text(title, Modifier.padding(start = Spacing.three, top = Spacing.three, bottom = Spacing.one + Spacing.half), color = p.text.secondary, style = note)
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.lg)).background(p.surface.raised)) { rows() }
-    if (footer != null) Text(footer, Modifier.padding(start = Spacing.three, end = Spacing.three, top = Spacing.one + Spacing.half), color = p.text.secondary, style = note)
-}
-
-@Composable
-private fun Divider() {
-    Box(Modifier.padding(start = DividerInset).fillMaxWidth().height(hairline()).background(LocalPalette.current.border.default))
-}
-
-/** 메뉴 Picker 행(android-mapping §5 → DropdownMenu). 행 어디를 눌러도 열린다(I-41-04). 값은 accent + 위아래 화살표. */
-@Composable
-private fun <T> PickerRow(icon: com.augmentlab.ui.design.IconRef, label: String, selected: T, options: List<Pair<T, String>>, onSelect: (T) -> Unit) {
+private fun <T> PickerRow(icon: IconRef, label: String, selected: T, rowsBelow: Int, options: List<Pair<T, String>>, onSelect: (T) -> Unit) {
     val p = LocalPalette.current
     var open by remember { mutableStateOf(false) }
-    val row = rnText(ROW_TEXT, ROW_LINE, FontWeight.Normal)
+    val row = rnText(IosList.ROW, IosList.ROW_LINE, FontWeight.Normal)
     Box {
-        Row(
-            Modifier.fillMaxWidth().clickable(role = Role.DropdownList) { open = true }
-                .padding(horizontal = Spacing.three, vertical = Spacing.double),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.double),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.width(RowIconFrame), contentAlignment = Alignment.Center) { Icon(icon, RowIcon, tint = p.text.primary) }
-            Text(label, Modifier.weight(1f), color = p.text.primary, style = row)
+        IosRow(Modifier.pressable(PressedOpacity.ROW, role = Role.DropdownList) { open = true }, icon = { Icon(icon, ROW_ICON, tint = p.ios.label) }) {
+            Text(label, Modifier.weight(1f), color = p.ios.label, style = row)
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.one), verticalAlignment = Alignment.CenterVertically) {
                 Text(options.first { it.first == selected }.second, color = p.accent.default, style = row)
-                Icon(Mci("unfold-more-horizontal"), PickerChevron, tint = p.accent.default)
+                // SF 기호 칸이 글리프보다 2 넓다 — 오른쪽 끝을 iOS(368)에 맞춘다
+                GlyphIcon(Glyph.UpDown, p.accent.default, Modifier.padding(end = UpDownTrail))
             }
         }
-        DropdownMenu(open, { open = false }, Modifier.background(p.surface.raised), offset = androidx.compose.ui.unit.DpOffset(Spacing.three, 0.dp)) {
-            options.forEach { (value, text) ->
-                DropdownMenuItem(
-                    text = { Text(text, color = p.text.primary, style = row) },
-                    onClick = { open = false; onSelect(value) },
-                    trailingIcon = if (value == selected) ({ Icon(Sf("checkmark"), PickerChevron, tint = p.accent.default) }) else null,
-                )
-            }
-        }
+        IosMenu(open, { open = false }, options, selected, rowsBelow, onSelect)
     }
 }
+
+/** SettingsRow 아이콘과 같은 크기 */
+private val ROW_ICON = 21.dp
+private val UpDownTrail = 2.dp
 
 /**
  * 앱 안 브라우저(Custom Tabs). androidx.browser 없이 프로토콜 extra(세션 키)만 넣는다 — 지원 브라우저면 탭으로, 아니면 일반 브라우저로 열린다.

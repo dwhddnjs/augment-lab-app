@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Text
+import com.augmentlab.ui.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -77,12 +77,12 @@ internal fun ChampionSummary(champion: Champion, modifier: Modifier = Modifier) 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.two), verticalArrangement = Arrangement.spacedBy(Spacing.two)) {
             stats.forEach { (key, value) ->
                 Column(
-                    // RN minWidth는 여백·테두리를 포함한다(Yoga border-box). iOS는 여백 밖이라 72가 됐다.
+                    // iOS는 minWidth 56 바깥에 여백이 붙어 칸이 72 — 서랍 폭에서 3개씩 줄바꿈된다
                     Modifier
-                        .defaultMinSize(minWidth = STAT_MIN_WIDTH)
                         .background(p.surface.raised, md)
                         .border(1.dp, p.border.subtle, md)
-                        .padding(horizontal = Spacing.two, vertical = Spacing.one),
+                        .padding(horizontal = Spacing.two, vertical = Spacing.one)
+                        .defaultMinSize(minWidth = STAT_MIN_WIDTH),
                     verticalArrangement = Arrangement.spacedBy(Spacing.half),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {

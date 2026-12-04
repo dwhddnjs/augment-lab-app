@@ -1,33 +1,25 @@
 package com.augmentlab.feature.datamanage
 
+import com.augmentlab.ui.common.IosAlert
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.augmentlab.app.shell.LocalRouter
 import com.augmentlab.core.backup.Backup
 import com.augmentlab.core.backup.BackupFile
@@ -38,13 +30,14 @@ import com.augmentlab.core.storage.Builds
 import com.augmentlab.core.storage.FileKeyValueStore
 import com.augmentlab.infra.settings.SharedPreferencesStore
 import com.augmentlab.infra.settings.t
+import com.augmentlab.app.shell.LocalTabBarInset
+import com.augmentlab.ui.common.IosList
+import com.augmentlab.ui.common.IosSection
+import com.augmentlab.ui.common.IosSeparator
 import com.augmentlab.ui.common.SettingsRow
 import com.augmentlab.ui.design.LocalPalette
-import com.augmentlab.ui.design.Radius
 import com.augmentlab.ui.design.Sf
 import com.augmentlab.ui.design.Spacing
-import com.augmentlab.ui.design.hairline
-import com.augmentlab.ui.design.rnText
 
 // RN `features/mypage/screens/data-manage-screen.tsx` + `lib/backup.ts`. spec mypage.md §2, storage.md §3.
 // 제목 "데이터 관리"·뒤로는 셸이 단다.
@@ -86,11 +79,6 @@ private val L = L10n(
     ),
 )
 
-/** 섹션 머리·꼬리 footnote 13 (마이페이지와 같다) */
-private const val NOTE_TEXT = 13f
-private const val NOTE_LINE = 18f
-/** 구분선 시작 = 행 좌우 16 + SettingsRow 아이콘 칸 26 + 간격 12 */
-private val DividerInset = Spacing.three + 26.dp + Spacing.double
 
 /** 띄울 알림 하나. 확인류는 [onConfirm]이 있다. */
 private data class Dialog(
@@ -149,9 +137,10 @@ fun DataManageScreen() {
 
     Column(
         Modifier.fillMaxSize().background(p.surface.base).verticalScroll(rememberScrollState())
-            .padding(horizontal = Spacing.three, vertical = Spacing.two),
+            .padding(start = Spacing.three, end = Spacing.three, top = IosList.ListTopInline, bottom = LocalTabBarInset.current + Spacing.three),
+        verticalArrangement = Arrangement.spacedBy(IosList.SectionGap),
     ) {
-        Group(t("backupSection"), t("backupFooter")) {
+        IosSection(t("backupSection"), t("backupFooter")) {
             SettingsRow(t("backup"), Sf("square.and.arrow.up"), p.accent.default, description = t("backupDesc")) {
                 if (busy) return@SettingsRow
                 busy = true
@@ -161,14 +150,14 @@ fun DataManageScreen() {
                         .setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, Backup.fileName(System.currentTimeMillis())),
                 )
             }
-            Divider()
+            IosSeparator()
             SettingsRow(t("restore"), Sf("square.and.arrow.down"), p.accent.default, description = t("restoreDesc")) {
                 if (busy) return@SettingsRow
                 busy = true
                 pick.launch(arrayOf("*/*")) // 형식 필터 없음 — .alab은 등록된 형식이 없다
             }
         }
-        Group(t("resetSection"), t("resetFooter")) {
+        IosSection(t("resetSection"), t("resetFooter")) {
             SettingsRow(t("reset"), Sf("trash"), p.status.danger, description = t("resetDesc"), labelColor = p.status.danger) {
                 if (busy) return@SettingsRow
                 dialog = Dialog(t("resetConfirmTitle"), t("resetConfirmBody"), t("resetOk"), destructive = true) {
@@ -184,36 +173,14 @@ fun DataManageScreen() {
             dialog = null
             if (d.onConfirm != null) busy = false // 복원 확인을 취소 — 가드를 푼다
         }
-        AlertDialog(
-            onDismissRequest = dismiss,
-            title = { Text(d.title) },
-            text = d.body?.let { { Text(it) } },
-            containerColor = p.surface.raised,
-            titleContentColor = p.text.primary,
-            textContentColor = p.text.secondary,
-            confirmButton = {
-                TextButton({
-                    dialog = null
-                    d.onConfirm?.invoke()
-                }) { Text(d.confirm ?: t("ok"), color = if (d.destructive) p.status.danger else p.accent.default) }
+        IosAlert(
+            d.title, d.confirm ?: t("ok"),
+            onConfirm = {
+                dialog = null
+                d.onConfirm?.invoke()
             },
-            dismissButton = d.onConfirm?.let { { TextButton(dismiss) { Text(t("cancel"), color = p.accent.default) } } },
+            message = d.body, cancel = if (d.onConfirm != null) t("cancel") else null, onCancel = dismiss, destructive = d.destructive,
         )
     }
 }
 
-/** insetGrouped 섹션. ponytail: 마이페이지(feature/mypage)와 같은 private 복사본 — 화면끼리 참조 금지. `ui/common` 승격 후보. */
-@Composable
-private fun Group(title: String, footer: String, rows: @Composable () -> Unit) {
-    val p = LocalPalette.current
-    val note = rnText(NOTE_TEXT, NOTE_LINE, FontWeight.Normal)
-    Text(title, Modifier.padding(start = Spacing.three, top = Spacing.three, bottom = Spacing.one + Spacing.half), color = p.text.secondary, style = note)
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.lg)).background(p.surface.raised)) { rows() }
-    Text(footer, Modifier.padding(start = Spacing.three, end = Spacing.three, top = Spacing.one + Spacing.half), color = p.text.secondary, style = note)
-}
-
-/** 행 사이 구분선 — 글자 아래부터(행 좌우 16 + 아이콘 칸 26 + 간격 12) */
-@Composable
-private fun Divider() {
-    Box(Modifier.padding(start = DividerInset).fillMaxWidth().height(hairline()).background(LocalPalette.current.border.default))
-}

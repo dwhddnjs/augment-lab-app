@@ -28,8 +28,8 @@ class CustomDraftTest {
         assertEquals(listOf(AddResult.Added, AddResult.Duplicate, AddResult.Duplicate), results)
 
         val more = augs.drop(1).take(7).map { a -> d.add(a).also { d = it.first }.second }
-        assertEquals(List(4) { AddResult.Added } + List(3) { AddResult.Full }, more)
-        assertEquals(augs.take(5), d.picked)
+        assertEquals(List(5) { AddResult.Added } + List(2) { AddResult.Full }, more)
+        assertEquals(augs.take(CustomDraft.MAX_AUGMENTS), d.picked)
 
         val itemResults = (items.take(8) + items[0]).map { i -> d.addItem(i).also { d = it.first }.second }
         assertEquals(List(6) { AddResult.Added } + List(2) { AddResult.Full } + AddResult.Duplicate, itemResults)

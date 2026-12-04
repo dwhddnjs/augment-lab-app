@@ -1,22 +1,19 @@
 package com.augmentlab.feature.buildlist
 
-import androidx.compose.foundation.BorderStroke
+import com.augmentlab.ui.design.BottomTabInset
+import com.augmentlab.app.shell.LocalTabBarInset
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Text
+import com.augmentlab.ui.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,10 +35,10 @@ import com.augmentlab.infra.settings.t
 import com.augmentlab.ui.builds.BuildCard
 import com.augmentlab.ui.builds.BuildDate
 import com.augmentlab.ui.builds.ConfirmDeleteBuild
+import com.augmentlab.ui.common.IosSegmented
 import com.augmentlab.ui.design.LocalPalette
 import com.augmentlab.ui.design.Spacing
 import com.augmentlab.ui.design.TypeStyle
-import com.augmentlab.ui.design.hairline
 import com.augmentlab.ui.design.rnText
 
 // RN `features/builds/screens/build-list-screen.tsx`·`components/build-filter-bar.tsx`. spec home-builds.md §3.
@@ -94,8 +91,8 @@ fun BuildListScreen() {
         LazyVerticalGrid(
             GridCells.Fixed(2),
             Modifier.fillMaxSize(),
-            // 탭바는 본문 아래에 따로 놓여 겹치지 않는다 — RN의 BottomTabInset은 필요 없다
-            contentPadding = PaddingValues(start = Spacing.three, end = Spacing.three, top = Spacing.two, bottom = Spacing.three),
+            // iOS처럼 떠 있는 탭바 높이(안전 영역) + BottomTabInset + 16
+            contentPadding = PaddingValues(start = Spacing.three, end = Spacing.three, top = Spacing.two, bottom = LocalTabBarInset.current + BottomTabInset + Spacing.three),
             horizontalArrangement = Arrangement.spacedBy(GridGap),
             verticalArrangement = Arrangement.spacedBy(GridGap),
         ) {
@@ -114,25 +111,10 @@ fun BuildListScreen() {
     ConfirmDeleteBuild(deleting) { deleting = null }
 }
 
-/** 세그먼트 4종(android-mapping §5 → SingleChoiceSegmentedButtonRow). 체크 아이콘 없이 선택 칸만 accent. 높이 32. */
+/** 세그먼트 4종 — iOS 26 `Picker(.segmented)` 모양([IosSegmented]). */
 @Composable
 private fun FilterBar(value: BuildFilter, onChange: (BuildFilter) -> Unit) {
-    val p = LocalPalette.current
     val t = L.t()
     val entries = BuildFilter.entries
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(SegmentHeight)) {
-        entries.forEachIndexed { i, f ->
-            SegmentedButton(
-                selected = value == f,
-                onClick = { onChange(f) },
-                shape = SegmentedButtonDefaults.itemShape(i, entries.size),
-                icon = {},
-                border = BorderStroke(hairline(), p.border.default),
-                colors = SegmentedButtonDefaults.colors(
-                    activeContainerColor = p.accent.default, activeContentColor = p.accent.onAccent,
-                    inactiveContainerColor = p.surface.raised, inactiveContentColor = p.text.primary,
-                ),
-            ) { Text(t(f.name), style = rnText(TypeStyle.Caption), maxLines = 1) }
-        }
-    }
+    IosSegmented(entries.map { t(it.name) }, entries.indexOf(value)) { onChange(entries[it]) }
 }

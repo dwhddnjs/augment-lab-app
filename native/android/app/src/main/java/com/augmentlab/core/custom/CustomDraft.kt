@@ -93,7 +93,7 @@ data class CustomDraft(
 
     companion object {
         /** 한 빌드에 담는 증강 수. 아이템은 `Item.MAX_PER_BUILD`(6). */
-        const val MAX_AUGMENTS = 5
+        const val MAX_AUGMENTS = 6
 
         /** 티어순 정렬 기준 — 높은 등급이 위로 */
         private val rarityRank = mapOf(Rarity.Prismatic to 0, Rarity.Gold to 1, Rarity.Silver to 2)

@@ -1,102 +1,143 @@
 package com.augmentlab.app.shell
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Text
+import com.augmentlab.ui.design.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.max
 import com.augmentlab.core.settings.L10n
 import com.augmentlab.infra.settings.t
+import com.augmentlab.ui.design.Glyph
+import com.augmentlab.ui.design.GlyphIcon
 import com.augmentlab.ui.design.Icon
 import com.augmentlab.ui.design.LocalPalette
 import com.augmentlab.ui.design.Mi
-import com.augmentlab.ui.design.Spacing
-import com.augmentlab.ui.design.TypeStyle
-import com.augmentlab.ui.design.hairline
+import com.augmentlab.ui.design.ios
 import com.augmentlab.ui.design.rnText
+import com.augmentlab.ui.surface.iosGlass
 
 private val L = L10n(
     ko = mapOf("home" to "메인", "tierlist" to "티어리스트", "mypage" to "마이페이지", "plus" to "추가"),
     en = mapOf("home" to "Home", "tierlist" to "Tier List", "mypage" to "My Page", "plus" to "Add"),
 )
 
-private val BarHeight = Spacing.six + Spacing.three
-private val PlusSize = 56.dp
+/**
+ * iOS 26 탭바 치수 — iPhone 17 Pro 3x 캡처에서 잰 값(2026-12-05).
+ * 캡슐(탭 셋) 높이 62 · 좌우 21 · 화면 아래 21 · 캡슐과 + 원 사이 8. 선택 캡슐은 안쪽 4, 폭은 안쪽 폭의 35%.
+ */
+private object Bar {
+    val Height = 62.dp
+    val Side = 21.dp
+    val Gap = 8.dp
+    val Inset = 4.dp
+    const val SELECTION_RATIO = 0.35f
+    /** 아이콘 가운데 · 라벨 가운데 — 캡슐 윗변에서 */
+    val IconCenter = 24.dp
+    val LabelCenter = 45.5.dp
+    val LabelLine = 12.dp
+    const val LABEL = 10f
+    /** MI account-circle은 24 칸에 지름 20 원 → iOS 원 22.7에 맞춘 크기 */
+    val PersonIcon = 27.2.dp
+}
 
 /**
- * 하단 탭바 (design-system §2.10, RN `custom-tabs.tsx`). 메인 / 티어리스트 / 마이페이지 / 원형 `+` 순.
- * `+`는 탭 전환 없이 모드 선택만 연다. 눌림 표시(물결) 없음 — RN Pressable도 없었다.
+ * 떠 있는 탭바가 화면 아래에서 차지하는 높이(탭바 윗변 ~ 화면 아래). iOS 26 TabView가 본문에 주는 하단 안전 영역과 같다.
+ * 탭바가 빠진 화면(빌드 상세)에선 0. 스크롤 본문은 끝 여백에 이 값을 더한다.
+ */
+val LocalTabBarInset = compositionLocalOf { 0.dp }
+
+/** 탭바 아랫변 ~ 화면 아래. 제스처 내비(얇은 막대)면 iOS처럼 21, 3버튼 내비면 버튼 줄 위로 올린다. */
+@Composable
+fun tabBarBottomGap(): Dp {
+    val nav = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    return if (nav <= 32.dp) Bar.Side else nav + Bar.Gap
+}
+
+@Composable
+fun tabBarInset(): Dp = tabBarBottomGap() + Bar.Height
+
+/**
+ * 하단 탭바 (iOS 26 시스템 탭바 모양). 메인 / 티어리스트 / 마이페이지 캡슐 + 오른쪽 원형 `+`.
+ * `+`는 탭 전환 없이 모드 선택만 연다. 선택 캡슐은 스프링으로 미끄러진다. 눌림 물결 없음.
  */
 @Composable
-fun CustomTabBar(router: Router) {
-    val p = LocalPalette.current
+fun CustomTabBar(router: Router, modifier: Modifier = Modifier) {
+    val ios = LocalPalette.current.ios
     val t = L.t()
-    // RN은 높이 80 안에 paddingBottom(하단 인셋)이 들어간다 → 내용 = 80 − 인셋.
-    // 3버튼 내비(48dp)면 32dp가 되어 `+` 원이 넘치므로 원 크기는 지킨다.
-    val inset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    Column(Modifier.fillMaxWidth().background(p.surface.base)) {
-        Box(Modifier.fillMaxWidth().height(hairline()).background(p.border.default))
-        Row(Modifier.fillMaxWidth().height(max(BarHeight - inset, PlusSize)).padding(horizontal = Spacing.three), verticalAlignment = Alignment.CenterVertically) {
-            Side(router, AppTab.Home, "home", t("home"))
-            Side(router, AppTab.Tierlist, "bar-chart", t("tierlist"))
-            Side(router, AppTab.MyPage, "account-circle", t("mypage"))
+    val tabs = listOf(AppTab.Home to t("home"), AppTab.Tierlist to t("tierlist"), AppTab.MyPage to t("mypage"))
+    Row(
+        modifier.fillMaxWidth().padding(start = Bar.Side, end = Bar.Side, bottom = tabBarBottomGap()).height(Bar.Height),
+    ) {
+        BoxWithConstraints(Modifier.weight(1f).fillMaxSize().iosGlass(CircleShape).clip(CircleShape)) {
+            val inner = maxWidth - Bar.Inset * 2
+            val selW = inner * Bar.SELECTION_RATIO
+            val step = (inner - selW) / (tabs.size - 1)
+            val index = tabs.indexOfFirst { it.first == router.tab }.coerceAtLeast(0)
+            val x by animateDpAsState(step * index, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow), label = "tab")
             Box(
-                Modifier.weight(1f).fillMaxHeight().plain(Role.Button) { router.showModeSelect() }.semantics { contentDescription = t("plus") },
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(Modifier.size(PlusSize).background(p.accent.default, CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(Mi("add"), 34.dp, tint = p.text.inverse)
+                Modifier.offset(x = Bar.Inset + x, y = Bar.Inset).size(selW, Bar.Height - Bar.Inset * 2)
+                    .background(ios.glassSelected, CircleShape),
+            )
+            tabs.forEachIndexed { i, (tab, label) ->
+                val selected = router.tab == tab
+                val color = if (selected) ios.tabTint else ios.glassContent
+                Box(
+                    Modifier.offset(x = Bar.Inset + step * i).width(selW).fillMaxSize()
+                        .selectable(selected, remember { MutableInteractionSource() }, indication = null, role = Role.Tab) { router.selectTab(tab) },
+                ) {
+                    Box(Modifier.align(Alignment.TopCenter).offset(y = Bar.IconCenter - 15.dp).height(30.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        when (tab) {
+                            AppTab.Home -> GlyphIcon(Glyph.House, color)
+                            AppTab.Tierlist -> GlyphIcon(Glyph.Bars, color)
+                            AppTab.MyPage -> Icon(Mi("account-circle"), Bar.PersonIcon, tint = color)
+                        }
+                    }
+                    Text(
+                        label,
+                        Modifier.align(Alignment.TopCenter).offset(y = Bar.LabelCenter - Bar.LabelLine / 2).fillMaxWidth(),
+                        color = color, maxLines = 1, textAlign = TextAlign.Center,
+                        style = rnText(Bar.LABEL, Bar.LabelLine.value, FontWeight.SemiBold, scales = false),
+                    )
                 }
             }
         }
-        Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+        Box(Modifier.width(Bar.Gap))
+        Box(
+            Modifier.size(Bar.Height).iosGlass(CircleShape).clip(CircleShape)
+                .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button) { router.showModeSelect() }
+                .semantics { contentDescription = t("plus") },
+            contentAlignment = Alignment.Center,
+        ) { GlyphIcon(Glyph.Plus, ios.glassContent) }
     }
-}
-
-@Composable
-private fun RowScope.Side(router: Router, tab: AppTab, icon: String, label: String) {
-    val p = LocalPalette.current
-    val color = if (router.tab == tab) p.accent.default else p.text.secondary
-    Column(
-        Modifier.weight(1f).fillMaxHeight().plain(Role.Tab, selected = router.tab == tab) { router.selectTab(tab) },
-        verticalArrangement = Arrangement.spacedBy(Spacing.half, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Icon(Mi(icon), 26.dp, tint = color)
-        Text(label, color = color, style = rnText(TypeStyle.Caption.size, TypeStyle.Caption.lineHeight, FontWeight.SemiBold))
-    }
-}
-
-/** 칸 전체가 눌리고 눌림 표시는 없다(iOS `NoFeedbackButtonStyle`) */
-@Composable
-private fun Modifier.plain(role: Role, selected: Boolean? = null, onClick: () -> Unit): Modifier {
-    val source = remember { MutableInteractionSource() }
-    return if (selected == null) clickable(source, indication = null, role = role, onClick = onClick)
-    else selectable(selected, source, indication = null, role = role, onClick = onClick)
 }

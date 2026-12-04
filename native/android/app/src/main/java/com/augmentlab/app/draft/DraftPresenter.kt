@@ -1,5 +1,6 @@
 package com.augmentlab.app.draft
 
+import com.augmentlab.ui.common.IosAlert
 import android.app.Activity
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
@@ -15,9 +16,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -186,19 +184,13 @@ class DraftPresenter(private val router: Router) {
 
     @Composable
     private fun ConfirmDialog(req: ConfirmRequest) {
-        val p = LocalPalette.current
-        AlertDialog(
-            onDismissRequest = { confirmRequest = null },
-            title = { Text(req.title) },
-            text = req.message?.let { { Text(it) } },
-            dismissButton = { TextButton(onClick = { confirmRequest = null }) { Text(req.cancel, color = p.text.primary) } },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmRequest = null
-                    req.onConfirm()
-                }) { Text(req.ok, color = p.status.danger) }
+        IosAlert(
+            req.title, req.ok,
+            onConfirm = {
+                confirmRequest = null
+                req.onConfirm()
             },
-            containerColor = p.surface.raised,
+            message = req.message, cancel = req.cancel, onCancel = { confirmRequest = null }, destructive = true,
         )
     }
 }

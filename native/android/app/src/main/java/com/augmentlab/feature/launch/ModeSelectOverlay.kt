@@ -1,5 +1,6 @@
 package com.augmentlab.feature.launch
 
+import com.augmentlab.app.shell.tabBarInset
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.tween
@@ -10,14 +11,11 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Text
+import com.augmentlab.ui.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -32,7 +30,6 @@ import com.augmentlab.app.shell.LaunchMode
 import com.augmentlab.app.shell.LocalRouter
 import com.augmentlab.core.settings.L10n
 import com.augmentlab.infra.settings.t
-import com.augmentlab.ui.design.BottomTabInset
 import com.augmentlab.ui.design.Icon
 import com.augmentlab.ui.design.LocalPalette
 import com.augmentlab.ui.design.Mci
@@ -60,6 +57,8 @@ private val CircleSize = 60.dp
 private val CircleBorder = 1.5.dp
 private val IconSize = 24.dp
 private val PaddingRight = 22.dp
+/** + 원 윗변 ~ 칼바람 원 아랫변 */
+private val PlusGap = 17.dp
 /** 등장 간격·거리 — 짧아야 "순서대로 톡톡" 튀어나온다 */
 private const val STAGGER_MS = 70
 private const val RISE_DP = 20f
@@ -72,7 +71,8 @@ private val OutCubic = Easing { 1 - (1 - it).pow(3) }
 fun ModeSelectOverlay() {
     val router = LocalRouter.current
     val t = L.t()
-    val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + BottomTabInset + Spacing.three
+    // iOS: 탭바 + 원 윗변에서 17 위(화면 아래에서 100) — 탭바 높이를 따라간다
+    val bottom = tabBarInset() + PlusGap
     Box(
         Modifier
             .fillMaxSize()

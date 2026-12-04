@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -25,11 +25,12 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Text
+import com.augmentlab.ui.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -73,12 +74,15 @@ import com.augmentlab.core.text.matchName
 import com.augmentlab.infra.images.RemoteImage
 import com.augmentlab.infra.settings.LocalAppSettings
 import com.augmentlab.infra.settings.t
+import com.augmentlab.ui.design.Glyph
+import com.augmentlab.ui.design.GlyphIcon
 import com.augmentlab.ui.design.Icon
-import com.augmentlab.ui.design.IconRef
+import com.augmentlab.ui.design.ios
+import com.augmentlab.ui.surface.GlassCircleButton
+import com.augmentlab.ui.surface.iosGlass
 import com.augmentlab.ui.design.LocalPalette
 import com.augmentlab.ui.design.Mci
 import com.augmentlab.ui.design.Radius
-import com.augmentlab.ui.design.Sf
 import com.augmentlab.ui.design.Spacing
 import com.augmentlab.ui.design.TypeStyle
 import com.augmentlab.ui.design.rnText
@@ -95,12 +99,23 @@ private val L = L10n(
 /** RN `ModalLargeTitleStyle` — 티어리스트 챔피언 모달(A-31)도 28이다. 두 곳이 쓰게 되면 공용으로 올린다. */
 private const val LARGE_TITLE_SIZE = 28f
 private const val LARGE_TITLE_LINE = 34f
-private val HeaderIcon = 22.dp
-private val HeaderHeight = 44.dp
 private val ChipIcon = 24.dp
 private val ChipPadding = 6.dp
-private val SearchHeight = 36.dp
-private val SearchIcon = 18.dp
+/**
+ * iOS 26 시트 안 치수(시트 윗변 기준, iPhone 17 Pro 3x 캡처 2026-12-05):
+ * 유리 원 X·✓ 위 16 · 좌우 16 · 지름 44, 큰 제목 28 글리프 83.3, 역할 칩 130, 그리드 182.
+ * 검색은 아래에 떠 있는 유리 캡슐 — 좌우·아래 28, 높이 48, 돋보기 20 안쪽, 글자 47 안쪽.
+ */
+private val HeaderTop = Spacing.three
+private val TitleTop = 19.3.dp
+private val TitleBottom = 8.7.dp
+private val SearchSide = 28.dp
+private val SearchHeight = 48.dp
+private val SearchIconStart = 20.dp
+private val SearchTextStart = 47.dp
+private val ClearIcon = 18.dp
+private const val SEARCH_TEXT = 17f
+private const val SEARCH_LINE = 22f
 private val CellBorder = 1.5.dp
 private val CellBorderSelected = 2.5.dp
 /** 그리드·칩 좌우 여백 */
@@ -149,40 +164,36 @@ fun ChampionSelectScreen(mode: LaunchMode, headliner: HeadlinerId?) {
         router.startDraft(if (mode == LaunchMode.Custom) Draft.Custom(id) else Draft.Aram(AramParams(id, headliner = headliner)))
     }
 
-    Column(Modifier.fillMaxSize().background(p.surface.base)) {
-        // 헤더: X · ✓
-        Row(
-            Modifier.fillMaxWidth().height(HeaderHeight).padding(horizontal = Spacing.three),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            HeaderButton(Sf("xmark"), t("cancel"), p.text.secondary) { router.back() }
+    // 키보드가 오르면 검색 캡슐도 키보드 위 8로 따라 오른다(iOS 툴바 검색)
+    val ime = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+    val searchBottom = if (ime > 0.dp) ime + Spacing.two else SearchSide
+    Box(Modifier.fillMaxSize().background(p.surface.base)) {
+      Column(Modifier.fillMaxSize()) {
+        // 헤더: 유리 원 X · ✓
+        Row(Modifier.fillMaxWidth().padding(start = Spacing.three, end = Spacing.three, top = HeaderTop)) {
+            GlassCircleButton({ router.back() }, t("cancel")) { GlyphIcon(Glyph.Xmark, p.text.secondary) }
             Spacer(Modifier.weight(1f))
-            HeaderButton(
-                Sf("checkmark"), t("start"), if (selectedId != null) p.accent.default else p.text.disabled,
-                Modifier.alpha(if (selectedId != null) 1f else DISABLED_ALPHA), enabled = selectedId != null, onClick = ::start,
-            )
+            GlassCircleButton(::start, t("start"), Modifier.alpha(if (selectedId != null) 1f else DISABLED_ALPHA), enabled = selectedId != null) {
+                GlyphIcon(Glyph.Check, if (selectedId != null) p.accent.default else p.text.disabled)
+            }
         }
         Text(
-            t("title"), Modifier.padding(horizontal = Spacing.three), color = p.text.primary,
+            t("title"), Modifier.padding(start = Spacing.three, end = Spacing.three, top = TitleTop, bottom = TitleBottom), color = p.text.primary,
             style = rnText(LARGE_TITLE_SIZE, LARGE_TITLE_LINE, FontWeight.Bold),
         )
-        SearchField(query, { query = it }, t("searchPlaceholder"), t("clear"), Modifier.padding(horizontal = Spacing.three, vertical = Spacing.two))
 
         LazyVerticalGrid(
             GridCells.Fixed(4),
             Modifier.fillMaxSize(),
             state = grid,
-            contentPadding = PaddingValues(
-                start = SideInset, end = SideInset,
-                bottom = Spacing.three + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
-            ),
+            contentPadding = PaddingValues(start = SideInset, end = SideInset, bottom = searchBottom + SearchHeight + Spacing.three),
             verticalArrangement = Arrangement.spacedBy(Spacing.two),
         ) {
             // 역할 칩 — 리스트 헤더로 함께 스크롤된다(고정 안 함)
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Row(Modifier.padding(vertical = Spacing.two), horizontalArrangement = Arrangement.spacedBy(Spacing.two)) {
                     TagChip(selectedTag == null, t("all"), onClick = { selectedTag = null }) { tint ->
-                        Icon(Sf("square.grid.2x2.fill"), ChipIcon, tint = tint)
+                        GlyphIcon(Glyph.Grid, tint)
                     }
                     CHAMPION_TAGS.forEach { tag ->
                         val active = selectedTag == tag
@@ -201,48 +212,40 @@ fun ChampionSelectScreen(mode: LaunchMode, headliner: HeadlinerId?) {
                 }
             }
         }
+      }
+      SearchBar(
+          query, { query = it }, t("searchPlaceholder"), t("clear"),
+          Modifier.align(Alignment.BottomCenter).padding(start = SearchSide, end = SearchSide, bottom = searchBottom),
+      )
     }
 }
 
+/** iOS 26 툴바 검색(`.searchable(placement: .toolbar)`) — 아래에 떠 있는 유리 캡슐. 글자가 있으면 지우기 버튼. */
 @Composable
-private fun HeaderButton(
-    icon: IconRef, label: String, tint: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier,
-    enabled: Boolean = true, onClick: () -> Unit,
-) {
-    // RN hitSlop 12 → 기본 최소 터치 크기 48dp가 22 아이콘을 비슷하게 넓힌다
-    Box(
-        modifier
-            .clickable(remember { MutableInteractionSource() }, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = label },
-    ) { Icon(icon, HeaderIcon, tint = tint) }
-}
-
-/** iOS 26 미만 검색창 모양: 둥근 sunken 막대 + 돋보기. 글자가 있으면 지우기 버튼. */
-@Composable
-private fun SearchField(value: String, onChange: (String) -> Unit, placeholder: String, clearLabel: String, modifier: Modifier) {
+private fun SearchBar(value: String, onChange: (String) -> Unit, placeholder: String, clearLabel: String, modifier: Modifier) {
     val p = LocalPalette.current
     val focus = LocalFocusManager.current
-    val style = rnText(TypeStyle.Body).copy(color = p.text.primary)
+    val style = rnText(SEARCH_TEXT, SEARCH_LINE, FontWeight.Normal).copy(color = p.ios.label)
     BasicTextField(
         value, onChange,
-        modifier.fillMaxWidth().height(SearchHeight),
+        modifier.fillMaxWidth().height(SearchHeight).iosGlass(CircleShape, p.ios.searchFill),
         textStyle = style,
         singleLine = true,
         cursorBrush = SolidColor(p.accent.default),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
         decorationBox = { field ->
-            Row(
-                Modifier.fillMaxSize().clip(RoundedCornerShape(Radius.md)).background(p.surface.sunken).padding(horizontal = Spacing.two),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.one + Spacing.half),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Mci("magnify"), SearchIcon, tint = p.text.tertiary)
-                Box(Modifier.weight(1f)) {
-                    if (value.isEmpty()) Text(placeholder, color = p.text.tertiary, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Box(Modifier.fillMaxSize()) {
+                GlyphIcon(Glyph.Search, p.ios.searchPlaceholder, Modifier.align(Alignment.CenterStart).padding(start = SearchIconStart))
+                Box(Modifier.align(Alignment.CenterStart).fillMaxWidth().padding(start = SearchTextStart, end = SearchTextStart)) {
+                    if (value.isEmpty()) Text(placeholder, color = p.ios.searchPlaceholder, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     field()
                 }
-                if (value.isNotEmpty()) HeaderButton(Mci("close-circle"), clearLabel, p.text.tertiary) { onChange("") }
+                if (value.isNotEmpty()) Box(
+                    Modifier.align(Alignment.CenterEnd).padding(end = Spacing.double)
+                        .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button) { onChange("") }
+                        .semantics { contentDescription = clearLabel },
+                ) { Icon(Mci("close-circle"), ClearIcon, tint = p.ios.searchPlaceholder) }
             }
         },
     )

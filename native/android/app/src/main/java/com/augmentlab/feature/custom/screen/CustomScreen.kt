@@ -1,5 +1,7 @@
 package com.augmentlab.feature.custom.screen
 
+import com.augmentlab.ui.design.iosLandscapeSides
+import com.augmentlab.ui.common.IosAlert
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -9,19 +11,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -142,7 +138,7 @@ private fun CustomContent(initialChampionId: String) {
     ) {
         Box(Modifier.fillMaxSize().background(palette.surface.base)) {
             // 위·아래 안전 영역은 쓰지 않는다 — 가로라 위는 0이고, 아래는 리스트 안에서 띄운다
-            Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
+            Column(Modifier.fillMaxSize().iosLandscapeSides()) {
                 Box(Modifier.fillMaxWidth().padding(horizontal = HEADER_PAD).padding(top = Spacing.two, bottom = Spacing.one)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.two), verticalAlignment = Alignment.CenterVertically) {
                         GlassButton(onClick = ::exit, icon = Sf("xmark"), contentDescription = t("exitOk"))
@@ -210,11 +206,6 @@ private fun CustomContent(initialChampionId: String) {
     }
 
     alert?.let { a ->
-        AlertDialog(
-            onDismissRequest = { alert = null },
-            title = { Text(t(a.key)) },
-            confirmButton = { TextButton(onClick = { alert = null }) { Text(t("ok"), color = palette.text.primary) } },
-            containerColor = palette.surface.raised,
-        )
+        IosAlert(t(a.key), t("ok"), onConfirm = { alert = null })
     }
 }

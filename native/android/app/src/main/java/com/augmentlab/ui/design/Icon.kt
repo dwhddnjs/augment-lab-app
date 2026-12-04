@@ -1,10 +1,12 @@
 package com.augmentlab.ui.design
 
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.ui.graphics.graphicsLayer
 import android.content.res.AssetManager
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.Text
+import com.augmentlab.ui.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +38,10 @@ private val MiFont = FontFamily(Font(R.font.material_icons))
 /** 장식이다 — 접근성 트리에서 뺀다(글자가 "U+F0450"처럼 읽히지 않게). 뜻이 있는 버튼은 버튼에 이름을 준다. */
 @Composable
 fun Icon(icon: IconRef, size: Dp, modifier: Modifier = Modifier, tint: Color = LocalContentColor.current) {
+    if (icon is Sf) Glyph.sf[icon.name]?.let { glyph ->
+        Box(modifier.size(size), contentAlignment = Alignment.Center) { GlyphIcon(glyph, tint, Modifier.wrapContentSize(unbounded = true)) }
+        return
+    }
     val assets = LocalContext.current.assets
     val (font, cp) = when (icon) {
         is Mci -> MciFont to Glyphs.mci(assets)[icon.name]
@@ -47,6 +53,7 @@ fun Icon(icon: IconRef, size: Dp, modifier: Modifier = Modifier, tint: Color = L
     Box(modifier.size(size).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
         if (cp != null) Text(
             String(Character.toChars(cp)),
+            (icon as? Sf)?.let { SfSymbols.scale[it.name] }?.let { f -> Modifier.graphicsLayer { scaleX = f; scaleY = f } } ?: Modifier,
             color = tint,
             style = TextStyle(
                 fontFamily = font, fontSize = fontSize, lineHeight = fontSize,

@@ -1,13 +1,29 @@
 package com.augmentlab.feature.builddetail
 
+import androidx.compose.foundation.layout.offset
+import com.augmentlab.ui.design.ios
+import com.augmentlab.ui.design.GlyphIcon
+import com.augmentlab.ui.design.Glyph
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.round
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import com.augmentlab.ui.common.IosAlert
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,9 +41,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.augmentlab.ui.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -44,11 +58,9 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -90,7 +102,6 @@ import com.augmentlab.ui.design.LocalPalette
 import com.augmentlab.ui.design.Mci
 import com.augmentlab.ui.design.Radius
 import com.augmentlab.ui.design.RarityColors
-import com.augmentlab.ui.design.Sf
 import com.augmentlab.ui.design.Spacing
 import com.augmentlab.ui.design.TypeStyle
 import com.augmentlab.ui.design.hairline
@@ -138,9 +149,21 @@ private const val REVIEW_KEY = "review:requested"
 private const val REVIEW_MIN_BUILDS = 2
 /** 배너 그라데이션 — `surface.base` 알파·위치 (design-system §3.8) */
 private val BannerFade = listOf(0f to 0x00, 0.5f to 0x00, 0.68f to 0x14, 0.82f to 0x40, 0.93f to 0xA6, 1f to 0xFF)
-private val AppBarHeight = 56.dp
+/** iOS 내비 바: 상태바 바로 아래 44 줄 — 뒤로 44 원 · 삭제 54×44 알약(유리) */
+private val AppBarHeight = 44.dp
 private val TrashIcon = 22.dp
-private val BackIcon = 24.dp
+private val BackButton = 44.dp
+private val TrashButton = 54.dp
+/** 유리 속 배너: 흐림 6 · 채도 1.4배 (iOS 26 유리가 뒤 색을 짙게 비친다) */
+private val GlassBlur = 6.dp
+private const val GLASS_SATURATION = 1.4f
+private val GlassRimWidth = 0.75.dp
+private val TitleGap = 12.7.dp
+/** iOS 뒤로 chevron은 원 가운데보다 1.6 왼쪽에 앉는다(꺾인 끝이 무게 중심) */
+private val BackChevronNudge = 1.6.dp
+/** 헤더 가장자리 효과: 위에서 아래로 바탕색 불투명도 — 막대 아래 [EdgeFadeExtra]까지 */
+private val EdgeFade = listOf(0f to 1f, 0.55f to 0.9f, 1f to 0f)
+private val EdgeFadeExtra = 16.dp
 private val ChampIcon = 64.dp
 private val AugIcon = 56.dp
 private val ItemIcon = 40.dp
@@ -211,7 +234,8 @@ fun BuildDetailScreen(id: String, saved: Boolean) {
         LaunchedEffect(scroll.isScrollInProgress) { if (!scroll.isScrollInProgress && pull.value > 0f) pull.animateTo(0f) }
 
         // 배너(본문 뒤, 높이만 줄어든다)
-        Box(Modifier.fillMaxWidth().height(bannerHeight.dp).clipToBounds()) {
+        var bannerOrigin by remember { mutableStateOf(Offset.Zero) }
+        Box(Modifier.fillMaxWidth().height(bannerHeight.dp).clipToBounds().onGloballyPositioned { bannerOrigin = it.positionInRoot() }) {
             if (champion != null) AsyncImage(
                 Cdn.championSplashUrl(champion.id), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
             )
@@ -240,51 +264,94 @@ fun BuildDetailScreen(id: String, saved: Boolean) {
             Spacer(Modifier.fillMaxWidth().height(240.dp).background(p.surface.base))
         }
 
-        TopBar(champion?.name, fade, onBack = { router.back() }, onDelete = { confirmDelete = true })
+        val backdrop = champion?.let { HeroBackdrop(Cdn.championSplashUrl(it.id), bannerHeight.dp, bannerOrigin) }
+        TopBar(champion?.name, fade, onBack = { router.back() }, onDelete = { confirmDelete = true }, backdrop = backdrop)
         // 히어로 위 상태바 글자는 라이트에서도 흰색(I-41-01). 헤더가 다 덮이면 테마 색으로.
         StatusBarIcons(light = fade < 1f || p.isDark)
     }
 
-    if (confirmDelete && build != null) AlertDialog(
-        onDismissRequest = { confirmDelete = false },
-        title = { Text(t("deleteConfirm")) },
-        containerColor = p.surface.raised,
-        dismissButton = { TextButton({ confirmDelete = false }) { Text(t("cancel"), color = p.text.primary) } },
-        confirmButton = {
-            TextButton({
-                confirmDelete = false
-                // 지운 뒤 뒤로 — 목록은 스토어가 바로 갱신한다
-                runCatching { store.remove(build.id) }
-                router.back()
-            }) { Text(t("deleteOk"), color = p.status.danger) }
+    if (confirmDelete && build != null) IosAlert(
+        t("deleteConfirm"), t("deleteOk"),
+        onConfirm = {
+            confirmDelete = false
+            // 지운 뒤 뒤로 — 목록은 스토어가 바로 갱신한다
+            runCatching { store.remove(build.id) }
+            router.back()
         },
+        cancel = t("cancel"), onCancel = { confirmDelete = false }, destructive = true,
     )
 }
 
-/** 투명 헤더: 뒤로(accent) · 가운데 제목 · 휴지통(danger). 배경(GlassSurface)과 제목은 [fade]로 나타난다. */
+/** 유리 버튼 뒤에 비칠 배너 — 주소·지금 높이·화면 위치 */
+private class HeroBackdrop(val url: String, val height: Dp, val origin: Offset)
+
+/**
+ * 배너 위 iOS 26 유리 버튼. Compose엔 뒤를 흐리는 방법이 없어 배너를 버튼 안에 같은 자리로 한 번 더 그려 흐리고 채도를 올린다
+ * (Android 12 미만은 흐림 없이 채도만). 헤더가 덮이면([fade]) 배너는 빠지고 옅은 막·테두리만 남는다.
+ */
 @Composable
-private fun TopBar(title: String?, fade: Float, onBack: () -> Unit, onDelete: (() -> Unit)?) {
+private fun HeroGlassButton(
+    shape: Shape, width: Dp, backdrop: HeroBackdrop?, fade: Float, label: String, onClick: () -> Unit, content: @Composable () -> Unit,
+) {
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    Box(
+        Modifier.size(width, BackButton).onGloballyPositioned { origin = it.positionInRoot() }.clip(shape)
+            .pressable(PressedOpacity.TILE, onClick = onClick).semantics { contentDescription = label; role = Role.Button },
+        contentAlignment = Alignment.Center,
+    ) {
+        if (backdrop != null && fade < 1f) {
+            val screenWidth = LocalConfiguration.current.screenWidthDp.dp
+            AsyncImage(
+                backdrop.url, null,
+                Modifier
+                    .layout { m, _ ->
+                        val image = m.measure(Constraints.fixed(screenWidth.roundToPx(), backdrop.height.roundToPx().coerceAtLeast(0)))
+                        layout(0, 0) { image.place((backdrop.origin - origin).round()) }
+                    }
+                    .alpha(1f - fade)
+                    .blur(GlassBlur, BlurredEdgeTreatment.Unbounded),
+                contentScale = ContentScale.Crop,
+                colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(GLASS_SATURATION) }),
+            )
+        }
+        Box(
+            Modifier.matchParentSize().background(HeroOverlay.glassTint)
+                .border(GlassRimWidth, Brush.verticalGradient(listOf(HeroOverlay.glassRimTop, HeroOverlay.glassRimBottom)), shape),
+        )
+        content()
+    }
+}
+
+/** 투명 헤더: 뒤로 · 가운데 제목 · 휴지통(danger) — 버튼은 배너 위 유리. 배경(GlassSurface)과 제목은 [fade]로 나타난다. */
+@Composable
+private fun TopBar(title: String?, fade: Float, onBack: () -> Unit, onDelete: (() -> Unit)?, backdrop: HeroBackdrop? = null) {
     val p = LocalPalette.current
     val t = L.t()
     Box(Modifier.fillMaxWidth()) {
-        GlassSurface(Modifier.matchParentSize().alpha(fade)) {}
+        // iOS 26 스크롤 가장자리: 막대·선 없이 본문이 위로 갈수록 바탕색에 묻힌다(막대 아래 16까지 옅어짐)
+        val base = p.surface.base
+        Box(
+            Modifier.fillMaxWidth().alpha(fade)
+                .background(Brush.verticalGradient(*EdgeFade.map { (at, a) -> at to base.copy(alpha = a) }.toTypedArray()))
+                .windowInsetsPadding(WindowInsets.statusBars).height(AppBarHeight + EdgeFadeExtra),
+        )
         Row(
             Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).height(AppBarHeight).padding(horizontal = Spacing.three),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                Modifier.clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onBack)
-                    .semantics { contentDescription = t("back") },
-            ) { Icon(Sf("chevron.left"), BackIcon, tint = p.accent.default) }
+            // iOS는 배너 위에선 툴바를 다크로 둔다 — 기호가 흰색, 헤더가 반 넘게 덮이면 테마 색
+            HeroGlassButton(CircleShape, BackButton, backdrop, fade, t("back"), onBack) {
+                GlyphIcon(Glyph.BackChevron, if (fade < 0.5f) HeroOverlay.textPrimary else p.ios.label, Modifier.offset(x = -BackChevronNudge))
+            }
+            // iOS 26은 제목을 뒤로 버튼 바로 옆(12.7)에 왼쪽 정렬로 둔다
             Text(
-                title.orEmpty(), Modifier.weight(1f).alpha(fade).padding(horizontal = Spacing.two), color = p.text.primary,
+                title.orEmpty(), Modifier.weight(1f).alpha(fade).padding(start = TitleGap, end = Spacing.two), color = p.text.primary,
                 style = rnText(HEADER_TITLE, HEADER_LINE, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )
-            if (onDelete != null) Box(
-                Modifier.pressable(PressedOpacity.ROW, onClick = onDelete).semantics { contentDescription = t("delete") },
-            ) { Icon(Mci("trash-can-outline"), TrashIcon, tint = p.status.danger) }
-            else Spacer(Modifier.size(TrashIcon))
+            if (onDelete != null) HeroGlassButton(CircleShape, TrashButton, backdrop, fade, t("delete"), onDelete) {
+                Icon(Mci("trash-can-outline"), TrashIcon, tint = p.status.danger)
+            }
+            else Spacer(Modifier.size(TrashButton, BackButton))
         }
     }
 }
