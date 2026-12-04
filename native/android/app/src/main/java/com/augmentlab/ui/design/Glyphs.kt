@@ -56,11 +56,16 @@ enum class Glyph(val width: Dp, val height: Dp, val stroke: Dp) {
     /** chevron.left.forwardslash.chevron.right · envelope — MCI는 비율이 달라(</> 좁음, 봉투 아래 사선 없음) 직접 그린다 */
     CodeTags(23.3.dp, 15.7.dp, 1.5.dp),
     Envelope(20.dp, 14.3.dp, 1.4.dp),
+    /** gamecontroller — 위가 평평하고 아래 양쪽이 손잡이로 처진 외곽 + 왼쪽 + · 오른쪽 점 둘 */
+    GameController(24.dp, 15.dp, 1.5.dp),
     ;
 
     companion object {
         /** MCI 글리프 대신 직접 그리는 SF 이름 */
-        val sf = mapOf("externaldrive" to Drive, "chevron.left.forwardslash.chevron.right" to CodeTags, "envelope" to Envelope)
+        val sf = mapOf(
+            "externaldrive" to Drive, "chevron.left.forwardslash.chevron.right" to CodeTags, "envelope" to Envelope,
+            "gamecontroller" to GameController,
+        )
     }
 }
 
@@ -126,6 +131,7 @@ private fun DrawScope.draw(g: Glyph, color: Color) {
             for (x in 0..1) for (y in 0..1) drawRoundRect(color, Offset(x * (c + gap), y * (c + gap)), Size(c, c), r)
         }
         Glyph.Drive -> drive(color, s)
+        Glyph.GameController -> gameController(color, s)
         Glyph.CodeTags -> {
             val u = w / 23.3f
             stroke {
@@ -167,6 +173,35 @@ private fun DrawScope.drive(color: Color, s: Float) {
     )
     drawLine(color, Offset(e + 0.6f * u, 7.2f * u), Offset(w - e - 0.6f * u, 7.2f * u), s, StrokeCap.Round)
     drawCircle(color, 1f * u, Offset(15.5f * u, 10.3f * u))
+}
+
+/** iOS 24×15 외곽에서 잰 좌표(pt) — 손잡이 아래 끝 y 14.2, 가운데 아랫선 y 11.2 */
+private fun DrawScope.gameController(color: Color, s: Float) {
+    val u = size.width / 24f
+    val e = s / 2
+    val w = size.width
+    fun x(v: Float) = v * u
+    drawPath(
+        Path().apply {
+            moveTo(x(6f), e); lineTo(w - x(6f), e)
+            cubicTo(w - x(3f), e, w - x(2.4f), x(1.6f), w - x(1.6f), x(5f))
+            lineTo(w - e - x(0.1f), x(11.4f))
+            cubicTo(w - x(0.6f), x(14.6f), w - x(4f), x(14.8f), w - x(5.6f), x(12.6f))
+            cubicTo(w - x(6.4f), x(11.5f), w - x(7.1f), x(11.2f), w - x(8.1f), x(11.2f))
+            lineTo(x(8.1f), x(11.2f))
+            cubicTo(x(7.1f), x(11.2f), x(6.4f), x(11.5f), x(5.6f), x(12.6f))
+            cubicTo(x(4f), x(14.8f), x(0.6f), x(14.6f), e + x(0.1f), x(11.4f))
+            lineTo(x(1.6f), x(5f))
+            cubicTo(x(2.4f), x(1.6f), x(3f), e, x(6f), e)
+            close()
+        },
+        color, style = Stroke(s, cap = StrokeCap.Round, join = StrokeJoin.Round),
+    )
+    val plus = x(2.5f)
+    drawLine(color, Offset(x(8f) - plus, x(5.7f)), Offset(x(8f) + plus, x(5.7f)), s * 0.93f, StrokeCap.Round)
+    drawLine(color, Offset(x(8f), x(5.7f) - plus), Offset(x(8f), x(5.7f) + plus), s * 0.93f, StrokeCap.Round)
+    drawCircle(color, x(1.2f), Offset(x(17.2f), x(4.3f)))
+    drawCircle(color, x(1.2f), Offset(x(14.7f), x(7f)))
 }
 
 /** 지붕 선 + 굴뚝 + 문이 뚫린 몸체 (iOS 26.7×23.7 외곽에서 잰 비율) */

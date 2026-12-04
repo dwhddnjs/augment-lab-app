@@ -6,7 +6,7 @@ package com.augmentlab.core.design
  */
 object SfSymbols {
     /** MCI 글리프가 iOS 기호보다 크거나 작을 때 배율(같은 아이콘 칸에서 잰 외곽, 2026-12-05) */
-    val scale = mapOf("gamecontroller" to 1.15f, "hand.raised" to 0.865f)
+    val scale = mapOf("hand.raised" to 0.865f)
     val mci = mapOf(
         "xmark" to "close", "checkmark" to "check", "chevron.right" to "chevron-right", "chevron.left" to "arrow-left",
         "list.bullet" to "format-list-bulleted", "square.grid.2x2.fill" to "view-grid", "slider.horizontal.3" to "tune-variant",
