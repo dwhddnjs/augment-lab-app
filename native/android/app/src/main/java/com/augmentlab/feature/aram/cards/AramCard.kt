@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import com.augmentlab.ui.design.Text
@@ -159,14 +160,15 @@ private const val STICKER_TILT = 10f
 
 /**
  * HEARTSTEEL 스티커 효과 — 카드 밑에 "멤버: 효과". 이름은 강조어 색(k), 효과는 스탯 구간만 그 스탯 색(모드 따라).
- * 스티커가 없는 카드도 같은 높이를 비워 리롤 버튼 줄을 맞춘다. 폭은 카드 + 카드 간격으로 고정해 양옆 간격 절반씩 넘친다
+ * 스티커가 없는 카드도 같은 높이를 비워 리롤 버튼 줄을 맞춘다. 글자 폭은 카드 + 카드 간격으로 고정해 양옆 간격 절반씩 넘친다
  * (폭을 안 정하면 긴 문구가 카드 칸을 넓혀 얼굴·리롤 버튼이 카드에서 어긋난다).
  */
 @Composable
 fun StickerLabel(sticker: StickerId?, cardWidth: Dp) {
     // ponytail: 언어별 최장 문구를 재서 줄 수를 고정했다. 문구가 길어지면 재서 맞춰야 한다.
     val layout = if (LocalAppSettings.current.locale == AppLocale.ko) StickerKo else StickerEn
-    val slot = Modifier.padding(top = layout.top).requiredWidth(cardWidth + CardLayout.gap).height((layout.line * layout.lines).dp)
+    // iOS `.frame(width: cardWidth + gap).frame(width: cardWidth)` — 칸은 카드 폭, 문구만 양옆으로 넘친다(칸이 넓으면 카드 사이가 벌어진다)
+    val slot = Modifier.padding(top = layout.top).width(cardWidth).requiredWidth(cardWidth + CardLayout.gap).height((layout.line * layout.lines).dp)
     val text = sticker?.let { LocalGameData.current.headlinerTexts.stickers[it.id] }
     if (text == null) {
         Spacer(slot)
