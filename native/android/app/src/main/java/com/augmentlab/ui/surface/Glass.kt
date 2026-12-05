@@ -91,12 +91,12 @@ fun GlassSurface(
     shape: Shape = RoundedCornerShape(0.dp),
     edge: Boolean = false,
     rim: Boolean = true,
-    /** 뒤 본문([LocalBackdrop])을 흐려 비춘다 — 화면이 자기 본문을 녹화해 넘겨 줄 때만 */
-    seeThrough: Boolean = false,
+    /** 뒤 본문([LocalBackdrop])을 흐려 비추고 이 반투명 색을 덮는다 — 화면이 자기 본문을 녹화해 넘겨 줄 때만. 보통 [IosSystem.contentGlassBackdropFill] */
+    seeThrough: Color? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val p = LocalPalette.current
-    val glass = if (seeThrough) modifier.iosGlass(shape, content = true, backdrop = ContentGlassBlur, backdropFill = p.ios.contentGlassBackdropFill)
+    val glass = if (seeThrough != null) modifier.iosGlass(shape, content = true, backdrop = ContentGlassBlur, backdropFill = seeThrough)
     else modifier.iosGlass(shape, content = true)
     Box(
         (if (rim) glass else modifier.background(p.ios.contentGlassFill, shape)).clip(shape),

@@ -45,6 +45,7 @@ import com.augmentlab.infra.settings.t
 import com.augmentlab.ui.cards.AugmentTile
 import com.augmentlab.ui.design.HeroOverlay
 import com.augmentlab.ui.design.LocalPalette
+import com.augmentlab.ui.design.ios
 import com.augmentlab.ui.design.Radius
 import com.augmentlab.ui.design.RarityColors
 import com.augmentlab.ui.design.Spacing
@@ -150,7 +151,7 @@ internal fun ItemSlotTray(items: List<Item>, onRemove: (Item) -> Unit) {
     val p = LocalPalette.current
     val cdn = LocalGameData.current.cdn
     val shape = Radius.shape(Radius.sm)
-    GlassSurface(shape = Radius.shape(Radius.lg), edge = true, seeThrough = true) {
+    GlassSurface(shape = Radius.shape(Radius.lg), edge = true, seeThrough = p.ios.contentGlassBackdropFill) {
         Row(Modifier.padding(Spacing.two), horizontalArrangement = Arrangement.spacedBy(Spacing.one)) {
             repeat(SLOT_COUNT) { i ->
                 val item = items.getOrNull(i)

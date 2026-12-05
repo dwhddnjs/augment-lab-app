@@ -1,5 +1,6 @@
 package com.augmentlab.ui.items
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -45,14 +46,15 @@ import kotlin.math.floor
  * 챔피언 레벨 1 기본 스탯 + 아이템 합산 스탯 행 (RN `items/components/item-stat-panel.tsx`, spec data.md §6).
  * 핵심 13개는 항상(마나류는 마나 없는 챔피언이면 숨김), 나머지는 값이 있을 때만. 아이템으로 더해진 양은 "총합 (+추가분)".
  * @param itemStats 담은 아이템들의 `Item.stats`
+ * @param seeThrough 유리 시트 안에 놓일 때 뒤를 비추는 덮개 색([GlassSurface] 참고)
  */
 @Composable
-fun ItemStatPanel(baseStats: ChampionStats, itemStats: List<Map<String, Double>>, modifier: Modifier = Modifier) {
+fun ItemStatPanel(baseStats: ChampionStats, itemStats: List<Map<String, Double>>, modifier: Modifier = Modifier, seeThrough: Color? = null) {
     val p = LocalPalette.current
     val locale = LocalAppSettings.current.locale
     val computed = computeStats(baseStats, itemStats)
     val shape = RoundedCornerShape(Radius.lg)
-    GlassSurface(modifier.border(1.dp, p.border.subtle, shape), shape) {
+    GlassSurface(modifier.border(1.dp, p.border.subtle, shape), shape, seeThrough = seeThrough) {
         // RN: 테두리 1 안쪽에 padding 8
         Column(Modifier.fillMaxWidth().padding(Spacing.two + 1.dp), verticalArrangement = Arrangement.spacedBy(Spacing.one)) {
             StatKey.entries.forEach { key ->

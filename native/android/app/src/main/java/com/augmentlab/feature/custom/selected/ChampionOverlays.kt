@@ -1,5 +1,8 @@
 package com.augmentlab.feature.custom.selected
 
+import androidx.compose.ui.unit.DpSize
+import com.augmentlab.ui.design.GlyphIcon
+import com.augmentlab.ui.design.Glyph
 import com.augmentlab.ui.design.iosLandscapeSides
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -55,6 +58,7 @@ import com.augmentlab.infra.images.RemoteImage
 import com.augmentlab.infra.settings.LocalAppSettings
 import com.augmentlab.infra.settings.t
 import com.augmentlab.ui.design.LocalPalette
+import com.augmentlab.ui.design.ios
 import com.augmentlab.ui.design.Radius
 import com.augmentlab.ui.design.Spacing
 import com.augmentlab.ui.design.TypeStyle
@@ -192,7 +196,7 @@ fun ChampionStatOverlay(champion: Champion, items: List<Item>, onClose: () -> Un
             }
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            ItemStatPanel(champion.stats, items.map { it.stats }, Modifier.padding(bottom = Spacing.four))
+            ItemStatPanel(champion.stats, items.map { it.stats }, Modifier.padding(bottom = Spacing.four), seeThrough = p.ios.sheetTableGlassFill)
         }
     }
 }
@@ -233,16 +237,16 @@ private fun OverlaySheet(
                     .border(1.dp, p.border.subtle, xl)
                     .pointerInput(Unit) {},
                 shape = xl,
+                seeThrough = p.ios.sheetGlassFill,
             ) {
                 // 아래는 비운다 — 목록이 시트 끝까지 흘러야 스크롤 중 잘린 느낌이 안 난다.
                 Column(Modifier.padding(start = Spacing.three, top = Spacing.three, end = Spacing.three), verticalArrangement = Arrangement.spacedBy(Spacing.two)) {
                     Row(Modifier.fillMaxWidth().padding(bottom = headerGap), verticalAlignment = Alignment.CenterVertically) {
                         Text(title, Modifier.weight(1f), style = rnText(TypeStyle.Label))
-                        Text(
-                            "✕",
-                            Modifier.pressable(1f, onClickLabel = closeLabel, onClick = onClose),
-                            style = rnText(TypeStyle.Label),
-                        )
+                        // iOS는 글자 "✕"(잉크 오른쪽 여백 0.7, 줄 높이 20) — 같은 자리에 그린다
+                        Box(Modifier.size(SheetCloseBox).pressable(1f, onClickLabel = closeLabel, onClick = onClose), contentAlignment = Alignment.Center) {
+                            GlyphIcon(Glyph.SheetClose, p.text.primary)
+                        }
                     }
                     content()
                 }
@@ -250,3 +254,5 @@ private fun OverlaySheet(
         }
     }
 }
+
+private val SheetCloseBox = DpSize(11.4.dp, 20.dp)

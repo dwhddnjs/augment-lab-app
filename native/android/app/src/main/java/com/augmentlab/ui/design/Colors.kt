@@ -262,6 +262,10 @@ data class IosSystem(
     val contentGlassRim: Color,
     /** 화면 안 유리가 뒤 본문을 비출 때 덮는 반투명 색(아이템 슬롯 트레이 — iOS 칸 사이 틈을 흐림 σ4 + 덮개로 맞춤) */
     val contentGlassBackdropFill: Color,
+    /** 딤 위에 뜬 시트(커스텀 챔피언 변경·스탯) 유리 덮개 — 녹화한 본문엔 딤이 없어 딤까지 합친 값(iOS 시트 두 지점 맞춤) */
+    val sheetGlassFill: Color,
+    /** 그 시트 안 유리 표(스탯) 덮개 — 시트 유리 위에 한 겹 더 얹힌 iOS 값 */
+    val sheetTableGlassFill: Color,
     /**
      * 알림 패널·윗테두리·캡슐 버튼, 파괴 동작 글자(시스템 빨강). [alertFill]·[alertButton]은 뒤 흐림이 없을 때의 불투명 근사,
      * [alertGlass]·[alertButtonGlass]는 뒤를 6pt 흐린 위에 얹는 반투명 색(iOS 알림 전후 캡처를 흐림·투명도 모형으로 맞춤).
@@ -291,7 +295,7 @@ data class IosSystem(
             segmentTrack = "#27272D".toColor(), segmentSelected = "#626269".toColor(), menuFill = "#191A1D".toColor(),
             searchFill = "#202125".toColor(), searchPlaceholder = "#9A9AA2".toColor(), navSearchFill = "#2C2D30".toColor(), navSearchPlaceholder = "#9F9FA6".toColor(), sheetScrim = "rgba(0,0,0,0.5)".toColor(),
             alertScrim = "rgba(0,0,0,0.48)".toColor(), tabTintDimmed = "#A9ABB1".toColor(), glassContentDimmed = "#F3F4F8".toColor(),
-            contentGlassFill = "#161618".toColor(), contentGlassRim = "#2D2F33".toColor(), contentGlassBackdropFill = "rgba(22,22,24,0.68)".toColor(),
+            contentGlassFill = "#161618".toColor(), contentGlassRim = "#2D2F33".toColor(), contentGlassBackdropFill = "rgba(22,22,24,0.68)".toColor(), sheetGlassFill = "rgba(12,13,14,0.87)".toColor(), sheetTableGlassFill = "rgba(24,25,27,0.946)".toColor(),
             alertGlass = "rgba(23,24,25,0.795)".toColor(), alertShadowAlpha = 0.096f, alertButtonGlass = "rgba(255,255,255,0.107)".toColor(),
             alertFill = "#18191B".toColor(), alertRim = "#414346".toColor(), alertButton = "#343536".toColor(), destructive = "#FF4245".toColor(), switchOff = "#505156".toColor(), alertMessage = "#A1A1A2".toColor(), alertTitle = "#F3F3F3".toColor(), alertMessageShell = "#A1A1A2".toColor(), switchKnob = "#FFFFFF".toColor(),
         )
@@ -302,7 +306,7 @@ data class IosSystem(
             segmentTrack = "#E3E3E8".toColor(), segmentSelected = "#FFFFFF".toColor(), menuFill = "#FAFAFF".toColor(),
             searchFill = "#FAFAFF".toColor(), searchPlaceholder = "#838389".toColor(), navSearchFill = "#DEDEE5".toColor(), navSearchPlaceholder = "#7D7D84".toColor(), sheetScrim = "rgba(0,0,0,0.2)".toColor(),
             alertScrim = "rgba(0,0,0,0.2)".toColor(), tabTintDimmed = "#A8A8AD".toColor(), glassContentDimmed = "#000000".toColor(),
-            contentGlassFill = "#FBFBFE".toColor(), contentGlassRim = "#FFFFFF".toColor(), contentGlassBackdropFill = "rgba(246,245,248,0.68)".toColor(),
+            contentGlassFill = "#FBFBFE".toColor(), contentGlassRim = "#FFFFFF".toColor(), contentGlassBackdropFill = "rgba(246,245,248,0.68)".toColor(), sheetGlassFill = "rgba(217,218,221,0.865)".toColor(), sheetTableGlassFill = "rgba(206,209,211,0.946)".toColor(),
             alertGlass = "rgba(254,255,255,0.70)".toColor(), alertShadowAlpha = 0.096f, alertButtonGlass = "rgba(8,10,10,0.121)".toColor(),
             alertFill = "#E9EBED".toColor(), alertRim = "#FFFFFF".toColor(), alertButton = "#CDCFD1".toColor(), destructive = "#FF383C".toColor(), switchOff = "#BCBCC1".toColor(), alertMessage = "#525556".toColor(), alertTitle = "#000000".toColor(), alertMessageShell = "#6B6B6C".toColor(), switchKnob = "#FFFFFF".toColor(),
         )

@@ -1,5 +1,9 @@
 package com.augmentlab.feature.custom.screen
 
+import androidx.compose.runtime.CompositionLocalProvider
+import com.augmentlab.ui.surface.LocalBackdrop
+import com.augmentlab.ui.surface.backdropSource
+import com.augmentlab.ui.surface.rememberBackdrop
 import com.augmentlab.ui.design.iosLandscapeSides
 import com.augmentlab.ui.common.IosAlert
 import androidx.activity.compose.BackHandler
@@ -136,9 +140,11 @@ private fun CustomContent(initialChampionId: String) {
         onOpenChange = { drawerOpen = it },
         panel = { CustomSettingsPanel(draft) { draftState.value = it } },
     ) {
+        // 챔피언 변경·스탯 시트(유리)가 비출 본문
+        val bodyBackdrop = rememberBackdrop()
         Box(Modifier.fillMaxSize().background(palette.surface.base)) {
             // 위·아래 안전 영역은 쓰지 않는다 — 가로라 위는 0이고, 아래는 리스트 안에서 띄운다
-            Column(Modifier.fillMaxSize().iosLandscapeSides()) {
+            Column(Modifier.fillMaxSize().backdropSource(bodyBackdrop).background(palette.surface.base).iosLandscapeSides()) {
                 Box(Modifier.fillMaxWidth().padding(horizontal = HEADER_PAD).padding(top = Spacing.two, bottom = Spacing.one)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.two), verticalAlignment = Alignment.CenterVertically) {
                         GlassButton(onClick = ::exit, icon = Sf("xmark"), contentDescription = t("exitOk"))
@@ -187,6 +193,7 @@ private fun CustomContent(initialChampionId: String) {
             PickGhost(drag)
 
             // 라우트가 아니라 화면 안에 띄운다 → 담은 것이 사라지지 않는다
+            CompositionLocalProvider(LocalBackdrop provides bodyBackdrop) {
             if (changingChampion) {
                 BackHandler { changingChampion = false }
                 ChampionChangeOverlay(
@@ -201,6 +208,7 @@ private fun CustomContent(initialChampionId: String) {
             if (showingStats && champion != null) {
                 BackHandler { showingStats = false }
                 ChampionStatOverlay(champion, draft.items, onClose = { showingStats = false })
+            }
             }
         }
     }
