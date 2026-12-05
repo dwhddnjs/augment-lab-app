@@ -165,6 +165,14 @@ private fun latinScaleX(weight: Int, size: TextUnit) = when {
     else -> 1.03f
 }
 private const val DISPLAY_FROM = 28f
+/**
+ * iOS는 작은 글자일수록 자간을 넓힌다(SF 크기별 tracking, 한글 대체 글꼴에도 적용) — [HANGUL_SCALE]은 15pt 근처 기준이라
+ * 그보다 작으면 pt당 0.0058em씩 더 띄운다. 카드 설명 9pt "추가 공격력을 주문력으로 전" 83.7 ↔ 81.3, 티어리스트 12·14pt로 맞춤.
+ */
+private const val TRACKING_FROM = 15f
+private const val TRACKING_PER_PT = 0.0058f
+private fun hangulTracking(size: TextUnit) =
+    if (size.isSp && size.value < TRACKING_FROM) ((TRACKING_FROM - size.value) * TRACKING_PER_PT / HANGUL_SCALE).em else TextUnit.Unspecified
 /** SF 숫자(비례폭)는 Roboto 비례폭 숫자보다 더 넓다 — 티어리스트 "58.3%" 36.0 ↔ 33.2, "11.6%" 32.4 ↔ 30.9 */
 private const val DIGIT_WIDEN = 1.065f
 private fun Char.isFigure() = this in '0'..'9' || this == '.' || this == '%'
@@ -188,7 +196,7 @@ internal fun AnnotatedString.iosGlyphs(base: FontWeight?, size: TextUnit): Annot
             var j = i + 1
             while (j < text.length && kind(text[j]) == k && weightAt(j) == w) j++
             if (k == 0) {
-                addStyle(SpanStyle(fontSize = HANGUL_SCALE.em), i, j)
+                addStyle(SpanStyle(fontSize = HANGUL_SCALE.em, letterSpacing = hangulTracking(size)), i, j)
                 if (w != null) addStyle(SpanStyle(fontWeight = FontWeight(hangulWeight(w.weight))), i, j)
             } else {
                 addStyle(latin(w, k == 1), i, j)
