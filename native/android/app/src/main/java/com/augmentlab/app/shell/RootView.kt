@@ -1,5 +1,9 @@
 package com.augmentlab.app.shell
 
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import com.augmentlab.ui.surface.LocalBackdrop
 import androidx.activity.compose.BackHandler
 import com.augmentlab.ui.surface.GlassCircleButton
 import com.augmentlab.ui.design.ios
@@ -53,6 +57,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import com.augmentlab.ui.common.LocalAlertTint
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -100,8 +105,12 @@ fun AppRoot(router: Router) {
                 // iOS 26처럼 탭바는 본문 위에 떠 있고, 본문은 탭바 밑까지 그려 스크롤 끝 여백(LocalTabBarInset)만 둔다.
                 // 빌드 상세는 탭바를 덮는다 — 빠지면 인셋은 0(화면이 바닥 인셋을 직접 챙긴다).
                 val inset = if (router.hidesTabBar) 0.dp else tabBarInset()
-                CompositionLocalProvider(LocalTabBarInset provides inset) { TabStacks(router) }
-                if (!router.hidesTabBar) CustomTabBar(router, Modifier.align(Alignment.BottomCenter))
+                // 탭 본문을 레이어에 녹화해 탭바 유리가 흐려 비춘다(iOS 26 탭바처럼 뒤 목록이 옅게 보인다)
+                val backdrop = rememberGraphicsLayer()
+                Box(Modifier.fillMaxSize().drawWithContent { backdrop.record { this@drawWithContent.drawContent() }; drawLayer(backdrop) }) {
+                    CompositionLocalProvider(LocalTabBarInset provides inset, LocalAlertTint provides LocalPalette.current.accent.default) { TabStacks(router) }
+                }
+                if (!router.hidesTabBar) CompositionLocalProvider(LocalBackdrop provides backdrop) { CustomTabBar(router, Modifier.align(Alignment.BottomCenter)) }
                 // §3.3 배경 FadeIn 150ms
                 AnimatedVisibility(router.modeSelectShown, enter = fadeIn(tween(150)), exit = fadeOut(tween(150))) { ModeSelectOverlay() }
                 router.sheet?.let { SheetHost(it, router) }

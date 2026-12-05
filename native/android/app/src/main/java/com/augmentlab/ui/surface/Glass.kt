@@ -1,5 +1,26 @@
 package com.augmentlab.ui.surface
 
+import android.os.Build
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.ceil
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -68,6 +89,46 @@ fun GlassSurface(
     )
 }
 
+/** 유리 뒤에 비칠 본문(셸이 탭 화면을 녹화한 레이어). 없거나 Android 12 미만이면 뒤 흐림 없이 불투명 근사색 */
+val LocalBackdrop = staticCompositionLocalOf<GraphicsLayer?> { null }
+
+/** 탭바 유리 뒤 흐림 σ(iOS 라이트 탭바 맞춤 2~4pt) */
+private val BackdropBlur = 3.dp
+
+/** Skia 흐림 반경 → σ: σ = 0.57735·r + 0.5 (RenderEffect.createBlurEffect) */
+private fun blurRadiusFor(sigmaPx: Float) = ((sigmaPx - 0.5f) / 0.57735f).coerceAtLeast(0f)
+
+/** [layer]의 이 자리 부분을 흐려 [shape] 안에 그린다. 가장자리가 비지 않게 3σ 더 넓게 녹화한다 */
+@Composable
+private fun Modifier.backdrop(layer: GraphicsLayer, shape: Shape): Modifier {
+    val blurred = rememberGraphicsLayer()
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    return onPlaced { origin = it.positionInRoot() }.drawBehind {
+        val sigma = BackdropBlur.toPx()
+        val m = ceil(sigma * 3)
+        val r = blurRadiusFor(sigma)
+        blurred.renderEffect = BlurEffect(r, r, TileMode.Clamp)
+        blurred.record(IntSize((size.width + m * 2).toInt(), (size.height + m * 2).toInt())) {
+            translate(-origin.x + m, -origin.y + m) { drawLayer(layer) }
+        }
+        clipPath(Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawBehind)) }) {
+            translate(-m, -m) { drawLayer(blurred) }
+        }
+    }
+}
+
+/**
+ * iOS 26 유리 그림자(라이트) — 탭바 둘레를 뒤 복원 화면과 비교: 넓은 층(σ≈20pt, 아래로 8) + 좁은 층(σ≈4pt).
+ * Compose 그림자 반경은 σ의 약 1.8배.
+ */
+private object GlassShadow {
+    val WideRadius = 36.dp
+    val WideY = 12.dp
+    val TightRadius = 7.dp
+    val TightY = 4.dp
+    const val TIGHT_RATIO = 0.75f
+}
+
 /** iOS 26 유리 테두리 — 3x 캡처에서 2px(0.67pt) */
 private val GlassRim = 0.75.dp
 
@@ -76,14 +137,18 @@ private val GlassRim = 0.75.dp
  * ponytail: 뒤 배경 흐림은 없다(Compose에 백드롭 블러가 없다) — 채움을 불투명하게 둬 뒤 글자가 비치지 않게 한다.
  */
 @Composable
-fun Modifier.iosGlass(shape: Shape, fill: Color? = null, content: Boolean = false): Modifier {
+fun Modifier.iosGlass(shape: Shape, fill: Color? = null, content: Boolean = false, backdrop: Boolean = false): Modifier {
     val s = LocalPalette.current.ios
+    val layer = LocalBackdrop.current.takeIf { backdrop && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
     return this
         .then(
-            if (s.glassShadowAlpha > 0f) Modifier.dropShadow(shape, Shadow(radius = 20.dp, color = Color.Black, offset = DpOffset(0.dp, 2.dp), alpha = s.glassShadowAlpha))
+            if (s.glassShadowAlpha > 0f) Modifier
+                .dropShadow(shape, Shadow(radius = GlassShadow.WideRadius, color = Color.Black, offset = DpOffset(0.dp, GlassShadow.WideY), alpha = s.glassShadowAlpha))
+                .dropShadow(shape, Shadow(radius = GlassShadow.TightRadius, color = Color.Black, offset = DpOffset(0.dp, GlassShadow.TightY), alpha = s.glassShadowAlpha * GlassShadow.TIGHT_RATIO))
             else Modifier,
         )
-        .background(fill ?: if (content) s.contentGlassFill else s.glassFill, shape)
+        .then(if (layer != null) Modifier.backdrop(layer, shape) else Modifier)
+        .background(fill ?: if (layer != null) s.glassBackdropFill else if (content) s.contentGlassFill else s.glassFill, shape)
         .then(
             if (content) Modifier.border(ContentRim, s.contentGlassRim, shape)
             else Modifier.border(GlassRim, Brush.verticalGradient(listOf(s.glassRimTop, s.glassRimBottom)), shape),

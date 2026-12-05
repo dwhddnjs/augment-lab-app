@@ -16,6 +16,12 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -26,6 +32,12 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import android.content.res.Configuration
+import android.graphics.drawable.GradientDrawable
+import android.os.Build
+import android.view.Gravity
+import android.view.WindowManager
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -45,6 +57,9 @@ import com.augmentlab.ui.surface.pressable
  * iOS 26 알림 치수 — 드래프트 나가기 알림 3x 캡처(2026-12-05).
  * 폭 320 · 위 21.7 · 제목 17 medium · 제목 아래 20 · 캡슐 버튼 48(사이 8, 좌우 16, 아래 14.5).
  */
+/** 창 흐림 반경(px) ÷ 원하는 σ(px) — SurfaceFlinger 흐림은 반경의 절반쯤이 σ다(에뮬레이터에서 iOS 캡처와 맞춤) */
+private const val WINDOW_BLUR_PER_SIGMA = 2f
+
 private object Alert {
     val Width = 320.dp
     val Radius = 34.dp
@@ -61,6 +76,8 @@ private object Alert {
     val Button = 48.dp
     val ButtonGap = Spacing.two
     val Rim = 1.dp
+    /** iOS 알림 유리 뒤 흐림 σ 6pt(라이트·다크 캡처 맞춤). 창 흐림 반경은 실측으로 σ에 맞춘 값 */
+    val BlurRadius = 6.dp
     const val TITLE = 17f
     const val TITLE_LINE = 20.3f
     const val MESSAGE = 15f
@@ -70,6 +87,19 @@ private object Alert {
     const val IN_MS = 250
     /** iOS는 가로에서 홈 막대 줄(아래 21)을 뺀 영역 가운데에 둔다 → 화면 가운데보다 10.5 위 */
     val LandscapeLift = 10.5.dp
+}
+
+/**
+ * 알림 버튼 글자색. iOS는 탭 셸이 `.tint(accent)`를 주므로 그 안의 SwiftUI 알림 버튼(취소·확인)이 액센트가 되고,
+ * 드래프트 알림(UIAlertController, 틴트 없음)은 기본 글자색이다 — 셸이 액센트를 넣어 준다.
+ */
+val LocalAlertTint = staticCompositionLocalOf<Color?> { null }
+
+/** 떠 있는 알림 수 — iOS처럼 알림이 뜨면 뒤 틴트(탭바 선택 색)를 회색으로 바꾸는 데 쓴다 */
+object IosAlertState {
+    var shown by mutableIntStateOf(0)
+        private set
+    internal fun add(d: Int) { shown += d }
 }
 
 /**
@@ -87,6 +117,8 @@ fun IosAlert(
     destructive: Boolean = false,
 ) {
     val p = LocalPalette.current
+    val tint = LocalAlertTint.current ?: p.ios.label
+    DisposableEffect(Unit) { IosAlertState.add(1); onDispose { IosAlertState.add(-1) } }
     Dialog(
         onDismissRequest = if (cancel != null) onCancel else onConfirm,
         properties = DialogProperties(dismissOnClickOutside = false, usePlatformDefaultWidth = false),
@@ -94,21 +126,40 @@ fun IosAlert(
         // 창은 패널 크기 그대로 둔다 — 화면을 덮는 창이면 시스템 바 표시를 가져가 드래프트(전체 화면)에서 상태 바가 튀어나온다.
         // 뒤 딤은 창 딤으로(iOS 50%).
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
-        val dim = p.ios.sheetScrim.alpha
-        LaunchedEffect(window, dim) { window?.setDimAmount(dim) }
+        val dim = p.ios.alertScrim.alpha
+        val density = LocalDensity.current
+        val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+        // 창(=패널 크기)을 가로에서 10.5 올린다 — 창 흐림 영역이 패널과 같이 움직이게 offset 대신 창 위치로.
+        LaunchedEffect(window, dim, landscape) {
+            window ?: return@LaunchedEffect
+            window.setDimAmount(dim)
+            window.attributes = window.attributes.apply {
+                gravity = Gravity.CENTER
+                y = if (landscape) -with(density) { Alert.LandscapeLift.roundToPx() } else 0
+                // 창 폭 = 패널 폭(320) — 넓으면 창 흐림이 패널 밖 사각형까지 번진다
+                width = with(density) { Alert.Width.roundToPx() }
+                height = WindowManager.LayoutParams.WRAP_CONTENT
+            }
+        }
+        // 뒤 흐림: Android 12+이고 기기가 창 흐림을 켤 때만. 아니면 불투명 근사색.
+        val blur = window != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && window.windowManager.isCrossWindowBlurEnabled
         val shown = remember { Animatable(0f) }
         LaunchedEffect(Unit) { shown.animateTo(1f, tween(Alert.IN_MS)) }
+        if (blur && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) LaunchedEffect(window) {
+            val radius = with(density) { Alert.Radius.toPx() }
+            window!!.setBackgroundDrawable(GradientDrawable().apply { cornerRadius = radius; setColor(android.graphics.Color.TRANSPARENT) })
+            val px = with(density) { Alert.BlurRadius.toPx() } * WINDOW_BLUR_PER_SIGMA
+            snapshotFlow { shown.value }.collect { window.setBackgroundBlurRadius((px * it).toInt()) }
+        }
         BackHandler { if (cancel != null) onCancel() else onConfirm() }
-        val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
         Box(contentAlignment = Alignment.Center) {
             val shape = RoundedCornerShape(Alert.Radius)
             Column(
                 Modifier
-                    .offset(y = if (landscape) -Alert.LandscapeLift else 0.dp)
                     .graphicsLayer { val s = 1.1f - 0.1f * shown.value; scaleX = s; scaleY = s; alpha = shown.value }
                     .widthIn(max = Alert.Width).fillMaxWidth()
                     .clip(shape)
-                    .background(p.ios.alertFill, shape)
+                    .background(if (blur) p.ios.alertGlass else p.ios.alertFill, shape)
                     .border(Alert.Rim, Brush.verticalGradient(listOf(p.ios.alertRim, p.ios.alertFill)), shape)
                     .padding(
                         start = Alert.PadSide, end = Alert.PadSide, top = Alert.PadTop,
@@ -120,7 +171,7 @@ fun IosAlert(
                 val lead = message != null
                 val textModifier = Modifier.fillMaxWidth().padding(horizontal = if (lead) Alert.TextInset else 0.dp)
                 Text(
-                    title, textModifier.padding(top = if (lead) Alert.LeadNudge else 0.dp), color = p.ios.label, textAlign = if (lead) TextAlign.Start else TextAlign.Center,
+                    title, textModifier.padding(top = if (lead) Alert.LeadNudge else 0.dp), color = p.ios.alertTitle, textAlign = if (lead) TextAlign.Start else TextAlign.Center,
                     style = rnText(Alert.TITLE, Alert.TITLE_LINE, if (lead) FontWeight.SemiBold else FontWeight.Medium),
                 )
                 if (message != null) Text(
@@ -131,8 +182,9 @@ fun IosAlert(
                     Modifier.fillMaxWidth().padding(top = Alert.TitleToButtons - if (lead) Alert.LeadNudge else 0.dp),
                     horizontalArrangement = Arrangement.spacedBy(Alert.ButtonGap),
                 ) {
-                    if (cancel != null) AlertButton(cancel, p.ios.label, Modifier.weight(1f), onCancel)
-                    AlertButton(confirm, if (destructive) p.ios.destructive else p.ios.label, Modifier.weight(1f), onConfirm)
+                    val fill = if (blur) p.ios.alertButtonGlass else p.ios.alertButton
+                    if (cancel != null) AlertButton(cancel, tint, fill, Modifier.weight(1f), onCancel)
+                    AlertButton(confirm, if (destructive) p.ios.destructive else tint, fill, Modifier.weight(1f), onConfirm)
                 }
             }
         }
@@ -140,9 +192,9 @@ fun IosAlert(
 }
 
 @Composable
-private fun AlertButton(label: String, color: androidx.compose.ui.graphics.Color, modifier: Modifier, onClick: () -> Unit) {
+private fun AlertButton(label: String, color: Color, fill: Color, modifier: Modifier, onClick: () -> Unit) {
     Box(
-        modifier.height(Alert.Button).clip(CircleShape).background(LocalPalette.current.ios.alertButton)
+        modifier.height(Alert.Button).clip(CircleShape).background(fill)
             .pressable(PressedOpacity.TILE, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
