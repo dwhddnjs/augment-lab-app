@@ -30,8 +30,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import com.augmentlab.ui.design.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,8 +42,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -55,6 +59,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
@@ -77,17 +82,29 @@ import com.augmentlab.infra.settings.t
 import com.augmentlab.ui.design.Glyph
 import com.augmentlab.ui.design.GlyphIcon
 import com.augmentlab.ui.design.Icon
-import com.augmentlab.ui.design.ios
-import com.augmentlab.ui.surface.GlassCircleButton
-import com.augmentlab.ui.surface.iosGlass
 import com.augmentlab.ui.design.LocalPalette
 import com.augmentlab.ui.design.Mci
 import com.augmentlab.ui.design.Radius
 import com.augmentlab.ui.design.Spacing
+import com.augmentlab.ui.design.Text
 import com.augmentlab.ui.design.TypeStyle
+import com.augmentlab.ui.design.ios
 import com.augmentlab.ui.design.rnText
+import com.augmentlab.ui.surface.GlassCircleButton
+import com.augmentlab.ui.surface.LocalBackdrop
+import com.augmentlab.ui.surface.TOOLBAR_SEARCH_SATURATION
+import com.augmentlab.ui.surface.ToolbarSearchBlur
+import com.augmentlab.ui.surface.backdropSource
+import com.augmentlab.ui.surface.iosGlass
+import com.augmentlab.ui.surface.rememberBackdrop
 import java.text.Collator
 import java.util.Locale
+import com.augmentlab.ui.surface.glassSoftShadow
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.derivedStateOf
+import com.augmentlab.ui.common.SheetInlineTitle
+import com.augmentlab.ui.common.SheetTopEdge
 
 // RN `features/champions/**`(champion-select-screen·use-champion-select·champion-select-grid). spec launch.md §2.
 
@@ -111,6 +128,21 @@ private val TitleTop = 19.3.dp
 private val TitleBottom = 8.7.dp
 private val SearchSide = 28.dp
 private val SearchHeight = 48.dp
+/**
+ * iOS 26 툴바 아래 가장자리 효과(3x 캡처 — 화면 양 끝 세로 단면): 캡슐 위 끝에서 잰 거리(pt) → 덮는 세기.
+ * 다크는 바탕색으로 덮고(흐림 없음) 라이트는 검게 누른다. 캡슐 안쪽 값은 유리에 가려 보이지 않는다.
+ */
+private val EdgeDark = listOf(-4f to 0.25f, 0f to 0.25f, 24f to 0.82f, 58f to 0.82f, 76f to 0.70f)
+private val EdgeLight = listOf(
+    -40f to 0f, -30f to 0.012f, -22f to 0.023f, -14f to 0.042f, -7f to 0.063f, 0f to 0.082f,
+    24f to 0.15f, 48f to 0.222f, 58f to 0.218f, 67f to 0.199f, 74.5f to 0.169f,
+)
+
+/** [profile]을 높이 [height]짜리 상자의 그러데이션 단계로 — 첫 거리만큼 캡슐 위에서 시작한다 */
+private fun edgeStops(color: Color, profile: List<Pair<Float, Float>>, height: Dp): Array<Pair<Float, Color>> {
+    val above = -profile.first().first
+    return profile.map { (d, a) -> ((d + above) / height.value).coerceIn(0f, 1f) to color.copy(alpha = a) }.toTypedArray()
+}
 private val SearchIconStart = 20.dp
 private val SearchTextStart = 47.dp
 private val ClearIcon = 18.dp
@@ -118,9 +150,10 @@ private const val SEARCH_TEXT = 17f
 private const val SEARCH_LINE = 22f
 private val CellBorder = 1.5.dp
 private val CellBorderSelected = 2.5.dp
+/** 유리 원 X·✓ 지름 */
+private val HeaderButton = 44.dp
 /** 그리드·칩 좌우 여백 */
 private val SideInset = Spacing.three + Spacing.one
-private const val DISABLED_ALPHA = 0.4f
 
 /** 셸이 전체 높이 시트 안에 그린다. ✓ → 시트 위에 가로 드래프트(시트는 드래프트가 닫힐 때 함께 닫힌다 — CloseDraft). */
 @Composable
@@ -167,28 +200,35 @@ fun ChampionSelectScreen(mode: LaunchMode, headliner: HeadlinerId?) {
     // 키보드가 오르면 검색 캡슐도 키보드 위 8로 따라 오른다(iOS 툴바 검색)
     val ime = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
     val searchBottom = if (ime > 0.dp) ime + Spacing.two else SearchSide
-    Box(Modifier.fillMaxSize().background(p.surface.base)) {
-      Column(Modifier.fillMaxSize()) {
-        // 헤더: 유리 원 X · ✓
-        Row(Modifier.fillMaxWidth().padding(start = Spacing.three, end = Spacing.three, top = HeaderTop)) {
-            GlassCircleButton({ router.back() }, t("cancel")) { GlyphIcon(Glyph.Xmark, p.text.secondary) }
-            Spacer(Modifier.weight(1f))
-            GlassCircleButton(::start, t("start"), Modifier.alpha(if (selectedId != null) 1f else DISABLED_ALPHA), enabled = selectedId != null) {
-                GlyphIcon(Glyph.Check, if (selectedId != null) p.accent.default else p.text.disabled)
+    val gridBackdrop = rememberBackdrop()
+    // 큰 제목(첫 칸)이 올라간 정도 0…1 — 작은 제목·위 가장자리 효과가 따라 나타난다
+    val titleScroll by remember {
+        derivedStateOf {
+            val first = grid.layoutInfo.visibleItemsInfo.firstOrNull()
+            when {
+                grid.firstVisibleItemIndex > 0 -> 1f
+                first == null || first.size.height == 0 -> 0f
+                else -> (grid.firstVisibleItemScrollOffset / first.size.height.toFloat()).coerceIn(0f, 1f)
             }
         }
-        Text(
-            t("title"), Modifier.padding(start = Spacing.three, end = Spacing.three, top = TitleTop, bottom = TitleBottom), color = p.text.primary,
-            style = rnText(LARGE_TITLE_SIZE, LARGE_TITLE_LINE, FontWeight.Bold),
-        )
-
+    }
+    Box(Modifier.fillMaxSize().background(p.surface.base)) {
+        // 본문은 헤더(유리 원 줄) 밑까지 깔린다 — iOS 26 시트 내비 바는 투명하다
         LazyVerticalGrid(
             GridCells.Fixed(4),
-            Modifier.fillMaxSize(),
+            // 바탕까지 녹화해야 검색 유리 뒤 빈칸이 투명하게 비지 않는다
+            Modifier.fillMaxSize().backdropSource(gridBackdrop).background(p.surface.base),
             state = grid,
-            contentPadding = PaddingValues(start = SideInset, end = SideInset, bottom = searchBottom + SearchHeight + Spacing.three),
+            contentPadding = PaddingValues(start = SideInset, end = SideInset, top = HeaderTop + HeaderButton, bottom = searchBottom + SearchHeight + Spacing.three),
             verticalArrangement = Arrangement.spacedBy(Spacing.two),
         ) {
+            // 큰 제목 — 본문과 함께 올라가 헤더 밑으로 사라지면 작은 제목이 나타난다. 줄 간격 8은 아래 여백에서 뺀다.
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Text(
+                    t("title"), Modifier.offset(x = Spacing.three - SideInset).padding(top = TitleTop, bottom = TitleBottom - Spacing.two),
+                    color = p.text.primary, style = rnText(LARGE_TITLE_SIZE, LARGE_TITLE_LINE, FontWeight.Bold),
+                )
+            }
             // 역할 칩 — 리스트 헤더로 함께 스크롤된다(고정 안 함)
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Row(Modifier.padding(vertical = Spacing.two), horizontalArrangement = Arrangement.spacedBy(Spacing.two)) {
@@ -212,11 +252,30 @@ fun ChampionSelectScreen(mode: LaunchMode, headliner: HeadlinerId?) {
                 }
             }
         }
-      }
-      SearchBar(
-          query, { query = it }, t("searchPlaceholder"), t("clear"),
-          Modifier.align(Alignment.BottomCenter).padding(start = SearchSide, end = SearchSide, bottom = searchBottom),
+        SheetTopEdge { titleScroll }
+        // 헤더: 유리 원 X · ✓, 가운데 작은 제목
+        Box(Modifier.fillMaxWidth().padding(start = Spacing.three, end = Spacing.three, top = HeaderTop).height(HeaderButton)) {
+          CompositionLocalProvider(LocalBackdrop provides gridBackdrop) {
+            GlassCircleButton({ router.back() }, t("cancel"), Modifier.align(Alignment.CenterStart), backdrop = true) { GlyphIcon(Glyph.Xmark, p.text.secondary) }
+            SheetInlineTitle(t("title"), { titleScroll }, Modifier.align(Alignment.Center))
+            GlassCircleButton(::start, t("start"), Modifier.align(Alignment.CenterEnd), enabled = selectedId != null, backdrop = true) {
+                GlyphIcon(Glyph.Check, if (selectedId != null) p.accent.default else p.text.disabled)
+            }
+          }
+        }
+      // iOS 26 툴바 아래 가장자리 효과 — 검색 캡슐 둘레부터 바닥까지
+      val edge = if (p.isDark) EdgeDark else EdgeLight
+      val edgeHeight = searchBottom + SearchHeight + (-edge.first().first).dp
+      Box(
+          Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(edgeHeight)
+              .background(Brush.verticalGradient(*edgeStops(if (p.isDark) p.surface.base else Color.Black, edge, edgeHeight))),
       )
+      CompositionLocalProvider(LocalBackdrop provides gridBackdrop) {
+          SearchBar(
+              query, { query = it }, t("searchPlaceholder"), t("clear"),
+              Modifier.align(Alignment.BottomCenter).padding(start = SearchSide, end = SearchSide, bottom = searchBottom),
+          )
+      }
     }
 }
 
@@ -228,7 +287,12 @@ private fun SearchBar(value: String, onChange: (String) -> Unit, placeholder: St
     val style = rnText(SEARCH_TEXT, SEARCH_LINE, FontWeight.Normal).copy(color = p.ios.label)
     BasicTextField(
         value, onChange,
-        modifier.fillMaxWidth().height(SearchHeight).iosGlass(CircleShape, p.ios.searchFill),
+        modifier.fillMaxWidth().height(SearchHeight)
+            .glassSoftShadow(CircleShape, p.ios.searchShadowAlpha)
+            .iosGlass(
+                CircleShape, p.ios.searchFill, backdrop = ToolbarSearchBlur, backdropFill = p.ios.searchBackdropFill,
+                saturation = TOOLBAR_SEARCH_SATURATION, shadow = false,
+            ),
         textStyle = style,
         singleLine = true,
         cursorBrush = SolidColor(p.accent.default),

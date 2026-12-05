@@ -1,9 +1,8 @@
 package com.augmentlab.app.shell
 
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.layer.drawLayer
-import androidx.compose.ui.graphics.rememberGraphicsLayer
 import com.augmentlab.ui.surface.LocalBackdrop
+import com.augmentlab.ui.surface.backdropSource
+import com.augmentlab.ui.surface.rememberBackdrop
 import androidx.activity.compose.BackHandler
 import com.augmentlab.ui.surface.GlassCircleButton
 import com.augmentlab.ui.design.ios
@@ -85,6 +84,12 @@ import com.augmentlab.infra.settings.t
 import com.augmentlab.ui.design.LocalPalette
 import com.augmentlab.ui.design.TypeStyle
 import com.augmentlab.ui.design.rnText
+import androidx.compose.ui.layout.layout
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.Color
 
 private val L = L10n(
     ko = mapOf("tierlist" to "티어리스트", "mypage" to "마이페이지", "homeTitle" to "증강 연구소", "builds" to "내 빌드", "data" to "데이터 관리", "back" to "뒤로"),
@@ -106,9 +111,9 @@ fun AppRoot(router: Router) {
                 // 빌드 상세는 탭바를 덮는다 — 빠지면 인셋은 0(화면이 바닥 인셋을 직접 챙긴다).
                 val inset = if (router.hidesTabBar) 0.dp else tabBarInset()
                 // 탭 본문을 레이어에 녹화해 탭바 유리가 흐려 비춘다(iOS 26 탭바처럼 뒤 목록이 옅게 보인다)
-                val backdrop = rememberGraphicsLayer()
+                val backdrop = rememberBackdrop()
                 // 탭 화면 안의 메뉴(팝업 창)도 같은 레이어를 비춘다
-                Box(Modifier.fillMaxSize().drawWithContent { backdrop.record { this@drawWithContent.drawContent() }; drawLayer(backdrop) }) {
+                Box(Modifier.fillMaxSize().backdropSource(backdrop)) {
                     CompositionLocalProvider(LocalTabBarInset provides inset, LocalAlertTint provides LocalPalette.current.accent.default, LocalBackdrop provides backdrop) { TabStacks(router) }
                 }
                 if (!router.hidesTabBar) CompositionLocalProvider(LocalBackdrop provides backdrop) { CustomTabBar(router, Modifier.align(Alignment.BottomCenter)) }
@@ -205,6 +210,26 @@ private const val NAV_TITLE_LINE = 22f
 private const val LARGE_TITLE = 32f
 private const val LARGE_TITLE_LINE = 40f
 
+/** 셸 헤더(상태 바 + 내비 줄 + 큰 제목 칸) 높이 — 본문이 헤더 밑까지 깔리므로 스크롤 여백 위에 더한다 */
+val LocalHeaderInset = compositionLocalOf { 0.dp }
+
+/**
+ * iOS 26 위 가장자리 효과(3x 캡처, 티어리스트 다크·라이트 평균): 내비 줄 아래 끝에서 잰 거리(pt) → 바탕색으로 덮는 세기.
+ * 흐림 없음. 화면 맨 위는 [TOP_EDGE_SCREEN] — 그 아래 상태 바·내비 줄은 [TopEdge] 첫 값까지 이어진다.
+ */
+private val TopEdge = listOf(
+    -20f to 0.87f, -12f to 0.72f, -6f to 0.64f, 0f to 0.55f, 6f to 0.42f, 12f to 0.26f, 18f to 0.15f, 24f to 0.08f, 32f to 0.02f, 44f to 0f,
+)
+private const val TOP_EDGE_SCREEN = 0.8f
+private val TopEdgeBelow = TopEdge.last().first.dp
+
+/** [TopEdge]를 높이 [barBottom] + [TopEdgeBelow] 상자의 그러데이션 단계로 */
+private fun topEdgeStops(base: Color, barBottom: Dp): Array<Pair<Float, Color>> {
+    val height = barBottom + TopEdgeBelow
+    return (listOf(0f to base.copy(alpha = TOP_EDGE_SCREEN)) + TopEdge.map { (d, a) -> (barBottom + d.dp) / height to base.copy(alpha = a) })
+        .toTypedArray()
+}
+
 /**
  * iOS 26 스택 헤더. 큰 제목은 본문을 위로 끌면 먼저 접히고(펼침은 본문이 맨 위일 때만), 다 접히면 작은 제목이 나타난다.
  * 손을 떼면 반쯤 접힌 채로 두지 않고 가까운 쪽으로 붙는다(iOS 스냅). 배경 `surface.base`.
@@ -237,13 +262,30 @@ private fun ShellHeader(title: String, large: Boolean, onBack: (() -> Unit)? = n
         }
     }
     val collapsed = if (large) -offset.value / maxPx else 1f
-    Column(Modifier.fillMaxSize().background(p.surface.base).nestedScroll(connection)) {
+    val barBottom = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + NavRow
+    // 뒤로 유리 원이 헤더 밑 본문을 비추게 본문만 따로 녹화한다(셸 전체 레이어는 헤더 자신도 담아 못 쓴다)
+    val contentBackdrop = rememberBackdrop()
+    Box(Modifier.fillMaxSize().background(p.surface.base).nestedScroll(connection)) {
+        // 본문은 헤더 밑까지 깔린다(iOS 26 투명 내비 바). 큰 제목이 접히는 만큼 같이 올라가고, 그만큼 아래로 길게 잰다.
+        Box(
+            Modifier.fillMaxSize().layout { m, c ->
+                val extra = if (large) maxPx.roundToInt() else 0
+                val placeable = m.measure(c.copy(minHeight = c.maxHeight + extra, maxHeight = c.maxHeight + extra))
+                layout(c.maxWidth, c.maxHeight) { placeable.place(0, offset.value.roundToInt()) }
+            }.backdropSource(contentBackdrop),
+        ) {
+            CompositionLocalProvider(LocalHeaderInset provides barBottom + if (large) LargeArea else 0.dp) { content() }
+        }
+        Box(Modifier.fillMaxWidth().height(barBottom + TopEdgeBelow).background(Brush.verticalGradient(*topEdgeStops(p.surface.base, barBottom))))
+      Column(Modifier.fillMaxWidth()) {
         Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
         Box(Modifier.fillMaxWidth().height(NavRow)) {
             if (onBack != null) {
-                GlassCircleButton(onBack, backLabel, Modifier.align(Alignment.CenterStart).padding(start = Spacing.three)) {
-                    // iOS chevron은 원 가운데보다 1.5 왼쪽에 놓인다(눈 중심)
-                    GlyphIcon(Glyph.BackChevron, p.ios.glassContent, Modifier.offset(x = (-1.5).dp))
+                CompositionLocalProvider(LocalBackdrop provides contentBackdrop) {
+                    GlassCircleButton(onBack, backLabel, Modifier.align(Alignment.CenterStart).padding(start = Spacing.three), backdrop = true) {
+                        // iOS chevron은 원 가운데보다 1.5 왼쪽에 놓인다(눈 중심)
+                        GlyphIcon(Glyph.BackChevron, p.ios.glassContent, Modifier.offset(x = (-1.5).dp))
+                    }
                 }
             }
             Text(
@@ -266,7 +308,7 @@ private fun ShellHeader(title: String, large: Boolean, onBack: (() -> Unit)? = n
                 )
             }
         }
-        Box(Modifier.weight(1f).fillMaxWidth()) { content() }
+      }
     }
 }
 

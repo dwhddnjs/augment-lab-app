@@ -38,6 +38,7 @@ import com.augmentlab.ui.common.SettingsRow
 import com.augmentlab.ui.design.LocalPalette
 import com.augmentlab.ui.design.Sf
 import com.augmentlab.ui.design.Spacing
+import com.augmentlab.app.shell.LocalHeaderInset
 
 // RN `features/mypage/screens/data-manage-screen.tsx` + `lib/backup.ts`. spec mypage.md §2, storage.md §3.
 // 제목 "데이터 관리"·뒤로는 셸이 단다.
@@ -137,7 +138,7 @@ fun DataManageScreen() {
 
     Column(
         Modifier.fillMaxSize().background(p.surface.base).verticalScroll(rememberScrollState())
-            .padding(start = Spacing.three, end = Spacing.three, top = IosList.ListTopInline, bottom = LocalTabBarInset.current + Spacing.three),
+            .padding(start = Spacing.three, end = Spacing.three, top = LocalHeaderInset.current + IosList.ListTopInline, bottom = LocalTabBarInset.current + Spacing.three),
         verticalArrangement = Arrangement.spacedBy(IosList.SectionGap),
     ) {
         IosSection(t("backupSection"), t("backupFooter")) {

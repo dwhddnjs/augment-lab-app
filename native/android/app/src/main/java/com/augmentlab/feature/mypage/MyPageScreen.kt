@@ -52,6 +52,7 @@ import com.augmentlab.ui.design.Sf
 import com.augmentlab.ui.design.Spacing
 import com.augmentlab.ui.design.ios
 import com.augmentlab.ui.design.rnText
+import com.augmentlab.app.shell.LocalHeaderInset
 
 // RN `features/mypage/screens/mypage-screen.tsx`. spec mypage.md §1. 큰 제목 "마이페이지"는 셸이 단다.
 
@@ -89,7 +90,7 @@ fun MyPageScreen() {
 
     Column(
         Modifier.fillMaxSize().background(p.surface.base).verticalScroll(rememberScrollState())
-            .padding(start = Spacing.three, end = Spacing.three, top = IosList.ListTopLarge, bottom = LocalTabBarInset.current + Spacing.three),
+            .padding(start = Spacing.three, end = Spacing.three, top = LocalHeaderInset.current + IosList.ListTopLarge, bottom = LocalTabBarInset.current + Spacing.three),
         verticalArrangement = Arrangement.spacedBy(IosList.SectionGap),
     ) {
         IosSection(t("general")) {

@@ -215,11 +215,17 @@ data class IosSystem(
     /** 유리 채움·테두리(위→아래)·그림자 알파. [glassBackdropFill]은 뒤 본문을 흐려 비출 때의 반투명 채움(탭바, iOS 스크롤 두 장으로 뒤를 복원해 맞춤) */
     val glassFill: Color,
     val glassBackdropFill: Color,
-    /** 메뉴 유리를 뒤 흐림(σ6) 위에 얹을 때의 반투명 채움 */
+    /** 메뉴 유리를 뒤 흐림(σ6) 위에 얹을 때의 반투명 채움 · 툴바 검색 캡슐(σ2·채도 2.6) */
     val menuBackdropFill: Color,
+    val searchBackdropFill: Color,
+    /** 원 버튼 44를 본문 위 흐림(σ4·채도 2) 위에 얹을 때 — 라이트는 시트 스크롤 캡처 맞춤(렌즈 굴절은 빼고 평균) */
+    val circleBackdropFill: Color,
     val glassRimTop: Color,
     val glassRimBottom: Color,
     val glassShadowAlpha: Float,
+    /** 유리 넓은 그림자 한 겹(σ20·아래 10, 3x 캡처 맞춤) — 원 버튼 44 · 툴바 검색 캡슐. 다크는 없다 */
+    val circleShadowAlpha: Float,
+    val searchShadowAlpha: Float,
     /** 유리 위 기호(+·chevron·X)와 탭 라벨 */
     val glassContent: Color,
     /** 탭바 선택 캡슐·세그먼트 선택 칸 */
@@ -269,7 +275,7 @@ data class IosSystem(
     companion object {
         val Dark = IosSystem(
             label = "#FFFFFF".toColor(), secondaryLabel = "#93939A".toColor(), separator = "#35363A".toColor(),
-            glassFill = "#1D1F23".toColor(), glassBackdropFill = "rgba(35,35,41,0.83)".toColor(), menuBackdropFill = "rgba(25,27,29,0.84)".toColor(), glassRimTop = "#3A3F45".toColor(), glassRimBottom = "#34363D".toColor(), glassShadowAlpha = 0f,
+            glassFill = "#1D1F23".toColor(), glassBackdropFill = "rgba(35,35,41,0.83)".toColor(), menuBackdropFill = "rgba(25,27,29,0.84)".toColor(), searchBackdropFill = "rgba(36,37,39,0.817)".toColor(), circleBackdropFill = "rgba(35,35,41,0.83)".toColor(), glassRimTop = "#3A3F45".toColor(), glassRimBottom = "#34363D".toColor(), glassShadowAlpha = 0f, circleShadowAlpha = 0f, searchShadowAlpha = 0f,
             glassContent = "#F3F4F8".toColor(), glassSelected = "#3E4044".toColor(), tabTint = "#1FFFB6".toColor(),
             segmentTrack = "#27272D".toColor(), segmentSelected = "#626269".toColor(), menuFill = "#191A1D".toColor(),
             searchFill = "#202125".toColor(), searchPlaceholder = "#9A9AA2".toColor(), navSearchFill = "#2C2D30".toColor(), navSearchPlaceholder = "#9F9FA6".toColor(), sheetScrim = "rgba(0,0,0,0.5)".toColor(),
@@ -280,7 +286,7 @@ data class IosSystem(
         )
         val Light = IosSystem(
             label = "#000000".toColor(), secondaryLabel = "#838389".toColor(), separator = "#E3E3E6".toColor(),
-            glassFill = "#FAFAFF".toColor(), glassBackdropFill = "rgba(249,248,254,0.894)".toColor(), menuBackdropFill = "rgba(248,249,250,0.845)".toColor(), glassRimTop = "#FFFFFF".toColor(), glassRimBottom = "#FFFFFF".toColor(), glassShadowAlpha = 0.22f,
+            glassFill = "#FAFAFF".toColor(), glassBackdropFill = "rgba(249,248,254,0.894)".toColor(), menuBackdropFill = "rgba(248,249,250,0.845)".toColor(), searchBackdropFill = "rgba(232,233,235,0.718)".toColor(), circleBackdropFill = "rgba(250,250,255,0.89)".toColor(), glassRimTop = "#FFFFFF".toColor(), glassRimBottom = "#FFFFFF".toColor(), glassShadowAlpha = 0.22f, circleShadowAlpha = 0.107f, searchShadowAlpha = 0.183f,
             glassContent = "#19191D".toColor(), glassSelected = "#E9E9ED".toColor(), tabTint = "#0C975F".toColor(),
             segmentTrack = "#E3E3E8".toColor(), segmentSelected = "#FFFFFF".toColor(), menuFill = "#FAFAFF".toColor(),
             searchFill = "#FAFAFF".toColor(), searchPlaceholder = "#838389".toColor(), navSearchFill = "#DEDEE5".toColor(), navSearchPlaceholder = "#7D7D84".toColor(), sheetScrim = "rgba(0,0,0,0.2)".toColor(),

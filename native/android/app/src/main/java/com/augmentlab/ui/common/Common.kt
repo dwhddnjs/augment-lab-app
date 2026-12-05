@@ -40,6 +40,9 @@ import com.augmentlab.ui.design.Glyph
 import com.augmentlab.ui.design.GlyphIcon
 import com.augmentlab.ui.surface.PressedOpacity
 import com.augmentlab.ui.surface.pressable
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
 
 /**
  * 섹션 헤더 오른쪽 "전체 보기 >" 링크 (RN `more-link.tsx`) — 홈의 최근 빌드·지금 S티어.
@@ -149,3 +152,39 @@ private fun CommonSamples() {
 
 @Preview(name = "공용 다크", heightDp = 640) @Composable private fun CommonDark() = ProvidePalette(dark = true) { CommonSamples() }
 @Preview(name = "공용 라이트", heightDp = 640) @Composable private fun CommonLight() = ProvidePalette(dark = false) { CommonSamples() }
+
+
+// MARK: 시트 헤더(iOS 26 투명 내비 바) — 챔피언 선택·티어 챔피언 시트
+
+/**
+ * iOS 26 시트 위 가장자리 효과(라이트 3x 캡처, 두 스크롤 복원): 시트 윗변에서 잰 거리(pt) → 바탕색으로 덮는 세기.
+ * ponytail: iOS는 버튼 줄(위 58까지)을 σ2로 살짝 흐리기도 한다 — 흐림은 뺐다.
+ */
+private val SheetEdge = listOf(
+    0f to 0.8f, 28f to 0.84f, 34f to 0.74f, 40f to 0.70f, 46f to 0.62f, 52f to 0.53f, 58f to 0.43f, 64f to 0.40f,
+    70f to 0.29f, 76f to 0.17f, 82f to 0.10f, 88f to 0.06f, 94f to 0.03f, 100f to 0.02f, 108f to 0f,
+)
+private val SheetEdgeHeight = SheetEdge.last().first.dp
+/** 큰 제목이 이만큼(제목 높이 비율) 올라가면 작은 제목이 나타나기 시작한다 — 셸 헤더와 같다 */
+private const val INLINE_FROM = 0.85f
+private const val INLINE_TITLE = 17f
+private const val INLINE_TITLE_LINE = 22f
+
+/** 시트 맨 위에 깐다. [shown] 0…1 = 큰 제목이 올라간 정도 — 쉬고 있을 땐 덮을 본문이 없어 보이지 않는다 */
+@Composable
+fun SheetTopEdge(shown: () -> Float) {
+    val base = LocalPalette.current.surface.base
+    Box(
+        Modifier.fillMaxWidth().height(SheetEdgeHeight).graphicsLayer { alpha = shown() }
+            .background(Brush.verticalGradient(*SheetEdge.map { (d, a) -> d / SheetEdgeHeight.value to base.copy(alpha = a) }.toTypedArray())),
+    )
+}
+
+/** 시트 내비 바 가운데 작은 제목(17 semibold) — 큰 제목이 거의 다 올라가면([INLINE_FROM]) 나타난다 */
+@Composable
+fun SheetInlineTitle(title: String, progress: () -> Float, modifier: Modifier = Modifier) {
+    Text(
+        title, modifier.graphicsLayer { alpha = ((progress() - INLINE_FROM) / (1f - INLINE_FROM)).coerceIn(0f, 1f) },
+        color = LocalPalette.current.text.primary, maxLines = 1, style = rnText(INLINE_TITLE, INLINE_TITLE_LINE, FontWeight.SemiBold),
+    )
+}
