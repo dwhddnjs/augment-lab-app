@@ -145,6 +145,8 @@ private val CompactText = TextSpec(name = 10f, desc = 7.5f, descLine = 10.5f, ga
  * 가운데 정렬 그대로 칸을 0.4 넓혀 받는다("피해를 입힙").
  */
 private val TEXT_DROP = 0.65.dp
+/** 작은 카드(커스텀)는 이름이 맞고 설명이 0.7 낮았다 — 반만 내린다 */
+private val TEXT_DROP_COMPACT = 0.3.dp
 private val TEXT_SLACK = 0.4.dp
 
 /** 이름 줄 상자 윗선 → 한글 글자 윗선(글자 크기 대비). RN에서 재서 맞춘 값. */
@@ -207,7 +209,7 @@ fun RarityCardFrame(augment: Augment, cardWidth: Dp, modifier: Modifier = Modifi
         // iOS 카드 글자는 CardLabel(UILabel) — SwiftUI 글자보다 넓다
         CompositionLocalProvider(LocalUiLabelText provides true) {
         Column(
-            Modifier.offset(x = side - TEXT_SLACK / 2, y = textTop + TEXT_DROP).size(textWidth + TEXT_SLACK, textBottom - textTop).clipToBounds(),
+            Modifier.offset(x = side - TEXT_SLACK / 2, y = textTop + if (compact) TEXT_DROP_COMPACT else TEXT_DROP).size(textWidth + TEXT_SLACK, textBottom - textTop).clipToBounds(),
             verticalArrangement = Arrangement.spacedBy(spec.gap),
         ) {
             Text(name, Modifier.fillMaxWidth(), style = nameStyle, maxLines = 2, overflow = TextOverflow.Ellipsis)

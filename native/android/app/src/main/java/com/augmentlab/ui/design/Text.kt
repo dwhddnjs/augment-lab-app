@@ -194,6 +194,8 @@ private const val LABEL_LATIN_PER_PT = 0.0102f
 /** 9pt 아래는 더 가파르다 — 스킬 카드 8pt 낱말이 위 식으로 3% 좁았다(8pt 0.041em이 맞음) */
 private const val LABEL_SMALL_FROM = 9f
 private const val LABEL_SMALL_PER_PT = 0.016f
+/** 한글 사이 띄어쓰기도 9pt 아래에선 좁았다(스킬 카드 8pt −0.3, 커스텀 카드 7.5pt −0.4 → "저항력 감 / 소") */
+private const val LABEL_HANGUL_SPACE_PER_PT = 0.03f
 private const val LABEL_SPACE_ZERO = 15f
 private const val LABEL_SPACE_PER_PT = 0.0083f
 /** 카드 숫자는 9pt부터 글자보다 0.03em 더("20%" −0.6, "speed (1.75% per 1" −1.0이었다). 8pt 숫자는 이 보정 없이("20," +1.7 → +1.1, "10%," −0.5) */
@@ -252,13 +254,13 @@ internal fun AnnotatedString.iosGlyphs(base: FontWeight?, size: TextUnit, label:
     fun latin(w: FontWeight?, kind: Int) = SpanStyle(
         textGeometricTransform = TextGeometricTransform(latinScaleX((w ?: FontWeight.Normal).weight, size) * if (kind == 1) DIGIT_WIDEN else 1f),
         letterSpacing = when (kind) {
-            3 -> TextUnit.Unspecified
+            3 -> if (size.isSp && size.value < LABEL_SMALL_FROM) ((LABEL_SMALL_FROM - size.value) * LABEL_HANGUL_SPACE_PER_PT).em else TextUnit.Unspecified
             4 -> if (size.isSp) ((LABEL_SPACE_ZERO - size.value) * LABEL_SPACE_PER_PT).em else TextUnit.Unspecified
             else -> latinTracking(size, label, (w ?: FontWeight.Normal).weight, figure = kind == 1)
         },
     )
     fun hangulAt(i: Int) = i in text.indices && text[i].isHangul()
-    // 0 한글 · 1 숫자 · 2 그 밖 · 카드 글자 띄어쓰기: 3 한글 사이(한글 글꼴 공백, 그대로) · 4 그 밖(숫자·문장부호 옆 포함, 더 띄운다)
+    // 0 한글 · 1 숫자 · 2 그 밖 · 카드 글자 띄어쓰기: 3 한글 사이(한글 글꼴 공백, 9pt 아래만 조금) · 4 그 밖(숫자·문장부호 옆 포함, 더 띄운다)
     fun kind(i: Int): Int {
         val c = text[i]
         return if (c.isHangul()) 0 else if (c.isFigure()) 1 else if (label && c.isWhitespace()) (if (hangulAt(i - 1) && hangulAt(i + 1)) 3 else 4) else 2
