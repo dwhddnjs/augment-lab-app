@@ -126,8 +126,8 @@ fun Modifier.backdropSource(backdrop: Backdrop): Modifier =
     onPlaced { backdrop.origin = it.positionOnScreen() }
         .drawWithContent { backdrop.layer.record { this@drawWithContent.drawContent() }; drawLayer(backdrop.layer) }
 
-/** 탭바 유리 뒤 흐림 σ(iOS 라이트 탭바 맞춤 2~4pt) · 메뉴(6pt) · 툴바 검색(2pt, 채도 2.6) */
-val TabBarBlur = 3.dp
+/** 탭바 유리 뒤 흐림 σ(3x 캡처, 탭바를 숨긴 원본과 고주파 상관 최대: 다크·라이트 모두 1pt) · 메뉴(6pt) · 툴바 검색(2pt, 채도 2.6) */
+val TabBarBlur = 1.dp
 private val ContentGlassBlur = 4.dp
 val MenuBlur = 6.dp
 val ToolbarSearchBlur = 2.dp

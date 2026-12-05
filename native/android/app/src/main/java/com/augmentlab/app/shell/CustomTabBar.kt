@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -92,6 +93,24 @@ fun tabBarBottomGap(): Dp {
 
 @Composable
 fun tabBarInset(): Dp = tabBarBottomGap() + Bar.Height
+
+/**
+ * iOS 26 탭바 밑 가장자리 효과 — 탭바 근처 본문을 바탕색으로 덮는다(흐림 없음). 3x 캡처(티어리스트 다크·라이트)를
+ * 탭바를 숨긴 원본과 회귀: 탭바 윗변에서 위로 잰 거리(pt) → 세기. 아랫변부터 화면 끝까지 [EDGE_BELOW].
+ * 탭바 유리는 이 효과 전의 본문을 비춘다(유리 안 투과가 위·아래 같다) — 녹화 레이어 밖, 탭바 밑에 그린다.
+ */
+private val EdgeAbove = listOf(23f to 0f, 19f to 0.12f, 16f to 0.2f, 0f to 0.22f)
+private const val EDGE_BELOW = 0.8f
+
+@Composable
+fun TabBarEdgeEffect(modifier: Modifier = Modifier) {
+    val base = LocalPalette.current.surface.base
+    val top = EdgeAbove.first().first.dp
+    val height = top + tabBarInset()
+    val stops = EdgeAbove.map { (d, a) -> (top - d.dp) / height to base.copy(alpha = a) } +
+        listOf((top + Bar.Height) / height to base.copy(alpha = EDGE_BELOW), 1f to base.copy(alpha = EDGE_BELOW))
+    Box(modifier.fillMaxWidth().height(height).background(Brush.verticalGradient(*stops.toTypedArray())))
+}
 
 /**
  * 하단 탭바 (iOS 26 시스템 탭바 모양). 메인 / 티어리스트 / 마이페이지 캡슐 + 오른쪽 원형 `+`.
