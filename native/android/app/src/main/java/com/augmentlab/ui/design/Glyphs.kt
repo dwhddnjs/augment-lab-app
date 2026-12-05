@@ -1,11 +1,13 @@
 package com.augmentlab.ui.design
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -23,7 +25,8 @@ import androidx.compose.ui.unit.dp
  * SF Symbols는 Apple 플랫폼 밖에서 쓸 수 없어 글리프를 옮기지 않고, iOS 3x 캡처에서 잰 외곽·선 굵기만 맞춘다(2026-12-05).
  * 크기는 기호의 보이는 외곽(선 두께 포함)이다.
  */
-enum class Glyph(val width: Dp, val height: Dp, val stroke: Dp) {
+/** [dy]: 아이콘 칸 가운데에서 내리는 양 — SF 기호는 가운데가 아니라 글자 기준선에 맞춰 놓인다 */
+enum class Glyph(val width: Dp, val height: Dp, val stroke: Dp, val dy: Dp = 0.dp) {
     /** 탭바 `+` (18.3 · 선 2.3) */
     Plus(18.3.dp, 18.3.dp, 2.3.dp),
     /** 리스트 행 끝 chevron.right 13pt */
@@ -60,13 +63,17 @@ enum class Glyph(val width: Dp, val height: Dp, val stroke: Dp) {
     Envelope(20.dp, 14.3.dp, 1.4.dp),
     /** gamecontroller — 위가 평평하고 아래 양쪽이 손잡이로 처진 외곽 + 왼쪽 + · 오른쪽 점 둘 */
     GameController(24.dp, 15.dp, 1.4.dp),
+    /** 데이터 관리 square.and.arrow.up · square.and.arrow.down · trash — MCI는 트레이·채운 모양이라 SF 외곽선을 직접 그린다(3x 캡처 잉크 상자) */
+    ShareUp(14.67.dp, 18.67.dp, 1.33.dp, (-0.6).dp),
+    ShareDown(14.67.dp, 17.67.dp, 1.33.dp, (-0.35).dp),
+    Trash(16.dp, 18.67.dp, 1.33.dp, (-2).dp),
     ;
 
     companion object {
         /** MCI 글리프 대신 직접 그리는 SF 이름 */
         val sf = mapOf(
             "externaldrive" to Drive, "chevron.left.forwardslash.chevron.right" to CodeTags, "envelope" to Envelope,
-            "gamecontroller" to GameController,
+            "gamecontroller" to GameController, "square.and.arrow.up" to ShareUp, "square.and.arrow.down" to ShareDown, "trash" to Trash,
         )
     }
 }
@@ -74,7 +81,7 @@ enum class Glyph(val width: Dp, val height: Dp, val stroke: Dp) {
 /** [glyph]를 [color]로 그린다. 장식이라 접근성 트리에서 뺀다 — 이름은 버튼에 준다. */
 @Composable
 fun GlyphIcon(glyph: Glyph, color: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier.size(glyph.width, glyph.height).clearAndSetSemantics {}) { draw(glyph, color) }
+    Canvas(modifier.offset(y = glyph.dy).size(glyph.width, glyph.height).clearAndSetSemantics {}) { draw(glyph, color) }
 }
 
 private fun DrawScope.draw(g: Glyph, color: Color) {
@@ -133,6 +140,38 @@ private fun DrawScope.draw(g: Glyph, color: Color) {
             for (x in 0..1) for (y in 0..1) drawRoundRect(color, Offset(x * (c + gap), y * (c + gap)), Size(c, c), r)
         }
         Glyph.Drive -> drive(color, s)
+        Glyph.ShareUp, Glyph.ShareDown -> {
+            val u = w / 14.67f
+            val top = h - 12.67f * u // 상자 선 가운데 — 바닥에서 0.67, 높이 12
+            shareBox(color, s, u, top)
+            val c = w / 2
+            if (g == Glyph.ShareUp) stroke {
+                moveTo(c, top + 5.5f * u); lineTo(c, e)
+                moveTo(c - 2.93f * u, e + 2.83f * u); lineTo(c, e); lineTo(c + 2.93f * u, e + 2.83f * u)
+            } else stroke {
+                val tip = top + 6.33f * u
+                moveTo(c, e); lineTo(c, tip)
+                moveTo(c - 2.93f * u, tip - 3.1f * u); lineTo(c, tip); lineTo(c + 2.93f * u, tip - 3.1f * u)
+            }
+        }
+        Glyph.Trash -> {
+            val u = w / 16f
+            val lid = 4f * u
+            stroke {
+                // 손잡이(ㄇ, 모서리 1.2) · 뚜껑 막대
+                val hr = 1.2f * u
+                moveTo(5f * u, lid); lineTo(5f * u, 0.75f * u + hr); quadraticTo(5f * u, 0.75f * u, 5f * u + hr, 0.75f * u)
+                lineTo(11f * u - hr, 0.75f * u); quadraticTo(11f * u, 0.75f * u, 11f * u, 0.75f * u + hr); lineTo(11f * u, lid)
+                moveTo(e, lid); lineTo(w - e, lid)
+                // 몸통: 아래로 0.4씩 좁아지고 바닥 모서리 2
+                val bottom = 17.67f * u
+                val br = 2f * u
+                moveTo(2.33f * u, lid); lineTo(2.75f * u, bottom - br); quadraticTo(2.75f * u, bottom, 2.75f * u + br, bottom)
+                lineTo(13.25f * u - br, bottom); quadraticTo(13.25f * u, bottom, 13.25f * u, bottom - br); lineTo(13.67f * u, lid)
+            }
+            val thin = Stroke(1f * u, cap = StrokeCap.Round)
+            for (x in floatArrayOf(5.33f, 8f, 10.67f)) drawLine(color, Offset(x * u, 6.5f * u), Offset(x * u, 15.5f * u), thin.width, StrokeCap.Round)
+        }
         Glyph.GameController -> gameController(color, s)
         Glyph.CodeTags -> {
             val u = w / 23.3f
@@ -154,6 +193,23 @@ private fun DrawScope.draw(g: Glyph, color: Color) {
         Glyph.House -> house(color, s)
         Glyph.Bars -> bars(color, s)
     }
+}
+
+/** 위 가운데가 트인(4dp, 끝 각짐) 둥근 상자 — 선 가운데 x 0.67~14, 높이 12, 모서리 1.67 */
+private fun DrawScope.shareBox(color: Color, s: Float, u: Float, top: Float) {
+    val l = 0.67f * u
+    val r = size.width - l
+    val b = top + 12f * u
+    val d = 2 * 1.67f * u
+    val gap = 5.33f * u
+    val path = Path().apply {
+        moveTo(gap, top); lineTo(l + d / 2, top)
+        arcTo(Rect(l, top, l + d, top + d), 270f, -90f, false); lineTo(l, b - d / 2)
+        arcTo(Rect(l, b - d, l + d, b), 180f, -90f, false); lineTo(r - d / 2, b)
+        arcTo(Rect(r - d, b - d, r, b), 90f, -90f, false); lineTo(r, top + d / 2)
+        arcTo(Rect(r - d, top, r, top + d), 0f, -90f, false); lineTo(size.width - gap, top)
+    }
+    drawPath(path, color, style = Stroke(s, cap = StrokeCap.Butt, join = StrokeJoin.Round))
 }
 
 /** 위가 좁은 사다리꼴 지붕 + 아래 둥근 상자(가로선으로 나뉨) + 오른쪽 점 (iOS 19.7×14 외곽에서 잰 비율) */

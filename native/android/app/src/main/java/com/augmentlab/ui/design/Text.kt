@@ -64,7 +64,8 @@ fun Text(
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
     style: TextStyle = LocalTextStyle.current,
 ) {
-    // iOS 기본 줄바꿈(pushOut): 끝 줄에 낱말 하나만 남으면 앞 줄 마지막 낱말을 같이 내린다 — 한 번 재 보고 고쳐 다시 그린다
+    // iOS 기본 줄바꿈(pushOut): 한글 글에서 끝 줄에 어절 하나만 남으면 앞 줄 마지막 어절을 같이 내린다 — 한 번 재 보고 고쳐 다시 그린다.
+    // 영어는 내리지 않는다(데이터 관리 "…overwrite current / data", 3x 캡처)
     // ponytail: 고친 글(shown)은 원문이 바뀔 때만 되돌린다 — 같은 글이 폭만 넓어지면(회전) 고친 채로 남는다. 문제 되면 폭을 키로 넣는다
     var shown by remember(text) { mutableStateOf(text) }
     M3Text(
@@ -87,8 +88,8 @@ fun Text(
  * ponytail: 글 전체의 끝 줄만 본다(문단마다는 아니다) — 줄바꿈 문자가 든 긴 글에서 어긋나면 문단별로 늘린다.
  */
 private fun TextLayoutResult.pushOutOrphan(): String? {
-    if (lineCount < 2 || hasVisualOverflow) return null
     val text = layoutInput.text.text
+    if (lineCount < 2 || hasVisualOverflow || !text.hasHangul()) return null
     val last = text.substring(getLineStart(lineCount - 1), getLineEnd(lineCount - 1)).trim()
     if (last.isEmpty() || last.contains(' ')) return null
     val prevStart = getLineStart(lineCount - 2)

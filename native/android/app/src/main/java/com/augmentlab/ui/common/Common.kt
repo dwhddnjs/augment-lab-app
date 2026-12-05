@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import com.augmentlab.ui.design.Text
 import androidx.compose.runtime.Composable
@@ -109,10 +110,13 @@ fun SettingsRow(
         modifier.then(if (onClick != null) Modifier.pressable(PressedOpacity.ROW, onClick = onClick) else Modifier),
         icon = { Icon(icon, ROW_ICON, tint = iconColor) },
     ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.half)) {
+        // 설명 줄 간격 18(영어 두 줄 기준선 3x 캡처). 18 줄 상자가 VStack 간격 2를 품는다 — 한 줄 행 높이는 그대로
+        Column(Modifier.weight(1f)) {
             Text(label, style = rnText(IosList.ROW, IosList.ROW_LINE, FontWeight.Normal), color = labelColor ?: text)
-            if (!description.isNullOrEmpty()) Text(description, style = rnText(IosList.NOTE, 16f, FontWeight.Normal), color = text)
+            if (!description.isNullOrEmpty()) Text(description, style = rnText(IosList.NOTE, IosList.ROW_NOTE_LINE, FontWeight.Normal), color = text)
         }
+        // iOS `HStack(spacing: 12) { … VStack; Spacer(); … }` — Spacer 최소 8에 간격 12가 한 번 더 붙어 글자 칸이 20 좁다(영어 "Restore" 설명 줄바꿈)
+        Spacer(Modifier.width(Spacing.two))
         if (!value.isNullOrEmpty()) Text(value, style = rnText(IosList.ROW, IosList.ROW_LINE, FontWeight.Normal), color = text)
         if (onClick != null) IosRowChevron()
     }
