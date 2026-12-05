@@ -14,7 +14,7 @@ RN은 EAS(`eas build -p ios --profile production`)로 올렸다. 네이티브는
 ## 1. 빌드 번호
 
 - 버전은 `MARKETING_VERSION`(2.0.1부터 버그 수정 릴리스마다 올린다).
-- 빌드 번호(`CURRENT_PROJECT_VERSION`)는 **EAS 원격 값보다 커야 한다**. 확인: `eas build:version:get -p ios` (2026-11-27 기준 24 → 프로젝트는 25, 2026-11-30 빌드 26, 2026-12-01 2.0.1 빌드 27).
+- 빌드 번호(`CURRENT_PROJECT_VERSION`)는 **EAS 원격 값보다 커야 한다**. 확인: `eas build:version:get -p ios` (2026-11-27 기준 24 → 프로젝트는 25, 2026-11-30 빌드 26, 2026-12-01 2.0.1 빌드 27, 2026-12-06 2.0.2 빌드 28).
 - 다음 빌드마다 1씩 올린다(Xcode → General → Build, 또는 pbxproj의 두 곳).
 - 올린 뒤 **EAS 원격 값도 맞춘다**: `eas build:version:set -p ios` → 방금 올린 번호. 안 맞추면 나중에 RN 핫픽스를 EAS로 빌드할 때 번호가 겹쳐 App Store Connect가 거부한다.
 
