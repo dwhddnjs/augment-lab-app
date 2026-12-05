@@ -112,7 +112,11 @@ fun SettingsRow(
     ) {
         // 설명 줄 간격 18(영어 두 줄 기준선 3x 캡처). 18 줄 상자가 VStack 간격 2를 품는다 — 한 줄 행 높이는 그대로
         Column(Modifier.weight(1f)) {
-            Text(label, style = rnText(IosList.ROW, IosList.ROW_LINE, FontWeight.Normal), color = labelColor ?: text)
+            // 설명이 붙으면 iOS 제목이 0.5 낮다(3x 캡처: 영어 0.7 · 한국어 0.3 높았다) — 그리기만 내린다
+            Text(
+                label, if (description.isNullOrEmpty()) Modifier else Modifier.offset(y = ROW_TITLE_DROP),
+                style = rnText(IosList.ROW, IosList.ROW_LINE, FontWeight.Normal), color = labelColor ?: text,
+            )
             if (!description.isNullOrEmpty()) Text(description, style = rnText(IosList.NOTE, IosList.ROW_NOTE_LINE, FontWeight.Normal), color = text)
         }
         // iOS `HStack(spacing: 12) { … VStack; Spacer(); … }` — Spacer 최소 8에 간격 12가 한 번 더 붙어 글자 칸이 20 좁다(영어 "Restore" 설명 줄바꿈)
@@ -124,6 +128,7 @@ fun SettingsRow(
 
 /** iOS 설정 행 아이콘 — SF 17pt를 26 칸 가운데에. MCI 글리프는 여백이 있어 조금 크게 그린다. */
 private val ROW_ICON = 21.dp
+private val ROW_TITLE_DROP = 0.5.dp
 
 /** 한 글자라 넓혀야 바탕 폭에 비해 덜 허전하다 — 큰 배너일수록 더 넓힌다(heading 2 · label 1). */
 private fun tracking(type: TypeStyle) = if (type == TypeStyle.Heading) 2f else 1f
