@@ -51,6 +51,15 @@ class TextTest {
         spanStyles.mapNotNull { r -> r.item.letterSpacing.takeIf { it != TextUnit.Unspecified }?.let { Triple(r.start, r.end, it.value.round()) } }
     private fun Float.round() = Math.round(this * 1e5f) / 1e5f
 
+    @Test fun breakOpportunityBetweenDigitsAndHangul() {
+        // 숫자·영문↔한글 사이에만 ZWSP, 띄어쓰기 옆·한글끼리는 그대로. 원래 span은 새 위치로 밀린다
+        val src = buildAnnotatedString { append("다. "); withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("4라운드") }; append(" K/DA") }
+        val out = src.iosBreaks()
+        assertEquals("다. 4\u200B라운드 K/DA", out.text)
+        assertEquals(listOf(Triple(3, 4, 700), Triple(5, 8, 700)), out.weights()) // 폭 없는 ZWSP만 빠진다
+        assertEquals("가나 12", AnnotatedString("가나 12").iosBreaks().text)
+    }
+
     @Test fun noWeightMeansSizeOnly() {
         val s = AnnotatedString("가나").iosGlyphs(null, 16.sp)
         assertEquals(emptyList<Any>(), s.weights())
