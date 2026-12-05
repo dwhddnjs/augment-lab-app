@@ -122,7 +122,7 @@ fun SkillCard(
                     color = HeroOverlay.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
 
-                Column(Modifier.padding(top = Spacing.one), verticalArrangement = Arrangement.spacedBy(Spacing.half)) {
+                Column(Modifier.padding(top = Spacing.one), verticalArrangement = Arrangement.spacedBy(Spacing.half), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         hangulWordMarked(texts.skillTitle.replace("{spell}", spellName)),
                         style = bodyStyle, color = SkillCardColors.body, maxLines = 2, overflow = TextOverflow.Ellipsis,
