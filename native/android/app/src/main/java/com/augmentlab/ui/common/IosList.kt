@@ -95,6 +95,8 @@ object IosList {
     const val ROW_LINE = 22f
     const val NOTE = 13f
     const val NOTE_LINE = 15.5f
+    /** 설정 행 설명(.footnote) 줄 간격 — 목록 꼬리글(16.2)보다 넓다 */
+    const val ROW_NOTE_LINE = 18f
     /** 한글 각주는 iOS가 Apple SD Gothic Neo 줄 높이로 잡는다(데이터 관리 꼬리글 두 줄 상관 16.33, 3x) */
     const val NOTE_LINE_HANGUL = 16.33f
     const val HEADER = 17f
