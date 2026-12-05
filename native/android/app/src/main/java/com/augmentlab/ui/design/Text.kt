@@ -269,6 +269,11 @@ private fun Char.fit() = if (this == '.') DOT_FIT else DIGIT_FIT.getOrElse(this 
  * 기호 중 SF와 자리 폭이 크게 다른 것(CoreText 12pt 500, em) — "/"는 SF가 0.81배로 좁고 "-"는 1.40배로 넓다.
  * 아이템 선택 "0 / 6" +1.4, 영어 카드 "deal 5-50 bonus magic" −1.0이었다. 다른 기호는 CoreText 값과 캡처가 엇갈려 두었다.
  */
+/**
+ * 카드(UILabel) 영문 중 SF 커닝이 Roboto보다 훨씬 깊은 글자쌍 — CoreText 9pt 500: "Yo" −0.787 ↔ −0.286(카드 설명 첫 "Your" 49곳).
+ * 앞 글자에 자간을 따로 주면 그 쌍의 Roboto 커닝은 빠지므로 SF 커닝 ÷ 9 − 전체 쌍 평균 차(−0.0012)를 준다. 영어 Flashy "Your Flash has 1 Ammo"가 Android에서만 0.2 넘쳐 "Ammo"가 내려갔다.
+ */
+private val PAIR_KERN = mapOf("Yo" to -0.0863f, "Te" to -0.0947f, "Ta" to -0.0978f, "Tr" to -0.0658f, "Wa" to -0.0522f, "We" to -0.0513f, "Wo" to -0.0513f)
 private fun Char.punctFit() = when (this) { '/' -> -0.098f; '-' -> 0.116f; else -> 0f }
 private fun Char.isFigure() = this in '0'..'9' || this == '.' || this == '%'
 /** "%"는 거꾸로 잉크가 좁다(티어리스트 9.3 ↔ 8.5, 커스텀 카드 7.5pt 6.3 ↔ 5.3). SwiftUI 글자는 자리를 당겨 티어리스트 말줄임 위치를 지킨다 */
@@ -311,7 +316,8 @@ internal fun String.hasHangul() = any { it.isHangul() }
 internal fun AnnotatedString.iosGlyphs(base: FontWeight?, size: TextUnit, label: Boolean = false): AnnotatedString {
     val spans = spanStyles.filter { it.item.fontWeight != null }
     fun weightAt(i: Int) = spans.lastOrNull { i >= it.start && i < it.end }?.item?.fontWeight ?: base
-    fun latin(w: FontWeight?, kind: Int, c: Char) = SpanStyle(
+    fun pairKern(i: Int) = if (i + 1 < text.length) PAIR_KERN[text.substring(i, i + 2)] ?: 0f else 0f
+    fun latin(w: FontWeight?, kind: Int, i: Int, c: Char = text[i]) = SpanStyle(
         textGeometricTransform = TextGeometricTransform(
             latinScaleX((w ?: FontWeight.Normal).weight, size) * when (kind) { 1 -> DIGIT_INK; 5 -> if (label) PERCENT_INK_LABEL else PERCENT_INK; else -> 1f },
         ),
@@ -320,18 +326,19 @@ internal fun AnnotatedString.iosGlyphs(base: FontWeight?, size: TextUnit, label:
             4 -> if (!size.isSp) TextUnit.Unspecified else if (label) ((LABEL_SPACE_ZERO - size.value) * LABEL_SPACE_PER_PT).em else UI_SPACE_EXTRA.em
             7 -> (-(TRACKING_FROM - max(size.value, HANGUL_GAP_FLOOR)) * HANGUL_GAP_PER_PT).em
             else -> if (!size.isSp) TextUnit.Unspecified else latinTracking(size, label, (w ?: FontWeight.Normal).weight, figure = kind == 1 || kind == 5)
-                .plusEm(when (kind) { 1 -> DIGIT_SPACING + c.fit(); 5 -> if (!label) PERCENT_SPACING_UI else if (size.value >= LABEL_SMALL_FROM) PERCENT_SPACING_LABEL else 0f; else -> c.punctFit() })
+                .plusEm(when (kind) { 1 -> DIGIT_SPACING + c.fit(); 5 -> if (!label) PERCENT_SPACING_UI else if (size.value >= LABEL_SMALL_FROM) PERCENT_SPACING_LABEL else 0f; 8 -> pairKern(i); else -> c.punctFit() })
         },
     )
     fun hangulAt(i: Int) = i in text.indices && text[i].isHangul()
     // 0 한글 · 1 숫자 · 5 "%" · 6 자리 보정 기호("/" "-") · 2 그 밖 · 카드 글자 띄어쓰기: 3 한글 사이(한글 글꼴 공백, 9pt 아래만 조금) · 4 그 밖(숫자·문장부호 옆 포함, 더 띄운다)
-    // · 7 카드 밖 15pt 아래 한글 사이 띄어쓰기(좁힌다)
+    // · 7 카드 밖 15pt 아래 한글 사이 띄어쓰기(좁힌다) · 8 카드 영문 깊은 커닝 쌍의 앞 글자
     fun kind(i: Int): Int {
         val c = text[i]
         val spaced = label || (size.isSp && size.value < UI_SPACE_BELOW && ((weightAt(i) ?: FontWeight.Normal).weight >= UI_SPACE_WEIGHT))
         val hangulGap = c == ' ' && hangulAt(i - 1) && hangulAt(i + 1)
         val uiGap = hangulGap && !label && size.isSp && size.value < TRACKING_FROM && (weightAt(i) ?: FontWeight.Normal).weight < TRACKING_MAX_WEIGHT
         return if (c.isHangul() || c == ZWJ) 0 else if (c == '%') 5 else if (c.isFigure()) 1 else if (c.punctFit() != 0f) 6 else if (uiGap) 7
+            else if (label && pairKern(i) != 0f) 8
             else if (spaced && c.isWhitespace()) (if (hangulGap) 3 else 4) else 2
     }
     return AnnotatedString.Builder(this).apply {
@@ -340,12 +347,12 @@ internal fun AnnotatedString.iosGlyphs(base: FontWeight?, size: TextUnit, label:
             val k = kind(i)
             val w = weightAt(i)
             var j = i + 1
-            while (k != 1 && k != 6 && j < text.length && kind(j) == k && weightAt(j) == w) j++ // 숫자·기호는 글자마다 자간이 달라 한 글자씩
+            while (k != 1 && k != 6 && k != 8 && j < text.length && kind(j) == k && weightAt(j) == w) j++ // 숫자·기호는 글자마다 자간이 달라 한 글자씩
             if (k == 0) {
                 addStyle(SpanStyle(fontSize = HANGUL_SCALE.em, letterSpacing = hangulTracking(size, label, (w ?: FontWeight.Normal).weight)), i, j)
                 if (w != null) addStyle(SpanStyle(fontWeight = FontWeight(hangulWeight(w.weight))), i, j)
             } else {
-                addStyle(latin(w, k, text[i]), i, j)
+                addStyle(latin(w, k, i), i, j)
             }
             i = j
         }
