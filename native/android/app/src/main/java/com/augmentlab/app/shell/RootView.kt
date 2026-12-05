@@ -118,7 +118,10 @@ fun AppRoot(router: Router) {
                 Box(Modifier.fillMaxSize().backdropSource(backdrop)) {
                     CompositionLocalProvider(LocalTabBarInset provides inset, LocalAlertTint provides LocalPalette.current.accent.default, LocalBackdrop provides backdrop) { TabStacks(router) }
                 }
-                if (!router.hidesTabBar) CompositionLocalProvider(LocalBackdrop provides backdrop) { CustomTabBar(router, Modifier.align(Alignment.BottomCenter)) }
+                if (!router.hidesTabBar) {
+                    TabBarEdgeEffect(Modifier.align(Alignment.BottomCenter))
+                    CompositionLocalProvider(LocalBackdrop provides backdrop) { CustomTabBar(router, Modifier.align(Alignment.BottomCenter)) }
+                }
                 // §3.3 배경 FadeIn 150ms
                 AnimatedVisibility(router.modeSelectShown, enter = fadeIn(tween(150)), exit = fadeOut(tween(150))) { ModeSelectOverlay() }
                 router.sheet?.let { SheetHost(it, router) }

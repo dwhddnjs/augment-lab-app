@@ -191,8 +191,19 @@ private fun hangulTracking(size: TextUnit, label: Boolean, weight: Int): TextUni
     val t = ui + if (label && size.value < TRACKING_FLOOR) LABEL_HANGUL_EXTRA else 0f
     return if (t > 0f) (t / HANGUL_SCALE).em else TextUnit.Unspecified
 }
-private fun latinTracking(size: TextUnit, label: Boolean) =
-    if (label && size.isSp && size.value < LABEL_LATIN_FROM) ((LABEL_LATIN_FROM - size.value) * LABEL_LATIN_PER_PT).em else TextUnit.Unspecified
+private fun latinTracking(size: TextUnit, label: Boolean, weight: Int) = when {
+    !size.isSp -> TextUnit.Unspecified
+    label -> if (size.value < LABEL_LATIN_FROM) ((LABEL_LATIN_FROM - size.value) * LABEL_LATIN_PER_PT).em else TextUnit.Unspecified
+    weight < REGULAR_TRACKED_BELOW -> ((REGULAR_TRACKING_ZERO - size.value) * REGULAR_TRACKING_PER_PT).em
+    else -> TextUnit.Unspecified
+}
+/**
+ * SF는 크기마다 자간이 다르다(13pt −0.08 → 17pt −0.43pt). 보통 굵기(400) 영문·숫자만 크기별로 맞춘다 — 목록 행 17pt
+ * "Manage Data" +4.1%, 꼬리말 13pt 첫 줄 −2.1%였다. 더 굵은 글자는 [latinScaleX]가 쓰이는 크기에서 이미 맞춘 값이라 두었다.
+ */
+private const val REGULAR_TRACKED_BELOW = 500
+private const val REGULAR_TRACKING_ZERO = 14.5f
+private const val REGULAR_TRACKING_PER_PT = 0.0076f
 
 /** 이 안의 [Text]는 iOS `CardLabel`(UILabel)처럼 넓게 그린다 — 카드(증강·드래프트·스킬) 글자만 */
 val LocalUiLabelText = staticCompositionLocalOf { false }
@@ -224,7 +235,7 @@ internal fun AnnotatedString.iosGlyphs(base: FontWeight?, size: TextUnit, label:
     fun weightAt(i: Int) = spans.lastOrNull { i >= it.start && i < it.end }?.item?.fontWeight ?: base
     fun latin(w: FontWeight?, figure: Boolean, space: Boolean) = SpanStyle(
         textGeometricTransform = TextGeometricTransform(latinScaleX((w ?: FontWeight.Normal).weight, size) * if (figure) DIGIT_WIDEN else 1f),
-        letterSpacing = if (space) TextUnit.Unspecified else latinTracking(size, label),
+        letterSpacing = if (space) TextUnit.Unspecified else latinTracking(size, label, (w ?: FontWeight.Normal).weight),
     )
     // 0 한글 · 1 숫자 · 2 그 밖 · 3 띄어쓰기(카드 글자만 따로 — 자간을 빼야 한다)
     fun kind(c: Char) = if (c.isHangul()) 0 else if (c.isFigure()) 1 else if (label && c.isWhitespace()) 3 else 2
