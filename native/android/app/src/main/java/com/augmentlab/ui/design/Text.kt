@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
@@ -61,15 +63,18 @@ fun Text(
     style: TextStyle = LocalTextStyle.current,
 ) {
     // iOS 기본 줄바꿈(pushOut): 끝 줄에 낱말 하나만 남으면 앞 줄 마지막 낱말을 같이 내린다 — 한 번 재 보고 고쳐 다시 그린다
+    // ponytail: 고친 글(shown)은 원문이 바뀔 때만 되돌린다 — 같은 글이 폭만 넓어지면(회전) 고친 채로 남는다. 문제 되면 폭을 키로 넣는다
     var shown by remember(text) { mutableStateOf(text) }
     M3Text(
         AnnotatedString(shown).iosGlyphs(fontWeight ?: style.fontWeight, fontSize.takeOrElse { style.fontSize }),
-        modifier.iosLineBox(style.merge(fontSize = fontSize, lineHeight = lineHeight), text.hasHangul()), color,
+        // 고쳐 그린 글(줄바꿈·말줄임)이어도 화면 낭독기는 원문을 읽는다
+        (if (shown === text) modifier else modifier.clearAndSetSemantics { this.text = AnnotatedString(text) })
+            .iosLineBox(style.merge(fontSize = fontSize, lineHeight = lineHeight), text.hasHangul()), color,
         fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
         textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap,
         maxLines = maxLines, minLines = minLines, style = style,
         onTextLayout = { r ->
-            if (shown === text) r.pushOutOrphan()?.let { shown = it }
+            if (shown === text) (r.pushOutOrphan() ?: r.trimEllipsisSpace())?.let { shown = it }
             onTextLayout?.invoke(r)
         },
     )
@@ -91,6 +96,17 @@ private fun TextLayoutResult.pushOutOrphan(): String? {
     if (space <= 0) return null
     return text.replaceRange(prevStart + space, prevStart + space + 1, "\n")
 }
+
+/** iOS 말줄임은 앞 공백을 지운다("트위스티드…") — Android는 "트위스티드 …"로 남긴다 */
+private fun TextLayoutResult.trimEllipsisSpace(): String? {
+    val last = lineCount - 1
+    if (last < 0 || !isLineEllipsized(last)) return null
+    val end = getLineEnd(last, visibleEnd = true)
+    val text = layoutInput.text.text
+    if (end <= 0 || end > text.length || !text[end - 1].isWhitespace()) return null
+    return text.substring(0, end).trimEnd() + ELLIPSIS
+}
+private const val ELLIPSIS = "\u2026"
 
 @Composable
 fun Text(
