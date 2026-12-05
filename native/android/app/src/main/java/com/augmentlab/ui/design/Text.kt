@@ -137,23 +137,26 @@ private fun hangulWeight(w: Int) = w - when {
  */
 private const val HANGUL_SCALE = 0.95f
 /**
- * 영문·숫자·기호(Roboto)는 SF Pro보다 좁다 — 같은 글자열 폭이 iOS가 11~20pt에서 평균 9%, 34pt 큰 제목은 3.5% 넓다
- * (영어 홈·빌드 상세 글상자 13곳, 2026-12-05). 한글 밖 구간을 그만큼 가로로 늘려 그린다 — 말줄임·줄바꿈 자리가 iOS와 같아진다.
+ * 영문·숫자·기호(Roboto)는 SF Pro보다 좁고, 굵을수록 더 좁다 — 같은 글자열 폭 iOS ÷ Android(11~20pt, 영어 홈·빌드 상세·마이페이지 20곳,
+ * 2026-12-05). 34pt 큰 제목은 SF Display라 3.5%만. 한글 밖 구간을 그만큼 가로로 늘려 그린다 — 말줄임·줄바꿈 자리가 iOS와 같아진다.
  */
-private const val LATIN_SCALE_X = 1.09f
-private const val LATIN_SCALE_X_DISPLAY = 1.035f
+private fun latinScaleX(weight: Int, size: TextUnit) = when {
+    size.isSp && size.value >= DISPLAY_FROM -> 1.035f
+    weight >= 800 -> 1.09f
+    weight >= 700 -> 1.11f
+    weight >= 600 -> 1.08f
+    weight >= 500 -> 1.06f
+    else -> 1.03f
+}
 private const val DISPLAY_FROM = 28f
 
 private fun Char.isHangul() = this in '\uAC00'..'\uD7A3' || this in '\u3131'..'\u318E'
 internal fun String.hasHangul() = any { it.isHangul() }
 
 internal fun AnnotatedString.iosGlyphs(base: FontWeight?, size: TextUnit): AnnotatedString {
-    val latin = SpanStyle(
-        textGeometricTransform = TextGeometricTransform(scaleX = if (size.isSp && size.value >= DISPLAY_FROM) LATIN_SCALE_X_DISPLAY else LATIN_SCALE_X),
-    )
-    if (!text.hasHangul()) return AnnotatedString.Builder(this).apply { addStyle(latin, 0, text.length) }.toAnnotatedString()
     val spans = spanStyles.filter { it.item.fontWeight != null }
     fun weightAt(i: Int) = spans.lastOrNull { i >= it.start && i < it.end }?.item?.fontWeight ?: base
+    fun latin(w: FontWeight?) = SpanStyle(textGeometricTransform = TextGeometricTransform(latinScaleX((w ?: FontWeight.Normal).weight, size)))
     return AnnotatedString.Builder(this).apply {
         var i = 0
         while (i < text.length) {
@@ -165,7 +168,7 @@ internal fun AnnotatedString.iosGlyphs(base: FontWeight?, size: TextUnit): Annot
                 addStyle(SpanStyle(fontSize = HANGUL_SCALE.em), i, j)
                 if (w != null) addStyle(SpanStyle(fontWeight = FontWeight(hangulWeight(w.weight))), i, j)
             } else {
-                addStyle(latin, i, j)
+                addStyle(latin(w), i, j)
             }
             i = j
         }

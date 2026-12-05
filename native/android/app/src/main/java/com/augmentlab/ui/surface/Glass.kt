@@ -214,7 +214,8 @@ fun Modifier.iosGlass(
     val layer = LocalBackdrop.current.takeIf { backdrop > 0.dp && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
     return this
         .then(
-            if (shadow && s.glassShadowAlpha > 0f) Modifier
+            if (shadow && content) Modifier.contentGlassShadow(shape, s.contentShadowAlpha)
+            else if (shadow && s.glassShadowAlpha > 0f) Modifier
                 .dropShadow(shape, Shadow(radius = GlassShadow.WideRadius, color = Color.Black, offset = DpOffset(0.dp, GlassShadow.WideY), alpha = s.glassShadowAlpha))
                 .dropShadow(shape, Shadow(radius = GlassShadow.TightRadius, color = Color.Black, offset = DpOffset(0.dp, GlassShadow.TightY), alpha = s.glassShadowAlpha * GlassShadow.TIGHT_RATIO))
             else Modifier,
@@ -226,6 +227,12 @@ fun Modifier.iosGlass(
             else Modifier.border(GlassRim, Brush.verticalGradient(listOf(s.glassRimTop, s.glassRimBottom)), shape),
         )
 }
+
+/** 화면 안 유리 그림자 — 커스텀 검색 캡슐 단면(바탕 243에서 아래 -11·-9·-7·-5·-3·-1 @1·5·10·16·22·31, 위 -5·-3·-2 @2·7·12) 맞춤: σ 16, 아래 6 */
+private val ContentShadowRadius = 28.dp
+private val ContentShadowY = 6.dp
+private fun Modifier.contentGlassShadow(shape: Shape, alpha: Float): Modifier =
+    if (alpha > 0f) dropShadow(shape, Shadow(ContentShadowRadius, Color.Black, offset = DpOffset(0.dp, ContentShadowY), alpha = alpha)) else this
 
 /** 화면 안 유리 테두리 — 1pt 안쪽으로 옅어지는 띠를 고른 색 하나로 */
 private val ContentRim = 1.dp
