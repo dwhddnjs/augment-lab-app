@@ -78,6 +78,14 @@ class TextTest {
         assertEquals(emptyList<Any>(), AnnotatedString("가나 다").iosGlyphs(FontWeight.SemiBold, 13.sp).tracking().filter { it.first == 2 })
     }
 
+    @Test fun tenToElevenPointHangulIsNotTracked() {
+        // 10·11pt 세미볼드 미만 한글은 자간 없음, 9·12pt는 (15 − 12) × 0.0058 ÷ 0.95
+        assertEquals(emptyList<Any>(), AnnotatedString("가나").iosGlyphs(FontWeight.Medium, 11.sp).tracking())
+        val t12 = (3f * 0.0058f / 0.95f).round()
+        assertEquals(listOf(Triple(0, 2, t12)), AnnotatedString("가나").iosGlyphs(FontWeight.Medium, 12.sp).tracking())
+        assertEquals(listOf(Triple(0, 2, t12)), AnnotatedString("가나").iosGlyphs(FontWeight.Medium, 9.sp).tracking())
+    }
+
     @Test fun noWeightMeansSizeOnly() {
         val s = AnnotatedString("가나").iosGlyphs(null, 16.sp)
         assertEquals(emptyList<Any>(), s.weights())
