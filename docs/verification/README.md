@@ -78,3 +78,4 @@ Claude Code에서는 `/verify` 로 실행한다(`.claude/commands/verify.md` 가
 | 2026-12-05 | [Android UI를 iOS 26 화면과 맞춤(픽셀 비교)](./2026-12-05-android-ios-ui-맞춤.md) | PASS |
 | 2026-12-05 | [Android UI를 iOS 26 화면과 맞춤 2차(유리 흐림·가장자리 효과·헤더)](./2026-12-05-android-ios-ui-맞춤-2.md) | PASS |
 | 2026-12-05 | [Android UI를 iOS 26 화면과 맞춤 3차(글꼴·줄바꿈·시트 헤더 적응·그림자)](./2026-12-05-android-ios-ui-맞춤-3.md) | PASS |
+| 2026-12-05 | [Android UI를 iOS 26 화면과 맞춤 4차(다크 유리 테두리)](./2026-12-05-android-ios-ui-맞춤-4.md) | PASS |

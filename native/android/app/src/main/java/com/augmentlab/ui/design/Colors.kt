@@ -223,6 +223,7 @@ data class IosSystem(
     /** 라이트 시트에서 헤더 밑 본문이 어두울 때(iOS 26 적응) — 원 버튼 유리가 회색으로, 작은 제목은 흰색으로 바뀐다 */
     val circleFillOverDark: Color,
     val titleOverDark: Color,
+    /** 유리 막대·원 테두리 위→아래. 다크는 iOS처럼 네 변이 같은 색(1pt 평균 54) */
     val glassRimTop: Color,
     val glassRimBottom: Color,
     val glassShadowAlpha: Float,
@@ -283,7 +284,7 @@ data class IosSystem(
     companion object {
         val Dark = IosSystem(
             label = "#FFFFFF".toColor(), secondaryLabel = "#93939A".toColor(), separator = "#35363A".toColor(),
-            glassFill = "#1D1F23".toColor(), glassBackdropFill = "rgba(35,35,41,0.83)".toColor(), menuBackdropFill = "rgba(25,27,29,0.84)".toColor(), searchBackdropFill = "rgba(36,37,39,0.817)".toColor(), circleBackdropFill = "rgba(34,36,40,0.77)".toColor(), circleFillOverDark = "rgba(34,36,40,0.77)".toColor(), titleOverDark = "#FFFFFF".toColor(), glassRimTop = "#3A3F45".toColor(), glassRimBottom = "#34363D".toColor(), glassShadowAlpha = 0f, contentShadowAlpha = 0f, circleShadowAlpha = 0f, searchShadowAlpha = 0f, menuShadowAlpha = 0f,
+            glassFill = "#1D1F23".toColor(), glassBackdropFill = "rgba(35,35,41,0.83)".toColor(), menuBackdropFill = "rgba(25,27,29,0.84)".toColor(), searchBackdropFill = "rgba(36,37,39,0.817)".toColor(), circleBackdropFill = "rgba(34,36,40,0.77)".toColor(), circleFillOverDark = "rgba(34,36,40,0.77)".toColor(), titleOverDark = "#FFFFFF".toColor(), glassRimTop = "#34363D".toColor(), glassRimBottom = "#34363D".toColor(), glassShadowAlpha = 0f, contentShadowAlpha = 0f, circleShadowAlpha = 0f, searchShadowAlpha = 0f, menuShadowAlpha = 0f,
             glassContent = "#F3F4F8".toColor(), glassSelected = "#3E4044".toColor(), tabTint = "#1FFFB6".toColor(),
             segmentTrack = "#27272D".toColor(), segmentSelected = "#626269".toColor(), menuFill = "#191A1D".toColor(),
             searchFill = "#202125".toColor(), searchPlaceholder = "#9A9AA2".toColor(), navSearchFill = "#2C2D30".toColor(), navSearchPlaceholder = "#9F9FA6".toColor(), sheetScrim = "rgba(0,0,0,0.5)".toColor(),
