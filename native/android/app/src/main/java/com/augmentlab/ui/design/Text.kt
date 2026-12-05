@@ -175,21 +175,20 @@ private const val TRACKING_FROM = 15f
 private const val TRACKING_FLOOR = 12f
 private const val TRACKING_PER_PT = 0.0058f
 /**
- * 카드 글자(iOS `CardLabel` = UILabel)는 SwiftUI 글자와 넓이가 다르다(커스텀 그리드 compact 카드: 이름 10 굵게 · 설명 7.5).
- * 한글은 10pt(카드 이름)에서 0, 그 아래 pt당 0.0107em. 영문·숫자는 11.2pt 아래 pt당 0.016em(가로 배율이 한 번 더 곱해진다),
- * 띄어쓰기는 빼고(iOS는 한글 사이 공백을 한글 글꼴로 그린다). 설명 "추가 공격력을 주문력으로 전" 83.7 ↔ 81.3(자간 없이),
- * "Convert Bonus Attack" 82.0 ↔ 74.7, 이름 "적응형 능력치" 53.0 ↔ 53.3 · 영문 굵게 평균 3%.
+ * 카드 글자(iOS `CardLabel` = UILabel)는 같은 크기 SwiftUI 글자보다 넓다. 한글은 12pt 아래에서 0.009em 더,
+ * 영문·숫자는 11.2pt 아래 pt당 0.016em(가로 배율이 한 번 더 곱해진다) 더 띄운다 — 띄어쓰기는 빼고(iOS는 한글 사이 공백을 한글 글꼴로 그린다).
+ * 커스텀 compact 카드 설명 7.5 "추가 공격력을 주문력으로 전" 83.7 ↔ 83.7, 드래프트 카드 설명 9 일곱 줄 −1.3 → ±0.5,
+ * "Convert Bonus Attack" 82.0 ↔ 82.7, 카드 이름 10 굵게 ±1.
  */
-private const val LABEL_HANGUL_FROM = 10f
-private const val LABEL_HANGUL_PER_PT = 0.0107f
+private const val LABEL_HANGUL_EXTRA = 0.009f
 private const val LABEL_LATIN_FROM = 11.2f
 private const val LABEL_LATIN_PER_PT = 0.016f
 /** 세미볼드 이상 한글은 작아도 넓히지 않는다(탭 라벨 10pt "티어리스트" 41.7 ↔ 42.7, 카드 이름 10pt 굵게) */
 private const val TRACKING_MAX_WEIGHT = 600
 private fun hangulTracking(size: TextUnit, label: Boolean, weight: Int): TextUnit {
     if (!size.isSp || weight >= TRACKING_MAX_WEIGHT) return TextUnit.Unspecified
-    val t = if (label) (LABEL_HANGUL_FROM - size.value).coerceAtLeast(0f) * LABEL_HANGUL_PER_PT
-    else (TRACKING_FROM - max(size.value, TRACKING_FLOOR)).coerceAtLeast(0f) * TRACKING_PER_PT
+    val ui = (TRACKING_FROM - max(size.value, TRACKING_FLOOR)).coerceAtLeast(0f) * TRACKING_PER_PT
+    val t = ui + if (label && size.value < TRACKING_FLOOR) LABEL_HANGUL_EXTRA else 0f
     return if (t > 0f) (t / HANGUL_SCALE).em else TextUnit.Unspecified
 }
 private fun latinTracking(size: TextUnit, label: Boolean) =
