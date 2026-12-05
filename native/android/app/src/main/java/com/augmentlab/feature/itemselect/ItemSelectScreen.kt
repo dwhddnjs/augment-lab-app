@@ -1,5 +1,9 @@
 package com.augmentlab.feature.itemselect
 
+import androidx.compose.runtime.CompositionLocalProvider
+import com.augmentlab.ui.surface.LocalBackdrop
+import com.augmentlab.ui.surface.backdropSource
+import com.augmentlab.ui.surface.rememberBackdrop
 import com.augmentlab.ui.design.iosLandscapeSides
 import com.augmentlab.ui.common.IosAlert
 import androidx.activity.compose.BackHandler
@@ -148,8 +152,10 @@ private fun ItemSelectContent(params: ItemSelectParams) {
         }
 
         Row(Modifier.weight(1f)) {
+            // 슬롯 트레이 유리가 비출 그리드(필터 탭 포함)를 녹화한다 — 빈 틈도 바탕색으로 채워 유리 밑 선명한 그리드가 새지 않게
+            val gridBackdrop = rememberBackdrop()
             Box(Modifier.weight(7f)) {
-                Row(Modifier.fillMaxSize()) {
+                Row(Modifier.fillMaxSize().backdropSource(gridBackdrop).background(palette.surface.base)) {
                     ItemFilterBar(filter, { filter = it })
                     ItemGrid(shown, selectedIds, ::toggle, Modifier.weight(1f))
                 }
@@ -158,7 +164,9 @@ private fun ItemSelectContent(params: ItemSelectParams) {
                     Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = ItemFilterBarWidth, bottom = Spacing.two),
                     contentAlignment = Alignment.Center,
                 ) {
-                    ItemSlotTray(selectedItems) { item -> selectedIds = selectedIds - item.id }
+                    CompositionLocalProvider(LocalBackdrop provides gridBackdrop) {
+                        ItemSlotTray(selectedItems) { item -> selectedIds = selectedIds - item.id }
+                    }
                 }
             }
             ItemDetailPanel(champion, selectedItems, params.picked, params.headliner, Modifier.weight(3f))

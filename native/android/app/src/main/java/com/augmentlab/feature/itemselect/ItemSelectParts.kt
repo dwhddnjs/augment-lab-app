@@ -62,6 +62,8 @@ private const val NUM_COLS = 8
 /** 셀 사이 간격 — 셀 크기를 역산할 때 같은 값을 쓴다. */
 private val CELL_GAP = Spacing.one
 private val MIN_CELL = 36.dp
+/** 위·좌·우 테두리 — iOS처럼 그 두께만큼 칸을 안으로 들인다(안 들이면 그리드가 1 위·왼쪽으로 붙는다) */
+private val GRID_BORDER = 1.dp
 private val CHECK_BADGE = 12.dp
 private const val CHECK_TEXT = 8f
 private const val CHECK_LINE = 12f
@@ -83,7 +85,7 @@ private const val AUG_NAME_LINE = 14f
 
 /** 위·왼쪽·오른쪽 1 테두리(아래는 없다) */
 private fun Modifier.openBottomBorder(color: androidx.compose.ui.graphics.Color) = drawBehind {
-    val w = 1.dp.toPx()
+    val w = GRID_BORDER.toPx()
     drawRect(color, size = Size(size.width, w))
     drawRect(color, size = Size(w, size.height))
     drawRect(color, topLeft = Offset(size.width - w, 0f), size = Size(w, size.height))
@@ -97,7 +99,7 @@ private fun Modifier.openBottomBorder(color: androidx.compose.ui.graphics.Color)
 internal fun ItemGrid(items: List<Item>, selectedIds: List<String>, onToggle: (Item) -> Unit, modifier: Modifier = Modifier) {
     val p = LocalPalette.current
     val cdn = LocalGameData.current.cdn
-    BoxWithConstraints(modifier.fillMaxSize().openBottomBorder(p.border.subtle).padding(horizontal = Spacing.two)) {
+    BoxWithConstraints(modifier.fillMaxSize().openBottomBorder(p.border.subtle).padding(start = Spacing.two + GRID_BORDER, end = Spacing.two + GRID_BORDER, top = GRID_BORDER)) {
         val cell = max(MIN_CELL.value, floor((maxWidth - CELL_GAP * (NUM_COLS - 1)).value / NUM_COLS)).dp
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = Spacing.two, bottom = TRAY_HEIGHT + Spacing.two * 2),
@@ -148,7 +150,7 @@ internal fun ItemSlotTray(items: List<Item>, onRemove: (Item) -> Unit) {
     val p = LocalPalette.current
     val cdn = LocalGameData.current.cdn
     val shape = Radius.shape(Radius.sm)
-    GlassSurface(shape = Radius.shape(Radius.lg), edge = true) {
+    GlassSurface(shape = Radius.shape(Radius.lg), edge = true, seeThrough = true) {
         Row(Modifier.padding(Spacing.two), horizontalArrangement = Arrangement.spacedBy(Spacing.one)) {
             repeat(SLOT_COUNT) { i ->
                 val item = items.getOrNull(i)
