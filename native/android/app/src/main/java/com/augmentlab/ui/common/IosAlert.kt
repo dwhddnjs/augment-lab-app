@@ -175,7 +175,7 @@ fun IosAlert(
                     style = rnText(Alert.TITLE, Alert.TITLE_LINE, if (lead) FontWeight.SemiBold else FontWeight.Medium),
                 )
                 if (message != null) Text(
-                    message, textModifier.padding(top = Alert.MessageTop), color = p.ios.alertMessage, textAlign = TextAlign.Start,
+                    message, textModifier.padding(top = Alert.MessageTop), color = if (LocalAlertTint.current != null) p.ios.alertMessageShell else p.ios.alertMessage, textAlign = TextAlign.Start,
                     style = rnText(Alert.MESSAGE, Alert.MESSAGE_LINE, FontWeight.Normal),
                 )
                 Row(

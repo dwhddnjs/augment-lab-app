@@ -107,8 +107,9 @@ fun AppRoot(router: Router) {
                 val inset = if (router.hidesTabBar) 0.dp else tabBarInset()
                 // 탭 본문을 레이어에 녹화해 탭바 유리가 흐려 비춘다(iOS 26 탭바처럼 뒤 목록이 옅게 보인다)
                 val backdrop = rememberGraphicsLayer()
+                // 탭 화면 안의 메뉴(팝업 창)도 같은 레이어를 비춘다
                 Box(Modifier.fillMaxSize().drawWithContent { backdrop.record { this@drawWithContent.drawContent() }; drawLayer(backdrop) }) {
-                    CompositionLocalProvider(LocalTabBarInset provides inset, LocalAlertTint provides LocalPalette.current.accent.default) { TabStacks(router) }
+                    CompositionLocalProvider(LocalTabBarInset provides inset, LocalAlertTint provides LocalPalette.current.accent.default, LocalBackdrop provides backdrop) { TabStacks(router) }
                 }
                 if (!router.hidesTabBar) CompositionLocalProvider(LocalBackdrop provides backdrop) { CustomTabBar(router, Modifier.align(Alignment.BottomCenter)) }
                 // §3.3 배경 FadeIn 150ms

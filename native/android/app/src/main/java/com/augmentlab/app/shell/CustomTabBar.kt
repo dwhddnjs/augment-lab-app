@@ -48,6 +48,7 @@ import com.augmentlab.ui.design.LocalPalette
 import com.augmentlab.ui.design.Mi
 import com.augmentlab.ui.design.ios
 import com.augmentlab.ui.design.rnText
+import com.augmentlab.ui.surface.TabBarBlur
 import com.augmentlab.ui.surface.iosGlass
 
 private val L = L10n(
@@ -101,11 +102,15 @@ fun CustomTabBar(router: Router, modifier: Modifier = Modifier) {
     val ios = LocalPalette.current.ios
     val t = L.t()
     val tabs = listOf(AppTab.Home to t("home"), AppTab.Tierlist to t("tierlist"), AppTab.MyPage to t("mypage"))
-    val tabTint by animateColorAsState(if (IosAlertState.shown > 0) ios.tabTintDimmed else ios.tabTint, tween(Bar.TINT_MS), label = "tint")
+    val dimmed = IosAlertState.shown > 0
+    val tabTint by animateColorAsState(if (dimmed) ios.tabTintDimmed else ios.tabTint, tween(Bar.TINT_MS), label = "tint")
+    val content by animateColorAsState(if (dimmed) ios.glassContentDimmed else ios.glassContent, tween(Bar.TINT_MS), label = "content")
+    // + 탭(role: .search)은 틴트를 따라가서 알림 중엔 선택 탭처럼 회색이 된다
+    val plus by animateColorAsState(if (dimmed) ios.tabTintDimmed else ios.glassContent, tween(Bar.TINT_MS), label = "plus")
     Row(
         modifier.fillMaxWidth().padding(start = Bar.Side, end = Bar.Side, bottom = tabBarBottomGap()).height(Bar.Height),
     ) {
-        BoxWithConstraints(Modifier.weight(1f).fillMaxSize().iosGlass(CircleShape, backdrop = true).clip(CircleShape)) {
+        BoxWithConstraints(Modifier.weight(1f).fillMaxSize().iosGlass(CircleShape, backdrop = TabBarBlur).clip(CircleShape)) {
             val inner = maxWidth - Bar.Inset * 2
             val selW = inner * Bar.SELECTION_RATIO
             val step = (inner - selW) / (tabs.size - 1)
@@ -117,7 +122,7 @@ fun CustomTabBar(router: Router, modifier: Modifier = Modifier) {
             )
             tabs.forEachIndexed { i, (tab, label) ->
                 val selected = router.tab == tab
-                val color = if (selected) tabTint else ios.glassContent
+                val color = if (selected) tabTint else content
                 Box(
                     Modifier.offset(x = Bar.Inset + step * i).width(selW).fillMaxSize()
                         .selectable(selected, remember { MutableInteractionSource() }, indication = null, role = Role.Tab) { router.selectTab(tab) },
@@ -140,10 +145,10 @@ fun CustomTabBar(router: Router, modifier: Modifier = Modifier) {
         }
         Box(Modifier.width(Bar.Gap))
         Box(
-            Modifier.size(Bar.Height).iosGlass(CircleShape, backdrop = true).clip(CircleShape)
+            Modifier.size(Bar.Height).iosGlass(CircleShape, backdrop = TabBarBlur).clip(CircleShape)
                 .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button) { router.showModeSelect() }
                 .semantics { contentDescription = t("plus") },
             contentAlignment = Alignment.Center,
-        ) { GlyphIcon(Glyph.Plus, ios.glassContent) }
+        ) { GlyphIcon(Glyph.Plus, plus) }
     }
 }

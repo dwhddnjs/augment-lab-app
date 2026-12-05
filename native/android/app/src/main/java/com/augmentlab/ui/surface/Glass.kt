@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.onPlaced
-import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.ceil
 import androidx.compose.foundation.background
@@ -51,6 +51,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.augmentlab.ui.design.Icon
 import com.augmentlab.ui.design.IconRef
@@ -89,22 +90,27 @@ fun GlassSurface(
     )
 }
 
-/** 유리 뒤에 비칠 본문(셸이 탭 화면을 녹화한 레이어). 없거나 Android 12 미만이면 뒤 흐림 없이 불투명 근사색 */
+/**
+ * 유리 뒤에 비칠 본문(셸이 탭 화면을 녹화한 레이어). 없거나 Android 12 미만이면 뒤 흐림 없이 불투명 근사색.
+ * 녹화 대상(탭 화면) 바깥 — 탭바·팝업 창(메뉴) — 에서만 쓴다. 안에서 쓰면 자기 자신을 다시 그린다.
+ */
 val LocalBackdrop = staticCompositionLocalOf<GraphicsLayer?> { null }
 
-/** 탭바 유리 뒤 흐림 σ(iOS 라이트 탭바 맞춤 2~4pt) */
-private val BackdropBlur = 3.dp
+/** 탭바 유리 뒤 흐림 σ(iOS 라이트 탭바 맞춤 2~4pt) · 메뉴(6pt) */
+val TabBarBlur = 3.dp
+val MenuBlur = 6.dp
 
 /** Skia 흐림 반경 → σ: σ = 0.57735·r + 0.5 (RenderEffect.createBlurEffect) */
 private fun blurRadiusFor(sigmaPx: Float) = ((sigmaPx - 0.5f) / 0.57735f).coerceAtLeast(0f)
 
 /** [layer]의 이 자리 부분을 흐려 [shape] 안에 그린다. 가장자리가 비지 않게 3σ 더 넓게 녹화한다 */
 @Composable
-private fun Modifier.backdrop(layer: GraphicsLayer, shape: Shape): Modifier {
+private fun Modifier.backdrop(layer: GraphicsLayer, shape: Shape, blur: Dp): Modifier {
     val blurred = rememberGraphicsLayer()
     var origin by remember { mutableStateOf(Offset.Zero) }
-    return onPlaced { origin = it.positionInRoot() }.drawBehind {
-        val sigma = BackdropBlur.toPx()
+    // 화면 좌표 — 본문 레이어는 화면 (0,0)에서 녹화되고, 메뉴는 다른 창(팝업)이라 창 기준 좌표가 다르다
+    return onPlaced { origin = it.positionOnScreen() }.drawBehind {
+        val sigma = blur.toPx()
         val m = ceil(sigma * 3)
         val r = blurRadiusFor(sigma)
         blurred.renderEffect = BlurEffect(r, r, TileMode.Clamp)
@@ -137,9 +143,9 @@ private val GlassRim = 0.75.dp
  * ponytail: 뒤 배경 흐림은 없다(Compose에 백드롭 블러가 없다) — 채움을 불투명하게 둬 뒤 글자가 비치지 않게 한다.
  */
 @Composable
-fun Modifier.iosGlass(shape: Shape, fill: Color? = null, content: Boolean = false, backdrop: Boolean = false): Modifier {
+fun Modifier.iosGlass(shape: Shape, fill: Color? = null, content: Boolean = false, backdrop: Dp = 0.dp, backdropFill: Color? = null): Modifier {
     val s = LocalPalette.current.ios
-    val layer = LocalBackdrop.current.takeIf { backdrop && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
+    val layer = LocalBackdrop.current.takeIf { backdrop > 0.dp && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
     return this
         .then(
             if (s.glassShadowAlpha > 0f) Modifier
@@ -147,8 +153,8 @@ fun Modifier.iosGlass(shape: Shape, fill: Color? = null, content: Boolean = fals
                 .dropShadow(shape, Shadow(radius = GlassShadow.TightRadius, color = Color.Black, offset = DpOffset(0.dp, GlassShadow.TightY), alpha = s.glassShadowAlpha * GlassShadow.TIGHT_RATIO))
             else Modifier,
         )
-        .then(if (layer != null) Modifier.backdrop(layer, shape) else Modifier)
-        .background(fill ?: if (layer != null) s.glassBackdropFill else if (content) s.contentGlassFill else s.glassFill, shape)
+        .then(if (layer != null) Modifier.backdrop(layer, shape, backdrop) else Modifier)
+        .background(if (layer != null) backdropFill ?: s.glassBackdropFill else fill ?: if (content) s.contentGlassFill else s.glassFill, shape)
         .then(
             if (content) Modifier.border(ContentRim, s.contentGlassRim, shape)
             else Modifier.border(GlassRim, Brush.verticalGradient(listOf(s.glassRimTop, s.glassRimBottom)), shape),
