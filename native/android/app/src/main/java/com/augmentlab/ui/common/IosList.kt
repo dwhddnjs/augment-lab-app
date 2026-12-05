@@ -79,20 +79,24 @@ object IosList {
     val Separator = 0.67.dp
     /** 머리글 글리프 아래 ~ 카드 위 12.6 */
     val HeaderBottom = 8.95.dp
-    /** 카드 아래 ~ 꼬리글 글리프 위 10.3 */
+    /** 카드 아래 ~ 꼬리글 글리프 위 10.3. 한글 꼬리글은 첫 줄 가운데가 카드 아래 15.5(데이터 관리 3x 캡처) → [FooterTopHangul] */
     val FooterTop = 8.5.dp
+    val FooterTopHangul = 7.65.dp
     /** 본문 시작 ~ 첫 머리글 줄 상자. 큰 제목 화면은 글리프가 12.5 아래, 작은 제목 화면은 22.7 아래 */
     val ListTopLarge = 9.5.dp
-    val ListTopInline = 19.9.dp
-    /** 섹션 사이: 꼬리글 글리프 아래 ~ 다음 머리글 글리프 위 20.7. 꼬리글이 없으면 카드 아래 ~ 30.4 → [NoFooterBottom]을 더 둔다 */
-    val SectionGap = 15.2.dp
-    val NoFooterBottom = 11.2.dp
+    val ListTopInline = 18.9.dp // 3x 캡처(데이터 관리): 첫 머리글·카드가 1.0 낮았다
+    /**
+     * 섹션 사이: 꼬리글 글리프 아래 ~ 다음 머리글 글리프 위 20.7. 꼬리글이 없으면 카드 아래 ~ 30.4 → [NoFooterBottom]을 더 둔다.
+     * 3x 캡처(데이터 관리): 꼬리글 있는 카드 아래 ~ 다음 카드 위 86.0 — 꼬리글 쪽 간격만 0.75 줄이고 꼬리글 없는 섹션(마이페이지)은 그대로.
+     */
+    val SectionGap = 14.45.dp
+    val NoFooterBottom = 11.95.dp
     const val ROW = 17f
     const val ROW_LINE = 22f
     const val NOTE = 13f
     const val NOTE_LINE = 15.5f
-    /** 한글 각주는 iOS가 Apple SD Gothic Neo 줄 높이로 잡는다(마이페이지 각주 줄 간격 16.0·16.3, 2026-12-05) */
-    const val NOTE_LINE_HANGUL = 16f
+    /** 한글 각주는 iOS가 Apple SD Gothic Neo 줄 높이로 잡는다(데이터 관리 꼬리글 두 줄 상관 16.33, 3x) */
+    const val NOTE_LINE_HANGUL = 16.33f
     const val HEADER = 17f
     const val HEADER_LINE = 22f
 }
@@ -108,7 +112,7 @@ fun IosSection(header: String?, footer: String? = null, modifier: Modifier = Mod
         )
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(IosList.CardRadius)).background(p.surface.raised)) { rows() }
         if (footer != null) Text(
-            footer, Modifier.padding(start = Spacing.three, end = Spacing.three, top = IosList.FooterTop),
+            footer, Modifier.padding(start = Spacing.three, end = Spacing.three, top = if (footer.hasHangul()) IosList.FooterTopHangul else IosList.FooterTop),
             color = p.ios.secondaryLabel,
             // iOS 목록 각주(UIKit)는 한글을 음절 단위로 줄바꿈한다("비공식 앱\n입니다.")
             style = rnText(IosList.NOTE, if (footer.hasHangul()) IosList.NOTE_LINE_HANGUL else IosList.NOTE_LINE, FontWeight.Normal)
