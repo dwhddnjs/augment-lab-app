@@ -88,9 +88,10 @@ object IosList {
     /**
      * 섹션 사이: 꼬리글 글리프 아래 ~ 다음 머리글 글리프 위 20.7. 꼬리글이 없으면 카드 아래 ~ 30.4 → [NoFooterBottom]을 더 둔다.
      * 3x 캡처(데이터 관리): 꼬리글 있는 카드 아래 ~ 다음 카드 위 86.0 — 꼬리글 쪽 간격만 0.75 줄이고 꼬리글 없는 섹션(마이페이지)은 그대로.
+     * 마이페이지 첫 카드 아래 ~ 둘째 카드 위 iOS 81.67(3x, 10차) — 0.67 모자라 더했다.
      */
     val SectionGap = 14.45.dp
-    val NoFooterBottom = 11.95.dp
+    val NoFooterBottom = 12.62.dp
     const val ROW = 17f
     const val ROW_LINE = 22f
     const val NOTE = 13f
