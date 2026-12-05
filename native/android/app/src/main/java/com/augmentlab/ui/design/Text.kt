@@ -1,5 +1,6 @@
 package com.augmentlab.ui.design
 
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
@@ -67,7 +68,7 @@ fun Text(
     // ponytail: 고친 글(shown)은 원문이 바뀔 때만 되돌린다 — 같은 글이 폭만 넓어지면(회전) 고친 채로 남는다. 문제 되면 폭을 키로 넣는다
     var shown by remember(text) { mutableStateOf(text) }
     M3Text(
-        AnnotatedString(shown).iosGlyphs(fontWeight ?: style.fontWeight, fontSize.takeOrElse { style.fontSize }, LocalUiLabelText.current),
+        AnnotatedString(shown).iosBreaks().iosGlyphs(fontWeight ?: style.fontWeight, fontSize.takeOrElse { style.fontSize }, LocalUiLabelText.current),
         // 고쳐 그린 글(줄바꿈·말줄임)이어도 화면 낭독기는 원문을 읽는다
         (if (shown === text) modifier else modifier.clearAndSetSemantics { this.text = AnnotatedString(text) })
             .iosLineBox(style.merge(fontSize = fontSize, lineHeight = lineHeight), text.hasHangul()), color,
@@ -125,7 +126,7 @@ fun Text(
     onTextLayout: (TextLayoutResult) -> Unit = {},
     style: TextStyle = LocalTextStyle.current,
 ) = M3Text(
-    text.iosGlyphs(fontWeight ?: style.fontWeight, fontSize.takeOrElse { style.fontSize }, LocalUiLabelText.current),
+    text.iosBreaks().iosGlyphs(fontWeight ?: style.fontWeight, fontSize.takeOrElse { style.fontSize }, LocalUiLabelText.current),
     modifier.iosLineBox(style.merge(fontSize = fontSize, lineHeight = lineHeight), text.text.hasHangul()), color,
     fontSize = fontSize, fontWeight = fontWeight, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow,
     softWrap = softWrap, maxLines = maxLines, minLines = minLines, onTextLayout = onTextLayout, style = style,
@@ -183,8 +184,10 @@ private const val LABEL_HANGUL_FROM = 10f
 private const val LABEL_HANGUL_PER_PT = 0.0107f
 private const val LABEL_LATIN_FROM = 11.2f
 private const val LABEL_LATIN_PER_PT = 0.016f
-private fun hangulTracking(size: TextUnit, label: Boolean): TextUnit {
-    if (!size.isSp) return TextUnit.Unspecified
+/** 세미볼드 이상 한글은 작아도 넓히지 않는다(탭 라벨 10pt "티어리스트" 41.7 ↔ 42.7, 카드 이름 10pt 굵게) */
+private const val TRACKING_MAX_WEIGHT = 600
+private fun hangulTracking(size: TextUnit, label: Boolean, weight: Int): TextUnit {
+    if (!size.isSp || weight >= TRACKING_MAX_WEIGHT) return TextUnit.Unspecified
     val t = if (label) (LABEL_HANGUL_FROM - size.value).coerceAtLeast(0f) * LABEL_HANGUL_PER_PT
     else (TRACKING_FROM - max(size.value, TRACKING_FLOOR)).coerceAtLeast(0f) * TRACKING_PER_PT
     return if (t > 0f) (t / HANGUL_SCALE).em else TextUnit.Unspecified
@@ -197,6 +200,22 @@ val LocalUiLabelText = staticCompositionLocalOf { false }
 /** SF 숫자(비례폭)는 Roboto 비례폭 숫자보다 더 넓다 — 티어리스트 "58.3%" 36.0 ↔ 33.2, "11.6%" 32.4 ↔ 30.9 */
 private const val DIGIT_WIDEN = 1.065f
 private fun Char.isFigure() = this in '0'..'9' || this == '.' || this == '%'
+
+/**
+ * iOS(UAX#14 + hangulWordPriority)는 한글끼리만 붙이고 숫자·영문과 한글 사이에선 줄을 바꾼다("…획득합니다. 4 / 라운드가").
+ * Android Phrase는 어절을 통째로 넘긴다 — 그 사이에 폭 없는 줄바꿈 기회(ZWSP)를 넣는다.
+ */
+internal fun AnnotatedString.iosBreaks(): AnnotatedString {
+    fun Char.latin() = this in '0'..'9' || this in 'A'..'Z' || this in 'a'..'z'
+    val cuts = (1 until text.length).filter { val a = text[it - 1]; val b = text[it]; (a.latin() && b.isHangul()) || (a.isHangul() && b.latin()) }
+    if (cuts.isEmpty()) return this
+    return buildAnnotatedString {
+        var from = 0
+        for (c in cuts) { append(subSequence(from, c)); append(ZWSP); from = c }
+        append(subSequence(from, text.length))
+    }
+}
+private const val ZWSP = '\u200B'
 
 private fun Char.isHangul() = this in '\uAC00'..'\uD7A3' || this in '\u3131'..'\u318E'
 internal fun String.hasHangul() = any { it.isHangul() }
@@ -218,7 +237,7 @@ internal fun AnnotatedString.iosGlyphs(base: FontWeight?, size: TextUnit, label:
             var j = i + 1
             while (j < text.length && kind(text[j]) == k && weightAt(j) == w) j++
             if (k == 0) {
-                addStyle(SpanStyle(fontSize = HANGUL_SCALE.em, letterSpacing = hangulTracking(size, label)), i, j)
+                addStyle(SpanStyle(fontSize = HANGUL_SCALE.em, letterSpacing = hangulTracking(size, label, (w ?: FontWeight.Normal).weight)), i, j)
                 if (w != null) addStyle(SpanStyle(fontWeight = FontWeight(hangulWeight(w.weight))), i, j)
             } else {
                 addStyle(latin(w, k == 1, k == 3), i, j)
