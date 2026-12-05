@@ -99,6 +99,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.derivedStateOf
 import com.augmentlab.ui.common.SheetInlineTitle
 import com.augmentlab.ui.common.SheetTopEdge
+import com.augmentlab.ui.common.rememberHeaderDarkness
 
 // RN `features/champions/**`(champion-select-screen·use-champion-select·champion-select-grid). spec launch.md §2.
 
@@ -246,13 +247,16 @@ fun ChampionSelectScreen(mode: LaunchMode, headliner: HeadlinerId?) {
                 }
             }
         }
-        SheetTopEdge { titleScroll }
+        val darkness = rememberHeaderDarkness(gridBackdrop, HeaderTop, HeaderButton) { grid.firstVisibleItemIndex to grid.firstVisibleItemScrollOffset }
+        SheetTopEdge(gridBackdrop, { titleScroll }, { darkness })
         // 헤더: 유리 원 X · ✓, 가운데 작은 제목
         Box(Modifier.fillMaxWidth().padding(start = Spacing.three, end = Spacing.three, top = HeaderTop).height(HeaderButton)) {
           CompositionLocalProvider(LocalBackdrop provides gridBackdrop) {
-            GlassCircleButton({ router.back() }, t("cancel"), Modifier.align(Alignment.CenterStart), backdrop = true) { GlyphIcon(Glyph.Xmark, p.text.secondary) }
-            SheetInlineTitle(t("title"), { titleScroll }, Modifier.align(Alignment.Center))
-            GlassCircleButton(::start, t("start"), Modifier.align(Alignment.CenterEnd), enabled = selectedId != null, backdrop = true) {
+            GlassCircleButton({ router.back() }, t("cancel"), Modifier.align(Alignment.CenterStart), backdrop = true, overDark = darkness) {
+                GlyphIcon(Glyph.Xmark, p.text.secondary)
+            }
+            SheetInlineTitle(t("title"), { titleScroll }, darkness, Modifier.align(Alignment.Center))
+            GlassCircleButton(::start, t("start"), Modifier.align(Alignment.CenterEnd), enabled = selectedId != null, backdrop = true, overDark = darkness) {
                 GlyphIcon(Glyph.Check, if (selectedId != null) p.accent.default else p.text.disabled)
             }
           }

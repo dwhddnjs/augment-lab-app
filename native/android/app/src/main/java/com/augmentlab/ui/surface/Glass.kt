@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.unit.DpOffset
 import com.augmentlab.ui.design.ios
@@ -66,6 +67,12 @@ import com.augmentlab.ui.design.Spacing
 import com.augmentlab.ui.design.TypeStyle
 import com.augmentlab.ui.design.rnText
 import com.augmentlab.ui.design.surfaceBackground
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.RectangleShape
+import android.graphics.Bitmap
 
 // RN `glass-surface.tsx`·`glass-button(-fallback).tsx`. spec design-system §2.2~2.4, android-mapping §4.
 // Android 기준 디자인은 iOS 26 미만 폴백이다 — 리퀴드글라스가 없다.
@@ -122,6 +129,30 @@ val ToolbarSearchBlur = 2.dp
 const val TOOLBAR_SEARCH_SATURATION = 2.6f
 private val CircleBlur = 4.dp
 private const val CIRCLE_SATURATION = 2f
+
+/** [source]를 σ [blur]로 흐려 이 자리(사각형)에 그린다 — Android 12 미만은 그리지 않는다 */
+@Composable
+fun Modifier.blurBehind(source: Backdrop, blur: Dp): Modifier =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) backdrop(source, RectangleShape, blur, 1f) else this
+
+/** 밝기 탐침 크기(px) — 띠를 이만큼으로 줄여 그려 평균을 낸다(줄일 때 2×2만 섞이니 점이 너무 적으면 틈새 하나에 휘둘린다) */
+private const val PROBE_W = 270
+private const val PROBE_H = 30
+
+/** [source] 레이어의 가로 전체 · 세로 [top]부터 [height](px) 띠의 평균 밝기 0…1 */
+suspend fun Backdrop.bandLuminance(probe: GraphicsLayer, density: Density, top: Float, height: Float): Float {
+    val src = layer.size
+    if (src.width == 0 || height <= 0f) return 1f
+    probe.record(density, LayoutDirection.Ltr, IntSize(PROBE_W, PROBE_H)) {
+        scale(PROBE_W / src.width.toFloat(), PROBE_H / height, pivot = Offset.Zero) { translate(0f, -top) { drawLayer(layer) } }
+    }
+    val bitmap = probe.toImageBitmap().asAndroidBitmap().let { if (it.config == Bitmap.Config.HARDWARE) it.copy(Bitmap.Config.ARGB_8888, false) else it }
+    val px = IntArray(PROBE_W * PROBE_H).also { bitmap.getPixels(it, 0, PROBE_W, 0, 0, PROBE_W, PROBE_H) }
+    return px.map { c -> (LUMA_R * (c shr 16 and 0xFF) + LUMA_G * (c shr 8 and 0xFF) + LUMA_B * (c and 0xFF)) / 255f }.average().toFloat()
+}
+private const val LUMA_R = 0.2126f
+private const val LUMA_G = 0.7152f
+private const val LUMA_B = 0.0722f
 
 /** Skia 흐림 반경 → σ: σ = 0.57735·r + 0.5 (RenderEffect.createBlurEffect) */
 private fun blurRadiusFor(sigmaPx: Float) = ((sigmaPx - 0.5f) / 0.57735f).coerceAtLeast(0f)
@@ -205,16 +236,18 @@ fun GlassCircleButton(
     onClick: () -> Unit, contentDescription: String, modifier: Modifier = Modifier, enabled: Boolean = true, inContent: Boolean = false,
     /** 헤더 밑으로 스크롤되는 본문을 비춘다 — 부르는 쪽이 그 본문만 녹화한 [LocalBackdrop]을 줘야 한다(자기를 녹화하면 무한 반복) */
     backdrop: Boolean = false,
+    /** 0…1 = 밑 본문이 어두운 정도(라이트 시트 헤더 적응) — 채움이 회색으로 바뀌고 그림자가 빠진다 */
+    overDark: Float = 0f,
     content: @Composable () -> Unit,
 ) {
     val s = LocalPalette.current.ios
     Box(
         modifier
             .size(CircleSize)
-            .glassSoftShadow(CircleShape, s.circleShadowAlpha)
+            .glassSoftShadow(CircleShape, s.circleShadowAlpha * (1f - overDark))
             .iosGlass(
                 CircleShape, content = inContent, shadow = false,
-                backdrop = if (backdrop) CircleBlur else 0.dp, backdropFill = s.circleBackdropFill, saturation = CIRCLE_SATURATION,
+                backdrop = if (backdrop) CircleBlur else 0.dp, backdropFill = lerp(s.circleBackdropFill, s.circleFillOverDark, overDark), saturation = CIRCLE_SATURATION,
             )
             .clip(CircleShape)
             .pressable(PressedOpacity.TILE, enabled = enabled, onClick = onClick)
