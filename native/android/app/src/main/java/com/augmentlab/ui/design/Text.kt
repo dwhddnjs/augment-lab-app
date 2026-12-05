@@ -27,7 +27,10 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.isUnspecified
 import androidx.compose.ui.unit.isSpecified
+import kotlin.math.min
+import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.roundToInt
 import androidx.compose.material3.Text as M3Text
@@ -72,7 +75,7 @@ fun Text(
         AnnotatedString(shown).iosBreaks().iosGlyphs(fontWeight ?: style.fontWeight, fontSize.takeOrElse { style.fontSize }, LocalUiLabelText.current),
         // 고쳐 그린 글(줄바꿈·말줄임)이어도 화면 낭독기는 원문을 읽는다
         (if (shown === text) modifier else modifier.clearAndSetSemantics { this.text = AnnotatedString(text) })
-            .iosLineBox(style.merge(fontSize = fontSize, lineHeight = lineHeight), text.hasHangul()), color,
+            .iosLineBox(style.merge(fontSize = fontSize, lineHeight = lineHeight), text.hasHangul(), LocalUiLabelText.current), color,
         fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
         textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap,
         maxLines = maxLines, minLines = minLines, style = style,
@@ -128,7 +131,7 @@ fun Text(
     style: TextStyle = LocalTextStyle.current,
 ) = M3Text(
     text.iosBreaks().iosGlyphs(fontWeight ?: style.fontWeight, fontSize.takeOrElse { style.fontSize }, LocalUiLabelText.current),
-    modifier.iosLineBox(style.merge(fontSize = fontSize, lineHeight = lineHeight), text.text.hasHangul()), color,
+    modifier.iosLineBox(style.merge(fontSize = fontSize, lineHeight = lineHeight), text.text.hasHangul(), LocalUiLabelText.current), color,
     fontSize = fontSize, fontWeight = fontWeight, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow,
     softWrap = softWrap, maxLines = maxLines, minLines = minLines, onTextLayout = onTextLayout, style = style,
 )
@@ -180,13 +183,37 @@ private const val TRACKING_FLOOR = 12f
 private const val TRACKING_PER_PT = 0.0058f
 /**
  * 카드 글자(iOS `CardLabel` = UILabel)는 같은 크기 SwiftUI 글자보다 넓다. 한글은 12pt 아래에서 0.009em 더,
- * 영문·숫자는 11.2pt 아래 pt당 0.016em(가로 배율이 한 번 더 곱해진다) 더 띄운다 — 띄어쓰기는 빼고(iOS는 한글 사이 공백을 한글 글꼴로 그린다).
+ * 영문·숫자는 10.9pt 아래 pt당 0.0129em(가로 배율이 한 번 더 곱해진다) 더 띄우고 그 위로는 좁힌다 — 띄어쓰기는 빼고(iOS는 한글 사이 공백을 한글 글꼴로 그린다).
  * 커스텀 compact 카드 설명 7.5 "추가 공격력을 주문력으로 전" 83.7 ↔ 83.7, 드래프트 카드 설명 9 일곱 줄 −1.3 → ±0.5,
  * "Convert Bonus Attack" 82.0 ↔ 82.7, 카드 이름 10 굵게 ±1.
  */
 private const val LABEL_HANGUL_EXTRA = 0.009f
-private const val LABEL_LATIN_FROM = 11.2f
-private const val LABEL_LATIN_PER_PT = 0.016f
+/**
+ * 영어 드래프트 카드(3x) 낱말·띄어쓰기를 따로 쟀다: 설명 9pt는 낱말이 글자당 0.09 넓고 띄어쓰기가 0.45 좁았고,
+ * 이름 12pt 굵게는 낱말이 맞고 띄어쓰기만 0.3 좁았다. 글자는 10.42pt에서 0(그 위로 좁힘), 영문 사이 띄어쓰기는 15pt에서 0으로 더 띄운다.
+ */
+private const val LABEL_LATIN_ZERO = 10.42f
+private const val LABEL_LATIN_PER_PT = 0.0102f
+/** 9pt 아래는 더 가파르다 — 스킬 카드 8pt 낱말이 위 식으로 3% 좁았다(8pt 0.041em이 맞음) */
+private const val LABEL_SMALL_FROM = 9f
+private const val LABEL_SMALL_PER_PT = 0.016f
+/** 한글 사이 띄어쓰기도 9pt 아래에선 좁았다(스킬 카드 8pt −0.3, 커스텀 카드 7.5pt −0.4 → "저항력 감 / 소") */
+private const val LABEL_HANGUL_SPACE_PER_PT = 0.03f
+private const val LABEL_SPACE_ZERO = 15f
+private const val LABEL_SPACE_PER_PT = 0.0083f
+/** 카드 숫자는 9pt부터 글자보다 0.025em 더("%"는 [PERCENT_INK_LABEL]로 따로 — "20%" −0.6, "deal 5-50 bonus magic" −1.4였다. 0.035면 "speed (1.75% per 1"이 +1.6이라 가운데). 8pt 숫자는 이 보정 없이("20," +1.7 → +1.1, "10%," −0.5) */
+private const val LABEL_FIGURE_EXTRA = 0.025f
+/**
+ * SwiftUI 작은 글자(13pt 아래, 500 이상)도 한글 사이가 아닌 띄어쓰기가 좁았다 — 티어리스트 수치 줄 "54.9% · Pick 9.7%"
+ * 띄어쓰기마다 −0.3~−0.6(낱말은 ±0.4), 한국어 "%␣·" −0.4·"픽␣9"는 맞음.
+ */
+private const val UI_SPACE_BELOW = 13f
+private const val UI_SPACE_WEIGHT = 500
+private const val UI_SPACE_EXTRA = 0.03f
+/** 카드 굵은 이름은 12pt 아래로 더 띄운다 — 커스텀 카드 10pt 이름 −2%("Blunt Force" 57.7 ↔ 56.3) */
+private const val BOLD = 700
+private const val LABEL_BOLD_FROM = 12f
+private const val LABEL_BOLD_PER_PT = 0.0065f
 /** 세미볼드 이상 한글은 작아도 넓히지 않는다(탭 라벨 10pt "티어리스트" 41.7 ↔ 42.7, 카드 이름 10pt 굵게) */
 private const val TRACKING_MAX_WEIGHT = 600
 private fun hangulTracking(size: TextUnit, label: Boolean, weight: Int): TextUnit {
@@ -195,9 +222,11 @@ private fun hangulTracking(size: TextUnit, label: Boolean, weight: Int): TextUni
     val t = ui + if (label && size.value < TRACKING_FLOOR) LABEL_HANGUL_EXTRA else 0f
     return if (t > 0f) (t / HANGUL_SCALE).em else TextUnit.Unspecified
 }
-private fun latinTracking(size: TextUnit, label: Boolean, weight: Int) = when {
+private fun latinTracking(size: TextUnit, label: Boolean, weight: Int, figure: Boolean = false) = when {
     !size.isSp -> TextUnit.Unspecified
-    label -> if (size.value < LABEL_LATIN_FROM) ((LABEL_LATIN_FROM - size.value) * LABEL_LATIN_PER_PT).em else TextUnit.Unspecified
+    label -> ((LABEL_LATIN_ZERO - size.value) * LABEL_LATIN_PER_PT + max(0f, LABEL_SMALL_FROM - size.value) * LABEL_SMALL_PER_PT +
+        (if (figure && size.value >= LABEL_SMALL_FROM) LABEL_FIGURE_EXTRA else 0f) +
+        (if (weight >= BOLD) max(0f, LABEL_BOLD_FROM - size.value) * LABEL_BOLD_PER_PT else 0f)).em
     weight < REGULAR_TRACKED_BELOW -> ((REGULAR_TRACKING_ZERO - size.value) * REGULAR_TRACKING_PER_PT).em
     else -> TextUnit.Unspecified
 }
@@ -211,9 +240,27 @@ private const val REGULAR_TRACKING_PER_PT = 0.0076f
 
 /** 이 안의 [Text]는 iOS `CardLabel`(UILabel)처럼 넓게 그린다 — 카드(증강·드래프트·스킬) 글자만 */
 val LocalUiLabelText = staticCompositionLocalOf { false }
-/** SF 숫자(비례폭)는 Roboto 비례폭 숫자보다 더 넓다 — 티어리스트 "58.3%" 36.0 ↔ 33.2, "11.6%" 32.4 ↔ 30.9 */
-private const val DIGIT_WIDEN = 1.065f
+/**
+ * SF 숫자(비례폭)는 Roboto 비례폭 숫자보다 잉크가 좁고 옆 여백이 넓다("5" 6.0 ↔ 6.7, 글자 자리는 티어리스트 "58.3%" 36.0 ↔ 33.2).
+ * 잉크는 줄이고 자리는 자간으로 채운다 — 가로 배율만 키우면 자리는 맞아도 숫자가 뭉툭해진다.
+ */
+private const val DIGIT_INK = 0.99f
+private const val DIGIT_SPACING = 0.02f
+/**
+ * 숫자마다 SF와 Roboto(pnum) 자리 폭 차이가 다르다 — CoreText 12pt 500에서 잰 차이에서 평균을 뺀 나머지(em). "0"~"9", "."
+ * (날짜 "2026. 12. 5." +2.0: "2"·"1"·"."이 상대적으로 넓고 "4"는 좁다)
+ */
+private val DIGIT_FIT = floatArrayOf(-0.0041f, -0.0378f, -0.0155f, 0.0088f, 0.026f, 0.0013f, 0.0102f, -0.0043f, 0.0049f, 0.0102f)
+private const val DOT_FIT = -0.0133f
+private fun Char.fit() = if (this == '.') DOT_FIT else DIGIT_FIT.getOrElse(this - '0') { 0f }
 private fun Char.isFigure() = this in '0'..'9' || this == '.' || this == '%'
+/** "%"는 거꾸로 잉크가 좁다(티어리스트 9.3 ↔ 8.5, 커스텀 카드 7.5pt 6.3 ↔ 5.3). SwiftUI 글자는 자리를 당겨 티어리스트 말줄임 위치를 지킨다 */
+private const val PERCENT_INK = 1.2f
+private const val PERCENT_INK_LABEL = 1.26f
+private const val PERCENT_SPACING_UI = -0.07f
+/** 카드 "%"도 9pt부터는 잉크만 키우고 자리는 당긴다("40% 아래일 때" +2.0, "70%에" +1.7이었다). 7.5pt는 넓은 자리 그대로("Gain 1% bonus / damage" 줄바꿈) */
+private const val PERCENT_SPACING_LABEL = -0.05f
+private fun TextUnit.plusEm(x: Float) = if (x == 0f) this else if (isUnspecified) x.em else (value + x).em
 
 /**
  * iOS(UAX#14 + hangulWordPriority)는 한글끼리만 붙이고 숫자·영문과 한글 사이에선 줄을 바꾼다("…획득합니다. 4 / 라운드가").
@@ -237,39 +284,60 @@ internal fun String.hasHangul() = any { it.isHangul() }
 internal fun AnnotatedString.iosGlyphs(base: FontWeight?, size: TextUnit, label: Boolean = false): AnnotatedString {
     val spans = spanStyles.filter { it.item.fontWeight != null }
     fun weightAt(i: Int) = spans.lastOrNull { i >= it.start && i < it.end }?.item?.fontWeight ?: base
-    fun latin(w: FontWeight?, figure: Boolean, space: Boolean) = SpanStyle(
-        textGeometricTransform = TextGeometricTransform(latinScaleX((w ?: FontWeight.Normal).weight, size) * if (figure) DIGIT_WIDEN else 1f),
-        letterSpacing = if (space) TextUnit.Unspecified else latinTracking(size, label, (w ?: FontWeight.Normal).weight),
+    fun latin(w: FontWeight?, kind: Int, c: Char) = SpanStyle(
+        textGeometricTransform = TextGeometricTransform(
+            latinScaleX((w ?: FontWeight.Normal).weight, size) * when (kind) { 1 -> DIGIT_INK; 5 -> if (label) PERCENT_INK_LABEL else PERCENT_INK; else -> 1f },
+        ),
+        letterSpacing = when (kind) {
+            3 -> if (size.isSp && size.value < LABEL_SMALL_FROM) ((LABEL_SMALL_FROM - size.value) * LABEL_HANGUL_SPACE_PER_PT).em else TextUnit.Unspecified
+            4 -> if (!size.isSp) TextUnit.Unspecified else if (label) ((LABEL_SPACE_ZERO - size.value) * LABEL_SPACE_PER_PT).em else UI_SPACE_EXTRA.em
+            else -> if (!size.isSp) TextUnit.Unspecified else latinTracking(size, label, (w ?: FontWeight.Normal).weight, figure = kind == 1 || kind == 5)
+                .plusEm(when (kind) { 1 -> DIGIT_SPACING + c.fit(); 5 -> if (!label) PERCENT_SPACING_UI else if (size.value >= LABEL_SMALL_FROM) PERCENT_SPACING_LABEL else 0f; else -> 0f })
+        },
     )
-    // 0 한글 · 1 숫자 · 2 그 밖 · 3 띄어쓰기(카드 글자만 따로 — 자간을 빼야 한다)
-    fun kind(c: Char) = if (c.isHangul()) 0 else if (c.isFigure()) 1 else if (label && c.isWhitespace()) 3 else 2
+    fun hangulAt(i: Int) = i in text.indices && text[i].isHangul()
+    // 0 한글 · 1 숫자 · 5 "%" · 2 그 밖 · 카드 글자 띄어쓰기: 3 한글 사이(한글 글꼴 공백, 9pt 아래만 조금) · 4 그 밖(숫자·문장부호 옆 포함, 더 띄운다)
+    fun kind(i: Int): Int {
+        val c = text[i]
+        val spaced = label || (size.isSp && size.value < UI_SPACE_BELOW && ((weightAt(i) ?: FontWeight.Normal).weight >= UI_SPACE_WEIGHT))
+        return if (c.isHangul()) 0 else if (c == '%') 5 else if (c.isFigure()) 1 else if (spaced && c.isWhitespace()) (if (hangulAt(i - 1) && hangulAt(i + 1)) 3 else 4) else 2
+    }
     return AnnotatedString.Builder(this).apply {
         var i = 0
         while (i < text.length) {
-            val k = kind(text[i])
+            val k = kind(i)
             val w = weightAt(i)
             var j = i + 1
-            while (j < text.length && kind(text[j]) == k && weightAt(j) == w) j++
+            while (k != 1 && j < text.length && kind(j) == k && weightAt(j) == w) j++ // 숫자는 글자마다 자간이 달라 한 글자씩
             if (k == 0) {
                 addStyle(SpanStyle(fontSize = HANGUL_SCALE.em, letterSpacing = hangulTracking(size, label, (w ?: FontWeight.Normal).weight)), i, j)
                 if (w != null) addStyle(SpanStyle(fontWeight = FontWeight(hangulWeight(w.weight))), i, j)
             } else {
-                addStyle(latin(w, k == 1, k == 3), i, j)
+                addStyle(latin(w, k, text[i]), i, j)
             }
             i = j
         }
     }.toAnnotatedString()
 }
 
-internal fun Modifier.iosLineBox(style: TextStyle, hangul: Boolean): Modifier {
+internal fun Modifier.iosLineBox(style: TextStyle, hangul: Boolean, label: Boolean = false): Modifier {
     if (!style.lineHeight.isSpecified || !style.fontSize.isSpecified) return this
     return layout { measurable, constraints ->
         val p = measurable.measure(constraints)
         val line = style.lineHeight.toPx()
         val lines = max(1, (p.height / line).toInt())
-        val target = ((lines - 1) * line + max(line, style.fontSize.toPx() * SF_LINE_RATIO)).roundToInt()
+        val natural = style.fontSize.toPx() * SF_LINE_RATIO
+        val target = ((lines - 1) * line + max(line, natural)).roundToInt()
         val h = if (constraints.hasFixedHeight || target >= p.height) p.height else max(target, constraints.minHeight)
         val lift = if (hangul) (style.fontSize.toPx() * HANGUL_LIFT).roundToInt() else 0
-        layout(p.width, h) { p.place(0, (h - p.height) / 2 - lift) }
+        // SwiftUI Text는 기본 줄 높이를 iPhone 픽셀(1/3pt) 위로 올린다 — 그 몫만큼 글자 아래가 크다(카드 UILabel은 칸이 고정이라 뺀다)
+        val rise = if (label || constraints.hasFixedHeight) 0 else {
+            val pt = natural / density
+            ((ceil(pt * IOS_SCALE - CEIL_EPS) / IOS_SCALE - pt) * density).roundToInt()
+        }
+        layout(p.width, min(h + rise, constraints.maxHeight)) { p.place(0, (h - p.height) / 2 - lift) }
     }
 }
+/** iPhone 3x — SwiftUI가 글자 상자를 맞추는 픽셀 격자. 14pt 16.71 → 17.0(+0.29), 16pt +0.24(빌드 상세 카드 제목·능력치 칸 1px, 3x 캡처) */
+private const val IOS_SCALE = 3f
+private const val CEIL_EPS = 0.001f

@@ -44,6 +44,7 @@ import com.augmentlab.ui.design.HeroOverlay
 import com.augmentlab.ui.design.LocalPalette
 import com.augmentlab.ui.design.SkillCardColors
 import com.augmentlab.ui.design.Spacing
+import com.augmentlab.ui.design.hasHangul
 import com.augmentlab.ui.design.rnText
 import com.augmentlab.ui.headliner.HeadlinerAssets
 import com.augmentlab.ui.headliner.get
@@ -58,6 +59,8 @@ private val ICON_SIZE = 34.dp
 /** 이름은 증강 카드와 같은 12. 설명은 문양 아래 공간이 좁아 8. 키 9. */
 private const val NAME_TEXT = 12f
 private const val NAME_LINE = 14f
+/** 영어 이름·본문 글자가 iOS보다 0.4~0.6 높다(3x 캡처, 아이콘은 같음. 한국어는 맞다) — 그리기만 내린다 */
+private val TEXT_DROP = 0.5.dp
 private const val BODY_TEXT = 8f
 private const val BODY_LINE = 12f
 private const val KEY_TEXT = 9f
@@ -86,6 +89,7 @@ fun SkillCard(
     val keyLabel = skill.id.uppercase()
     val spellName = spell?.name ?: keyLabel
     val bodyStyle = rnText(BODY_TEXT, BODY_LINE, scales = false).copy(textAlign = TextAlign.Center, lineBreak = LineBreak.Simple)
+    val drop = if (texts.skillTitle.hasHangul()) 0.dp else TEXT_DROP
 
     PickCard(index, exitMode, entryMode, disabled, onPick, modifier) {
         Box(
@@ -117,12 +121,12 @@ fun SkillCard(
                 }
 
                 Text(
-                    texts.skills[skill.id].orEmpty(), Modifier.padding(top = Spacing.one),
+                    texts.skills[skill.id].orEmpty(), Modifier.padding(top = Spacing.one).offset(y = drop),
                     style = rnText(NAME_TEXT, NAME_LINE, FontWeight.Bold, scales = false),
                     color = HeroOverlay.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
 
-                Column(Modifier.padding(top = Spacing.one), verticalArrangement = Arrangement.spacedBy(Spacing.half), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.padding(top = Spacing.one).offset(y = drop), verticalArrangement = Arrangement.spacedBy(Spacing.half), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         hangulWordMarked(texts.skillTitle.replace("{spell}", spellName)),
                         style = bodyStyle, color = SkillCardColors.body, maxLines = 2, overflow = TextOverflow.Ellipsis,

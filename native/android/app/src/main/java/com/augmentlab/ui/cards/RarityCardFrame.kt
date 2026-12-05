@@ -139,6 +139,16 @@ private val NormalText = TextSpec(name = 12f, desc = 9f, descLine = 12.5f, gap =
 /** 커스텀 그리드는 카드가 좁아 8pt로는 1.4배 간격이 안 들어가 7.5pt */
 private val CompactText = TextSpec(name = 10f, desc = 7.5f, descLine = 10.5f, gap = Spacing.one)
 
+/**
+ * Android 줄 높이는 3x에서 정수 px로 올림된다(설명 12.5 → 12.67) — 글자가 첫 줄 1.0 높게 시작해 줄마다 0.17씩 내려온다.
+ * 오차를 위아래로 나누게 0.65 내린다. 한글 글리프(Noto) 좌우 여백이 넓어 iOS가 넣는 마지막 음절이 0.2 넘쳐 내려가던 것은
+ * 가운데 정렬 그대로 칸을 0.4 넓혀 받는다("피해를 입힙").
+ */
+private val TEXT_DROP = 0.65.dp
+/** 작은 카드(커스텀)는 이름이 맞고 설명이 0.7 낮았다 — 반만 내린다 */
+private val TEXT_DROP_COMPACT = 0.3.dp
+private val TEXT_SLACK = 0.4.dp
+
 /** 이름 줄 상자 윗선 → 한글 글자 윗선(글자 크기 대비). RN에서 재서 맞춘 값. */
 private const val NAME_INK_TOP = 0.18f
 
@@ -199,7 +209,7 @@ fun RarityCardFrame(augment: Augment, cardWidth: Dp, modifier: Modifier = Modifi
         // iOS 카드 글자는 CardLabel(UILabel) — SwiftUI 글자보다 넓다
         CompositionLocalProvider(LocalUiLabelText provides true) {
         Column(
-            Modifier.offset(x = side, y = textTop).size(textWidth, textBottom - textTop).clipToBounds(),
+            Modifier.offset(x = side - TEXT_SLACK / 2, y = textTop + if (compact) TEXT_DROP_COMPACT else TEXT_DROP).size(textWidth + TEXT_SLACK, textBottom - textTop).clipToBounds(),
             verticalArrangement = Arrangement.spacedBy(spec.gap),
         ) {
             Text(name, Modifier.fillMaxWidth(), style = nameStyle, maxLines = 2, overflow = TextOverflow.Ellipsis)
