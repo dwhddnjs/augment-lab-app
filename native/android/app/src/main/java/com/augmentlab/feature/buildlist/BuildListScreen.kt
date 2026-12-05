@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -117,8 +118,11 @@ fun BuildListScreen() {
 private fun FilterBar(value: BuildFilter, onChange: (BuildFilter) -> Unit) {
     val t = L.t()
     val entries = BuildFilter.entries
-    IosSegmented(entries.map { t(it.name) }, entries.indexOf(value), Modifier.padding(top = PickerTop)) { onChange(entries[it]) }
+    IosSegmented(entries.map { t(it.name) }, entries.indexOf(value), Modifier.offset(y = PickerDrop)) { onChange(entries[it]) }
 }
 
-/** iOS `Picker(.segmented)`는 목록 위 여백(8)보다 0.7 더 내려앉는다(+ 안드로이드 반올림 0.3, 라이트 3x 캡처) */
-private val PickerTop = 1.dp
+/**
+ * iOS `Picker(.segmented)`는 자리(32)는 그대로 두고 그림만 0.67 내려 그린다 — 카드 격자는 자리 끝 + 12(그림 끝 + 11.33).
+ * 자리째 내리면(padding) 격자까지 1.33 밀린다(다크 3x 캡처). 안드로이드 자리가 0.33 낮아 0.33만 내린다.
+ */
+private val PickerDrop = 0.33.dp
