@@ -200,6 +200,13 @@ private const val LABEL_SPACE_ZERO = 15f
 private const val LABEL_SPACE_PER_PT = 0.0083f
 /** 카드 숫자는 9pt부터 글자보다 0.01em 더("%"는 [PERCENT_WIDEN]으로 따로 — "20%" −0.6, "speed (1.75% per 1" −1.0이었다). 8pt 숫자는 이 보정 없이("20," +1.7 → +1.1, "10%," −0.5) */
 private const val LABEL_FIGURE_EXTRA = 0.01f
+/**
+ * SwiftUI 작은 글자(13pt 아래, 500 이상)도 한글 사이가 아닌 띄어쓰기가 좁았다 — 티어리스트 수치 줄 "54.9% · Pick 9.7%"
+ * 띄어쓰기마다 −0.3~−0.6(낱말은 ±0.4), 한국어 "%␣·" −0.4·"픽␣9"는 맞음.
+ */
+private const val UI_SPACE_BELOW = 13f
+private const val UI_SPACE_WEIGHT = 500
+private const val UI_SPACE_EXTRA = 0.03f
 /** 카드 굵은 이름은 12pt 아래로 더 띄운다 — 커스텀 카드 10pt 이름 −2%("Blunt Force" 57.7 ↔ 56.3) */
 private const val BOLD = 700
 private const val LABEL_BOLD_FROM = 12f
@@ -233,8 +240,10 @@ val LocalUiLabelText = staticCompositionLocalOf { false }
 /** SF 숫자(비례폭)는 Roboto 비례폭 숫자보다 더 넓다 — 티어리스트 "58.3%" 36.0 ↔ 33.2, "11.6%" 32.4 ↔ 30.9 */
 private const val DIGIT_WIDEN = 1.065f
 private fun Char.isFigure() = this in '0'..'9' || this == '.' || this == '%'
-/** 카드 "%"는 숫자보다 더 좁다 — 커스텀 카드 7.5pt 6.3 ↔ 5.3 (SwiftUI 글자에 걸면 티어리스트 수치가 넘쳐 말줄임된다) */
+/** 카드 "%"는 숫자보다 더 좁다 — 커스텀 카드 7.5pt 6.3 ↔ 5.3 (SwiftUI 글자에 같은 값을 걸면 티어리스트 수치가 넘쳐 말줄임된다) */
 private const val PERCENT_WIDEN = 1.12f
+/** SwiftUI 글자 "%"는 조금만 — 티어리스트 "9.7%" −0.4, "Pick 12.4%" 말줄임이 iOS와 같아진다 */
+private const val PERCENT_WIDEN_UI = 1.03f
 
 /**
  * iOS(UAX#14 + hangulWordPriority)는 한글끼리만 붙이고 숫자·영문과 한글 사이에선 줄을 바꾼다("…획득합니다. 4 / 라운드가").
@@ -260,19 +269,24 @@ internal fun AnnotatedString.iosGlyphs(base: FontWeight?, size: TextUnit, label:
     fun weightAt(i: Int) = spans.lastOrNull { i >= it.start && i < it.end }?.item?.fontWeight ?: base
     fun latin(w: FontWeight?, kind: Int) = SpanStyle(
         textGeometricTransform = TextGeometricTransform(
-            latinScaleX((w ?: FontWeight.Normal).weight, size) * when (kind) { 1 -> DIGIT_WIDEN; 5 -> DIGIT_WIDEN * PERCENT_WIDEN; else -> 1f },
+            latinScaleX((w ?: FontWeight.Normal).weight, size) * when (kind) {
+                1 -> DIGIT_WIDEN
+                5 -> DIGIT_WIDEN * if (label) PERCENT_WIDEN else PERCENT_WIDEN_UI
+                else -> 1f
+            },
         ),
         letterSpacing = when (kind) {
             3 -> if (size.isSp && size.value < LABEL_SMALL_FROM) ((LABEL_SMALL_FROM - size.value) * LABEL_HANGUL_SPACE_PER_PT).em else TextUnit.Unspecified
-            4 -> if (size.isSp) ((LABEL_SPACE_ZERO - size.value) * LABEL_SPACE_PER_PT).em else TextUnit.Unspecified
+            4 -> if (!size.isSp) TextUnit.Unspecified else if (label) ((LABEL_SPACE_ZERO - size.value) * LABEL_SPACE_PER_PT).em else UI_SPACE_EXTRA.em
             else -> latinTracking(size, label, (w ?: FontWeight.Normal).weight, figure = kind == 1 || kind == 5)
         },
     )
     fun hangulAt(i: Int) = i in text.indices && text[i].isHangul()
-    // 0 한글 · 1 숫자 · 5 카드 "%" · 2 그 밖 · 카드 글자 띄어쓰기: 3 한글 사이(한글 글꼴 공백, 9pt 아래만 조금) · 4 그 밖(숫자·문장부호 옆 포함, 더 띄운다)
+    // 0 한글 · 1 숫자 · 5 "%" · 2 그 밖 · 카드 글자 띄어쓰기: 3 한글 사이(한글 글꼴 공백, 9pt 아래만 조금) · 4 그 밖(숫자·문장부호 옆 포함, 더 띄운다)
     fun kind(i: Int): Int {
         val c = text[i]
-        return if (c.isHangul()) 0 else if (label && c == '%') 5 else if (c.isFigure()) 1 else if (label && c.isWhitespace()) (if (hangulAt(i - 1) && hangulAt(i + 1)) 3 else 4) else 2
+        val spaced = label || (size.isSp && size.value < UI_SPACE_BELOW && ((weightAt(i) ?: FontWeight.Normal).weight >= UI_SPACE_WEIGHT))
+        return if (c.isHangul()) 0 else if (c == '%') 5 else if (c.isFigure()) 1 else if (spaced && c.isWhitespace()) (if (hangulAt(i - 1) && hangulAt(i + 1)) 3 else 4) else 2
     }
     return AnnotatedString.Builder(this).apply {
         var i = 0
