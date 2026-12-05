@@ -160,6 +160,8 @@ private const val HANGUL_SCALE = 0.95f
  */
 private fun latinScaleX(weight: Int, size: TextUnit) = when {
     size.isSp && size.value >= DISPLAY_FROM -> 1.035f
+    // SF는 20pt부터 좁은 Display — 세미볼드는 여기서 이미 좁다(아이템 선택 제목 20pt "Item Select" +7.3%, 챔피언 이름 +3.1%)
+    size.isSp && size.value >= SEMIBOLD_DISPLAY_FROM && weight in 600 until 700 -> 1.035f
     weight >= 800 -> 1.09f
     weight >= 700 -> 1.11f
     weight >= 600 -> 1.08f
@@ -167,6 +169,7 @@ private fun latinScaleX(weight: Int, size: TextUnit) = when {
     else -> 1.03f
 }
 private const val DISPLAY_FROM = 28f
+private const val SEMIBOLD_DISPLAY_FROM = 20f
 /**
  * iOS는 작은 글자일수록 자간을 넓힌다(SF 크기별 tracking) — [HANGUL_SCALE]은 15pt 근처 기준이라 15→12pt 사이에서 pt당 0.0058em씩 더 띄운다.
  * SwiftUI 글자는 12pt 아래로 더 넓어지지 않는다(티어리스트 12·14pt, 챔피언 변경 9pt 이름으로 맞춤).
