@@ -21,7 +21,8 @@ class TextTest {
         val s = AnnotatedString("승률 58%").iosGlyphs(FontWeight.SemiBold, 13.sp)
         assertEquals(listOf(Triple(0, 2, 500)), s.weights())
         assertEquals(listOf(Triple(0, 2, 0.95f.em)), s.sizes())
-        assertEquals(listOf(Triple(2, 6, 1.08f)), s.scaleX())
+        // 공백은 굵기별 늘림, 숫자·%는 SF 숫자 폭만큼 더 늘린다
+        assertEquals(listOf(Triple(2, 3, 1.08f), Triple(3, 6, 1.08f * 1.065f)), s.scaleX())
     }
 
     @Test fun spanWeightWins() {

@@ -149,6 +149,9 @@ private fun latinScaleX(weight: Int, size: TextUnit) = when {
     else -> 1.03f
 }
 private const val DISPLAY_FROM = 28f
+/** SF 숫자(비례폭)는 Roboto 비례폭 숫자보다 더 넓다 — 티어리스트 "58.3%" 36.0 ↔ 33.2, "11.6%" 32.4 ↔ 30.9 */
+private const val DIGIT_WIDEN = 1.065f
+private fun Char.isFigure() = this in '0'..'9' || this == '.' || this == '%'
 
 private fun Char.isHangul() = this in '\uAC00'..'\uD7A3' || this in '\u3131'..'\u318E'
 internal fun String.hasHangul() = any { it.isHangul() }
@@ -156,19 +159,23 @@ internal fun String.hasHangul() = any { it.isHangul() }
 internal fun AnnotatedString.iosGlyphs(base: FontWeight?, size: TextUnit): AnnotatedString {
     val spans = spanStyles.filter { it.item.fontWeight != null }
     fun weightAt(i: Int) = spans.lastOrNull { i >= it.start && i < it.end }?.item?.fontWeight ?: base
-    fun latin(w: FontWeight?) = SpanStyle(textGeometricTransform = TextGeometricTransform(latinScaleX((w ?: FontWeight.Normal).weight, size)))
+    fun latin(w: FontWeight?, figure: Boolean) = SpanStyle(
+        textGeometricTransform = TextGeometricTransform(latinScaleX((w ?: FontWeight.Normal).weight, size) * if (figure) DIGIT_WIDEN else 1f),
+    )
+    // 0 한글 · 1 숫자 · 2 그 밖
+    fun kind(c: Char) = if (c.isHangul()) 0 else if (c.isFigure()) 1 else 2
     return AnnotatedString.Builder(this).apply {
         var i = 0
         while (i < text.length) {
-            val hangul = text[i].isHangul()
+            val k = kind(text[i])
             val w = weightAt(i)
             var j = i + 1
-            while (j < text.length && text[j].isHangul() == hangul && weightAt(j) == w) j++
-            if (hangul) {
+            while (j < text.length && kind(text[j]) == k && weightAt(j) == w) j++
+            if (k == 0) {
                 addStyle(SpanStyle(fontSize = HANGUL_SCALE.em), i, j)
                 if (w != null) addStyle(SpanStyle(fontWeight = FontWeight(hangulWeight(w.weight))), i, j)
             } else {
-                addStyle(latin(w), i, j)
+                addStyle(latin(w, k == 1), i, j)
             }
             i = j
         }
