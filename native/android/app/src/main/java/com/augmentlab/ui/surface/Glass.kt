@@ -1,5 +1,29 @@
 package com.augmentlab.ui.surface
 
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.draw.drawWithContent
+import android.os.Build
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionOnScreen
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.ceil
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +54,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.augmentlab.ui.design.Icon
 import com.augmentlab.ui.design.IconRef
@@ -68,22 +93,103 @@ fun GlassSurface(
     )
 }
 
+/**
+ * 유리 뒤에 비칠 본문(셸이 탭 화면을 녹화한 레이어). 없거나 Android 12 미만이면 뒤 흐림 없이 불투명 근사색.
+ * 녹화 대상(탭 화면) 바깥 — 탭바·팝업 창(메뉴) — 에서만 쓴다. 안에서 쓰면 자기 자신을 다시 그린다.
+ */
+val LocalBackdrop = staticCompositionLocalOf<Backdrop?> { null }
+
+/** 녹화한 본문 레이어 + 그 레이어의 화면 위치(유리가 자기 자리만큼 옮겨 비춘다) */
+class Backdrop(val layer: GraphicsLayer) {
+    var origin by mutableStateOf(Offset.Zero)
+}
+
+@Composable
+fun rememberBackdrop(): Backdrop {
+    val layer = rememberGraphicsLayer()
+    return remember(layer) { Backdrop(layer) }
+}
+
+/** 이 노드가 그리는 것을 [backdrop]에 녹화하고 그대로 그린다 — 위에 뜬 유리가 이것을 흐려 비춘다 */
+fun Modifier.backdropSource(backdrop: Backdrop): Modifier =
+    onPlaced { backdrop.origin = it.positionOnScreen() }
+        .drawWithContent { backdrop.layer.record { this@drawWithContent.drawContent() }; drawLayer(backdrop.layer) }
+
+/** 탭바 유리 뒤 흐림 σ(iOS 라이트 탭바 맞춤 2~4pt) · 메뉴(6pt) · 툴바 검색(2pt, 채도 2.6) */
+val TabBarBlur = 3.dp
+val MenuBlur = 6.dp
+val ToolbarSearchBlur = 2.dp
+const val TOOLBAR_SEARCH_SATURATION = 2.6f
+private val CircleBlur = 4.dp
+private const val CIRCLE_SATURATION = 2f
+
+/** Skia 흐림 반경 → σ: σ = 0.57735·r + 0.5 (RenderEffect.createBlurEffect) */
+private fun blurRadiusFor(sigmaPx: Float) = ((sigmaPx - 0.5f) / 0.57735f).coerceAtLeast(0f)
+
+/** [source]의 이 자리 부분을 흐려(채도 [saturation]) [shape] 안에 그린다. 가장자리가 비지 않게 3σ 더 넓게 녹화한다 */
+@Composable
+private fun Modifier.backdrop(source: Backdrop, shape: Shape, blur: Dp, saturation: Float): Modifier {
+    val blurred = rememberGraphicsLayer()
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    // 화면 좌표 — 본문 레이어는 화면 (0,0)에서 녹화되고, 메뉴는 다른 창(팝업)이라 창 기준 좌표가 다르다
+    return onPlaced { origin = it.positionOnScreen() }.drawBehind {
+        val sigma = blur.toPx()
+        val m = ceil(sigma * 3)
+        val r = blurRadiusFor(sigma)
+        blurred.renderEffect = BlurEffect(r, r, TileMode.Clamp)
+        blurred.colorFilter = if (saturation != 1f) ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(saturation) }) else null
+        blurred.record(IntSize((size.width + m * 2).toInt(), (size.height + m * 2).toInt())) {
+            translate(source.origin.x - origin.x + m, source.origin.y - origin.y + m) { drawLayer(source.layer) }
+        }
+        clipPath(Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawBehind)) }) {
+            translate(-m, -m) { drawLayer(blurred) }
+        }
+    }
+}
+
+/**
+ * iOS 26 유리 그림자(라이트) — 탭바 둘레를 뒤 복원 화면과 비교: 넓은 층(σ≈20pt, 아래로 8) + 좁은 층(σ≈4pt).
+ * Compose 그림자 반경은 σ의 약 1.8배.
+ */
+private object GlassShadow {
+    val WideRadius = 36.dp
+    val WideY = 12.dp
+    val TightRadius = 7.dp
+    val TightY = 4.dp
+    const val TIGHT_RATIO = 0.75f
+}
+
+/** 유리 넓은 그림자 한 겹 — σ≈19.5 · 아래 10(원 버튼·툴바 검색 캡슐 3x 캡처 맞춤). 탭바처럼 좁은 층은 없다 */
+private val SoftShadowRadius = 35.dp
+private val SoftShadowY = 10.dp
+
+fun Modifier.glassSoftShadow(shape: Shape, alpha: Float): Modifier =
+    if (alpha > 0f) dropShadow(shape, Shadow(SoftShadowRadius, Color.Black, offset = DpOffset(0.dp, SoftShadowY), alpha = alpha)) else this
+
 /** iOS 26 유리 테두리 — 3x 캡처에서 2px(0.67pt) */
 private val GlassRim = 0.75.dp
 
 /**
- * iOS 26 리퀴드 글라스 근사(탭바·내비 바 버튼·알림·검색창). 채움 + 위가 밝은 테두리 + 라이트만 옅은 그림자.
- * ponytail: 뒤 배경 흐림은 없다(Compose에 백드롭 블러가 없다) — 채움을 불투명하게 둬 뒤 글자가 비치지 않게 한다.
+ * iOS 26 리퀴드 글라스 근사(탭바·내비 바 버튼·메뉴·검색창). 채움 + 위가 밝은 테두리 + 라이트만 그림자.
+ * [backdrop] σ를 주면 [LocalBackdrop]을 흐려 비추고 반투명 [backdropFill]을 얹는다(Android 12+). 아니면 불투명 근사색.
+ * ponytail: 가장자리 굴절(렌즈)은 없다.
  */
 @Composable
-fun Modifier.iosGlass(shape: Shape, fill: Color? = null, content: Boolean = false): Modifier {
+fun Modifier.iosGlass(
+    shape: Shape, fill: Color? = null, content: Boolean = false,
+    backdrop: Dp = 0.dp, backdropFill: Color? = null, saturation: Float = 1f, shadow: Boolean = true,
+): Modifier {
     val s = LocalPalette.current.ios
+    val layer = LocalBackdrop.current.takeIf { backdrop > 0.dp && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
     return this
         .then(
-            if (s.glassShadowAlpha > 0f) Modifier.dropShadow(shape, Shadow(radius = 20.dp, color = Color.Black, offset = DpOffset(0.dp, 2.dp), alpha = s.glassShadowAlpha))
+            if (shadow && s.glassShadowAlpha > 0f) Modifier
+                .dropShadow(shape, Shadow(radius = GlassShadow.WideRadius, color = Color.Black, offset = DpOffset(0.dp, GlassShadow.WideY), alpha = s.glassShadowAlpha))
+                .dropShadow(shape, Shadow(radius = GlassShadow.TightRadius, color = Color.Black, offset = DpOffset(0.dp, GlassShadow.TightY), alpha = s.glassShadowAlpha * GlassShadow.TIGHT_RATIO))
             else Modifier,
         )
-        .background(fill ?: if (content) s.contentGlassFill else s.glassFill, shape)
+        .then(if (layer != null) Modifier.backdrop(layer, shape, backdrop, saturation) else Modifier)
+        .background(if (layer != null) backdropFill ?: s.glassBackdropFill else fill ?: if (content) s.contentGlassFill else s.glassFill, shape)
         .then(
             if (content) Modifier.border(ContentRim, s.contentGlassRim, shape)
             else Modifier.border(GlassRim, Brush.verticalGradient(listOf(s.glassRimTop, s.glassRimBottom)), shape),
@@ -97,12 +203,19 @@ private val ContentRim = 1.dp
 @Composable
 fun GlassCircleButton(
     onClick: () -> Unit, contentDescription: String, modifier: Modifier = Modifier, enabled: Boolean = true, inContent: Boolean = false,
+    /** 헤더 밑으로 스크롤되는 본문을 비춘다 — 부르는 쪽이 그 본문만 녹화한 [LocalBackdrop]을 줘야 한다(자기를 녹화하면 무한 반복) */
+    backdrop: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    val s = LocalPalette.current.ios
     Box(
         modifier
             .size(CircleSize)
-            .iosGlass(CircleShape, content = inContent)
+            .glassSoftShadow(CircleShape, s.circleShadowAlpha)
+            .iosGlass(
+                CircleShape, content = inContent, shadow = false,
+                backdrop = if (backdrop) CircleBlur else 0.dp, backdropFill = s.circleBackdropFill, saturation = CIRCLE_SATURATION,
+            )
             .clip(CircleShape)
             .pressable(PressedOpacity.TILE, enabled = enabled, onClick = onClick)
             .semantics { this.contentDescription = contentDescription },

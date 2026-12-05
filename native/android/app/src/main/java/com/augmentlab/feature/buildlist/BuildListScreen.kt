@@ -40,6 +40,7 @@ import com.augmentlab.ui.design.LocalPalette
 import com.augmentlab.ui.design.Spacing
 import com.augmentlab.ui.design.TypeStyle
 import com.augmentlab.ui.design.rnText
+import com.augmentlab.app.shell.LocalHeaderInset
 
 // RN `features/builds/screens/build-list-screen.tsx`·`components/build-filter-bar.tsx`. spec home-builds.md §3.
 // 큰 제목 "내 빌드"·뒤로·접힘은 셸이 단다.
@@ -92,7 +93,7 @@ fun BuildListScreen() {
             GridCells.Fixed(2),
             Modifier.fillMaxSize(),
             // iOS처럼 떠 있는 탭바 높이(안전 영역) + BottomTabInset + 16
-            contentPadding = PaddingValues(start = Spacing.three, end = Spacing.three, top = Spacing.two, bottom = LocalTabBarInset.current + BottomTabInset + Spacing.three),
+            contentPadding = PaddingValues(start = Spacing.three, end = Spacing.three, top = LocalHeaderInset.current + Spacing.two, bottom = LocalTabBarInset.current + BottomTabInset + Spacing.three),
             horizontalArrangement = Arrangement.spacedBy(GridGap),
             verticalArrangement = Arrangement.spacedBy(GridGap),
         ) {

@@ -80,6 +80,7 @@ import com.augmentlab.ui.surface.PressedOpacity
 import com.augmentlab.ui.surface.pressable
 import kotlin.math.hypot
 import kotlin.math.roundToInt
+import com.augmentlab.app.shell.LocalHeaderInset
 
 // RN `features/builds/screens/home-screen.tsx`·`components/{start-card,empty-build-card}.tsx`. spec home-builds.md §1.
 // 큰 제목·접힘은 셸이 단다.
@@ -127,7 +128,7 @@ fun HomeScreen() {
     Column(
         Modifier.fillMaxSize().background(p.surface.base).verticalScroll(rememberScrollState())
             // iOS처럼 떠 있는 탭바 높이(안전 영역) + BottomTabInset + 24
-            .padding(start = Spacing.three, end = Spacing.three, top = Spacing.two, bottom = LocalTabBarInset.current + BottomTabInset + Spacing.four),
+            .padding(start = Spacing.three, end = Spacing.three, top = LocalHeaderInset.current + Spacing.two, bottom = LocalTabBarInset.current + BottomTabInset + Spacing.four),
         verticalArrangement = Arrangement.spacedBy(Spacing.five - Spacing.one),
     ) {
         // 연타하면 챔피언 시트가 두 번 열린다 — 시트가 떠 있는 동안은 열지 않는다(시트는 바로 세워진다)

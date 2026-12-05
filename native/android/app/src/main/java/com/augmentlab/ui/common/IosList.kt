@@ -38,6 +38,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -49,6 +51,7 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.augmentlab.ui.design.Glyph
 import com.augmentlab.ui.design.GlyphIcon
+import com.augmentlab.ui.surface.MenuBlur
 import com.augmentlab.ui.surface.iosGlass
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -58,6 +61,7 @@ import com.augmentlab.ui.design.LocalPalette
 import com.augmentlab.ui.design.Spacing
 import com.augmentlab.ui.design.ios
 import com.augmentlab.ui.design.rnText
+import com.augmentlab.ui.surface.glassSoftShadow
 
 /**
  * iOS 26 `List(.insetGrouped)` 치수 — 마이페이지·데이터 관리 3x 캡처에서 잰 값(2026-12-05).
@@ -187,6 +191,8 @@ private object Menu {
     /** 메뉴 오른쪽 끝 = 카드 오른쪽 끝에서 16 안쪽. 아래 끝 = 카드 아래 끝에서 1.5 위 (테마·언어 메뉴 둘 다) */
     val End = 16.dp
     val AboveCardBottom = 1.5.dp
+    /** 그림자가 팝업 창 끝에서 잘리지 않게 둘러 둔 여백(넓은 그림자 반경 + 아래 오프셋) */
+    val ShadowRoom = 56.dp
 }
 
 /**
@@ -199,15 +205,25 @@ fun <T> IosMenu(expanded: Boolean, onDismiss: () -> Unit, options: List<Pair<T, 
     state.targetState = expanded
     if (!state.currentState && !state.targetState) return
     val p = LocalPalette.current
-    val offset = with(LocalDensity.current) { IntOffset(-Menu.End.roundToPx(), (IosList.RowMinHeight * rowsBelow - Menu.AboveCardBottom).roundToPx()) }
-    Popup(Alignment.BottomEnd, offset, onDismiss, PopupProperties(focusable = true)) {
+    val offset = with(LocalDensity.current) {
+        IntOffset((Menu.ShadowRoom - Menu.End).roundToPx(), (IosList.RowMinHeight * rowsBelow - Menu.AboveCardBottom + Menu.ShadowRoom).roundToPx())
+    }
+    // 그림자 여백이 화면 밖으로 나가도 창을 밀어 넣지 않는다(밀면 메뉴 자리가 옮겨진다)
+    Popup(Alignment.BottomEnd, offset, onDismiss, PopupProperties(focusable = true, clippingEnabled = false)) {
         val origin = TransformOrigin(1f, 0.5f)
         AnimatedVisibility(
             state,
             enter = scaleIn(tween(MENU_IN), 0.6f, origin) + fadeIn(tween(MENU_IN)),
             exit = scaleOut(tween(MENU_OUT), 0.8f, origin) + fadeOut(tween(MENU_OUT)),
         ) {
-            Column(Modifier.width(Menu.Width).iosGlass(RoundedCornerShape(Menu.Radius), p.ios.menuFill).padding(vertical = Menu.PadV)) {
+            // 그림자 여백도 팝업 창 안이라 바깥 탭으로 안 닫힌다 — 여백을 누르면 닫는다
+            Column(
+                Modifier.pointerInput(Unit) { detectTapGestures { onDismiss() } }
+                    .padding(Menu.ShadowRoom).pointerInput(Unit) { detectTapGestures { } }.width(Menu.Width)
+                    .glassSoftShadow(RoundedCornerShape(Menu.Radius), p.ios.menuShadowAlpha)
+                .iosGlass(RoundedCornerShape(Menu.Radius), p.ios.menuFill, backdrop = MenuBlur, backdropFill = p.ios.menuBackdropFill, shadow = false)
+                    .padding(vertical = Menu.PadV),
+            ) {
                 options.forEach { (value, label) ->
                     Box(
                         Modifier.fillMaxWidth().height(Menu.Item)

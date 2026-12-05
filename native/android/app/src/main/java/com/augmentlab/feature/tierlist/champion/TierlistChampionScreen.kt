@@ -81,6 +81,13 @@ import com.augmentlab.ui.design.TypeStyle
 import com.augmentlab.ui.design.rnText
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.runtime.CompositionLocalProvider
+import com.augmentlab.ui.surface.rememberBackdrop
+import com.augmentlab.ui.surface.backdropSource
+import com.augmentlab.ui.surface.LocalBackdrop
+import com.augmentlab.ui.common.SheetInlineTitle
+import com.augmentlab.ui.common.SheetTopEdge
 
 // RN `features/tierlist/screens/tierlist-champion-screen.tsx` + components(header·augment·item·spell) + hooks(staged-expand).
 // spec tierlist.md §2, design-system §3.7.
@@ -109,6 +116,7 @@ private const val LARGE_TITLE_SIZE = 28f
 private const val LARGE_TITLE_LINE = 34f
 /** iOS 26 시트 내비 바: 위 16에 닫기 유리 원 44 → 큰 제목 줄 상자 위 80 · 아래 본문까지 32.3 (2026-12-05 3x 캡처) */
 private val ToolbarTop = Spacing.three
+private val HeaderButton = 44.dp
 private val TitleTop = 20.dp
 private val TitleBottom = 24.3.dp
 /** 본문 하단 여백 — 마지막 아이템 줄이 홈 인디케이터에 붙지 않게 */
@@ -145,18 +153,20 @@ private fun ChampionDetail(championKey: String) {
     val champion = data.championsByKey[championKey]
     val row = Tierlist.findRow(data.tierlist.aram, championKey)
 
-    Column(Modifier.fillMaxSize().background(p.surface.base)) {
-        // 챔피언을 못 찾아도 닫기는 있어야 빠져나간다. 딥링크로 열었으면 Router가 이미 티어리스트 탭을 골라 둔다.
-        GlassCircleButton({ router.back() }, t("close"), Modifier.padding(start = Spacing.three, top = ToolbarTop)) {
-            GlyphIcon(Glyph.Xmark, p.text.secondary)
-        }
+    // 큰 제목이 올라간 정도 0…1 — 작은 제목·위 가장자리 효과가 따라 나타난다
+    var titleHeight by remember { mutableIntStateOf(0) }
+    val titleScroll = { if (titleHeight == 0) 0f else (scroll.value / titleHeight.toFloat()).coerceIn(0f, 1f) }
+    val backdrop = rememberBackdrop()
+    Box(Modifier.fillMaxSize().background(p.surface.base)) {
+        // 본문은 헤더(닫기 유리 원 줄) 밑까지 깔린다 — iOS 26 시트 내비 바는 투명하다
         Column(
-            Modifier.fillMaxSize().verticalScroll(scroll).padding(start = Spacing.three, end = Spacing.three, bottom = BottomInset),
+            Modifier.fillMaxSize().backdropSource(backdrop).background(p.surface.base).verticalScroll(scroll)
+                .padding(start = Spacing.three, end = Spacing.three, top = ToolbarTop + HeaderButton, bottom = BottomInset),
             verticalArrangement = Arrangement.spacedBy(Spacing.two),
         ) {
             // 큰 제목은 본문과 함께 스크롤된다 — 맨 위로 가면(펼치기) 다시 보인다
             Text(
-                t("screenTitle"), Modifier.padding(top = TitleTop, bottom = TitleBottom),
+                t("screenTitle"), Modifier.onSizeChanged { titleHeight = it.height }.padding(top = TitleTop, bottom = TitleBottom),
                 color = p.text.primary, style = rnText(LARGE_TITLE_SIZE, LARGE_TITLE_LINE, FontWeight.Bold),
             )
             if (champion != null && row != null) {
@@ -169,6 +179,16 @@ private fun ChampionDetail(championKey: String) {
                     style = rnText(TypeStyle.Body), textAlign = TextAlign.Center,
                 )
             }
+        }
+        SheetTopEdge(titleScroll)
+        // 챔피언을 못 찾아도 닫기는 있어야 빠져나간다. 딥링크로 열었으면 Router가 이미 티어리스트 탭을 골라 둔다.
+        Box(Modifier.fillMaxWidth().padding(start = Spacing.three, end = Spacing.three, top = ToolbarTop).height(HeaderButton)) {
+            CompositionLocalProvider(LocalBackdrop provides backdrop) {
+                GlassCircleButton({ router.back() }, t("close"), Modifier.align(Alignment.CenterStart), backdrop = true) {
+                    GlyphIcon(Glyph.Xmark, p.text.secondary)
+                }
+            }
+            SheetInlineTitle(t("screenTitle"), titleScroll, Modifier.align(Alignment.Center))
         }
     }
 }

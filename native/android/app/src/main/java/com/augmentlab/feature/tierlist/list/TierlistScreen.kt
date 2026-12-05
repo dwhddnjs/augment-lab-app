@@ -69,6 +69,9 @@ import com.augmentlab.ui.design.Spacing
 import com.augmentlab.ui.design.TierColors
 import com.augmentlab.ui.design.TypeStyle
 import com.augmentlab.ui.design.rnText
+import com.augmentlab.app.shell.LocalHeaderInset
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.draw.drawWithContent
 
 // RN `features/tierlist/screens/tierlist-screen.tsx`·`components/tierlist-champion-cell.tsx`. spec tierlist.md §1.
 
@@ -127,9 +130,16 @@ fun TierlistScreen() {
         list.interactionSource.interactions.collect { if (it is DragInteraction.Start) focus.clearFocus() }
     }
 
-    LazyColumn(Modifier.fillMaxSize().background(p.surface.base), state = list, contentPadding = PaddingValues(bottom = LocalTabBarInset.current + Spacing.five)) {
+    LazyColumn(Modifier.fillMaxSize().background(p.surface.base), state = list, contentPadding = PaddingValues(top = LocalHeaderInset.current, bottom = LocalTabBarInset.current + Spacing.five)) {
         item("search") {
-            SearchField(query, { query = it }, t("searchPlaceholder"), t("clear"), Modifier.padding(start = Inset, end = Inset, top = SearchTop, bottom = SearchBottom))
+            SearchField(
+                query, { query = it }, t("searchPlaceholder"), t("clear"),
+                // 검색창은 내비 바 서랍 — 숨었을 때 헤더 밑(본문 위 여백)으로 비치지 않게 여백 선 아래만 그린다
+                Modifier.drawWithContent {
+                    val hidden = -(list.layoutInfo.visibleItemsInfo.firstOrNull { it.index == 0 }?.offset ?: 0)
+                    clipRect(top = hidden.coerceAtLeast(0).toFloat()) { this@drawWithContent.drawContent() }
+                }.padding(start = Inset, end = Inset, top = SearchTop, bottom = SearchBottom),
+            )
         }
         sections.forEach { section ->
             item("banner-${section.tier}") {
