@@ -61,6 +61,7 @@ import com.augmentlab.ui.design.LocalPalette
 import com.augmentlab.ui.design.Spacing
 import com.augmentlab.ui.design.ios
 import com.augmentlab.ui.design.rnText
+import com.augmentlab.ui.surface.glassSoftShadow
 
 /**
  * iOS 26 `List(.insetGrouped)` 치수 — 마이페이지·데이터 관리 3x 캡처에서 잰 값(2026-12-05).
@@ -219,7 +220,8 @@ fun <T> IosMenu(expanded: Boolean, onDismiss: () -> Unit, options: List<Pair<T, 
             Column(
                 Modifier.pointerInput(Unit) { detectTapGestures { onDismiss() } }
                     .padding(Menu.ShadowRoom).pointerInput(Unit) { detectTapGestures { } }.width(Menu.Width)
-                    .iosGlass(RoundedCornerShape(Menu.Radius), p.ios.menuFill, backdrop = MenuBlur, backdropFill = p.ios.menuBackdropFill)
+                    .glassSoftShadow(RoundedCornerShape(Menu.Radius), p.ios.menuShadowAlpha)
+                .iosGlass(RoundedCornerShape(Menu.Radius), p.ios.menuFill, backdrop = MenuBlur, backdropFill = p.ios.menuBackdropFill, shadow = false)
                     .padding(vertical = Menu.PadV),
             ) {
                 options.forEach { (value, label) ->
