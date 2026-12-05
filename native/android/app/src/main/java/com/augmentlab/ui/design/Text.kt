@@ -2,6 +2,10 @@ package com.augmentlab.ui.design
 
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
@@ -13,6 +17,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.takeOrElse
+import androidx.compose.ui.text.style.TextGeometricTransform
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
@@ -53,13 +59,38 @@ fun Text(
     minLines: Int = 1,
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
     style: TextStyle = LocalTextStyle.current,
-) = M3Text(
-    AnnotatedString(text).lighterHangul(fontWeight ?: style.fontWeight),
-    modifier.iosLineBox(style.merge(fontSize = fontSize, lineHeight = lineHeight), text.hasHangul()), color,
-    fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
-    textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap,
-    maxLines = maxLines, minLines = minLines, onTextLayout = onTextLayout ?: {}, style = style,
-)
+) {
+    // iOS 기본 줄바꿈(pushOut): 끝 줄에 낱말 하나만 남으면 앞 줄 마지막 낱말을 같이 내린다 — 한 번 재 보고 고쳐 다시 그린다
+    var shown by remember(text) { mutableStateOf(text) }
+    M3Text(
+        AnnotatedString(shown).iosGlyphs(fontWeight ?: style.fontWeight, fontSize.takeOrElse { style.fontSize }),
+        modifier.iosLineBox(style.merge(fontSize = fontSize, lineHeight = lineHeight), text.hasHangul()), color,
+        fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
+        textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap,
+        maxLines = maxLines, minLines = minLines, style = style,
+        onTextLayout = { r ->
+            if (shown === text) r.pushOutOrphan()?.let { shown = it }
+            onTextLayout?.invoke(r)
+        },
+    )
+}
+
+/**
+ * 끝 줄이 낱말 하나면 앞 줄의 마지막 띄어쓰기를 줄바꿈으로 바꾼 글. 고칠 게 없으면 null.
+ * ponytail: 글 전체의 끝 줄만 본다(문단마다는 아니다) — 줄바꿈 문자가 든 긴 글에서 어긋나면 문단별로 늘린다.
+ */
+private fun TextLayoutResult.pushOutOrphan(): String? {
+    if (lineCount < 2 || hasVisualOverflow) return null
+    val text = layoutInput.text.text
+    val last = text.substring(getLineStart(lineCount - 1), getLineEnd(lineCount - 1)).trim()
+    if (last.isEmpty() || last.contains(' ')) return null
+    val prevStart = getLineStart(lineCount - 2)
+    val prev = text.substring(prevStart, getLineEnd(lineCount - 2)).trimEnd()
+    if (prev.endsWith('\n')) return null
+    val space = prev.lastIndexOf(' ')
+    if (space <= 0) return null
+    return text.replaceRange(prevStart + space, prevStart + space + 1, "\n")
+}
 
 @Composable
 fun Text(
@@ -77,7 +108,7 @@ fun Text(
     onTextLayout: (TextLayoutResult) -> Unit = {},
     style: TextStyle = LocalTextStyle.current,
 ) = M3Text(
-    text.lighterHangul(fontWeight ?: style.fontWeight),
+    text.iosGlyphs(fontWeight ?: style.fontWeight, fontSize.takeOrElse { style.fontSize }),
     modifier.iosLineBox(style.merge(fontSize = fontSize, lineHeight = lineHeight), text.text.hasHangul()), color,
     fontSize = fontSize, fontWeight = fontWeight, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow,
     softWrap = softWrap, maxLines = maxLines, minLines = minLines, onTextLayout = onTextLayout, style = style,
@@ -105,12 +136,22 @@ private fun hangulWeight(w: Int) = w - when {
  * 한글 구간만 이 비율로 줄여 그린다. 줄 높이·영문은 그대로.
  */
 private const val HANGUL_SCALE = 0.95f
+/**
+ * 영문·숫자·기호(Roboto)는 SF Pro보다 좁다 — 같은 글자열 폭이 iOS가 11~20pt에서 평균 9%, 34pt 큰 제목은 3.5% 넓다
+ * (영어 홈·빌드 상세 글상자 13곳, 2026-12-05). 한글 밖 구간을 그만큼 가로로 늘려 그린다 — 말줄임·줄바꿈 자리가 iOS와 같아진다.
+ */
+private const val LATIN_SCALE_X = 1.09f
+private const val LATIN_SCALE_X_DISPLAY = 1.035f
+private const val DISPLAY_FROM = 28f
 
 private fun Char.isHangul() = this in '\uAC00'..'\uD7A3' || this in '\u3131'..'\u318E'
 internal fun String.hasHangul() = any { it.isHangul() }
 
-internal fun AnnotatedString.lighterHangul(base: FontWeight?): AnnotatedString {
-    if (!text.hasHangul()) return this
+internal fun AnnotatedString.iosGlyphs(base: FontWeight?, size: TextUnit): AnnotatedString {
+    val latin = SpanStyle(
+        textGeometricTransform = TextGeometricTransform(scaleX = if (size.isSp && size.value >= DISPLAY_FROM) LATIN_SCALE_X_DISPLAY else LATIN_SCALE_X),
+    )
+    if (!text.hasHangul()) return AnnotatedString.Builder(this).apply { addStyle(latin, 0, text.length) }.toAnnotatedString()
     val spans = spanStyles.filter { it.item.fontWeight != null }
     fun weightAt(i: Int) = spans.lastOrNull { i >= it.start && i < it.end }?.item?.fontWeight ?: base
     return AnnotatedString.Builder(this).apply {
@@ -123,6 +164,8 @@ internal fun AnnotatedString.lighterHangul(base: FontWeight?): AnnotatedString {
             if (hangul) {
                 addStyle(SpanStyle(fontSize = HANGUL_SCALE.em), i, j)
                 if (w != null) addStyle(SpanStyle(fontWeight = FontWeight(hangulWeight(w.weight))), i, j)
+            } else {
+                addStyle(latin, i, j)
             }
             i = j
         }

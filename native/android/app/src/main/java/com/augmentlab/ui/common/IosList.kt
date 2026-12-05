@@ -149,8 +149,6 @@ private val SegmentHeight = 32.dp
 private val SegmentInset = 2.3.dp
 private const val SEGMENT_TEXT = 13f
 private const val SEGMENT_LINE = 18f
-/** 한글 들어 올림(Text.kt)이 세그먼트 칸 안에선 1.2 넘친다 — iOS 글리프 위치(칸 가운데)로 되돌린다 */
-private val SegmentTextDrop = 1.2.dp
 
 /** iOS 26 세그먼트(`Picker(.segmented)`) — 내 빌드 필터·커스텀 설정 서랍 */
 @Composable
@@ -171,7 +169,7 @@ fun IosSegmented(options: List<String>, selected: Int, modifier: Modifier = Modi
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        label, Modifier.offset(y = SegmentTextDrop), color = p.ios.label, maxLines = 1, textAlign = TextAlign.Center,
+                        label, color = p.ios.label, maxLines = 1, textAlign = TextAlign.Center,
                         style = rnText(SEGMENT_TEXT, SEGMENT_LINE, if (i == selected) FontWeight.SemiBold else FontWeight.Medium),
                     )
                 }

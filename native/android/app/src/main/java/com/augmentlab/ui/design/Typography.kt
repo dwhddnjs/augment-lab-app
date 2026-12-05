@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.LineHeightStyle
@@ -32,6 +33,8 @@ private val RnLineHeight = LineHeightStyle(LineHeightStyle.Alignment.Center, Lin
  * 카드 설명처럼 iOS도 음절 단위인 곳은 호출측이 `LineBreak.Simple`로 덮는다.
  */
 private val HangulWordBreak = LineBreak(LineBreak.Strategy.Simple, LineBreak.Strictness.Normal, LineBreak.WordBreak.Phrase)
+/** Phrase는 글자 로케일이 한국어일 때만 먹는다 — 기기 언어가 영어여도(앱 언어만 한국어) 어절로 끊게 늘 한국어로 둔다. 영문 줄바꿈은 같다. */
+private val HangulLocale = LocaleList("ko")
 
 /**
  * RN 텍스트 재현 (`ThemedText type=` 대응). 글자 크기 설정은 RN처럼 크기·줄높이를 함께 키운다(sp).
@@ -49,7 +52,7 @@ fun rnText(size: Float, lineHeight: Float, weight: FontWeight = FontWeight.Mediu
     // 고정 크기는 dp→sp로 바꾼다. Android 14 비선형 글자 배율도 이 변환이 되돌린다.
     val d = LocalDensity.current
     fun sp(v: Float) = if (scales) v.sp else with(d) { v.dp.toSp() }
-    return TextStyle(fontSize = sp(size), lineHeight = sp(lineHeight), fontWeight = weight, lineHeightStyle = RnLineHeight, lineBreak = HangulWordBreak)
+    return TextStyle(fontSize = sp(size), lineHeight = sp(lineHeight), fontWeight = weight, lineHeightStyle = RnLineHeight, lineBreak = HangulWordBreak, localeList = HangulLocale)
 }
 
 /** `ThemedView surface=` 대응: `Modifier.surfaceBackground { raised }` */

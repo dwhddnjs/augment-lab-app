@@ -84,6 +84,7 @@ import com.augmentlab.infra.settings.t
 import com.augmentlab.ui.design.LocalPalette
 import com.augmentlab.ui.design.TypeStyle
 import com.augmentlab.ui.design.rnText
+import com.augmentlab.ui.design.hasHangul
 import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.ui.graphics.Brush
@@ -202,6 +203,8 @@ private val NavRow = 44.dp
 private val LargeArea = 62.dp
 /** 큰 제목 줄 상자 위 — 글리프 윗변이 iOS(상태 바 + 62.3)와 같아지는 자리 */
 private val LargeTitleTop = 13.dp
+/** 영문 큰 제목은 한글을 올리는 보정이 없어 기준선이 iOS보다 1.3 위다(영어 홈 'A' 기준선) */
+private val LatinTitleDrop = 1.3.dp
 /** 뒤로 버튼 뒤 제목 시작(16 + 44 + 12) — `toolbarRole(.editor)`라 제목이 왼쪽에 붙는다 */
 private val InlineTitleStart = Spacing.three + 44.dp + Spacing.double
 private const val NAV_TITLE = 17f
@@ -302,7 +305,8 @@ private fun ShellHeader(title: String, large: Boolean, onBack: (() -> Unit)? = n
             Box(Modifier.fillMaxWidth().height(with(density) { (maxPx + offset.value).toDp() }).clipToBounds()) {
                 Text(
                     title,
-                    Modifier.offset { IntOffset(0, offset.value.roundToInt()) }.padding(start = Spacing.three, top = LargeTitleTop),
+                    Modifier.offset { IntOffset(0, offset.value.roundToInt()) }
+                        .padding(start = Spacing.three, top = LargeTitleTop + if (title.hasHangul()) 0.dp else LatinTitleDrop),
                     color = p.text.primary, maxLines = 1,
                     style = rnText(LARGE_TITLE, LARGE_TITLE_LINE, FontWeight.Bold),
                 )
