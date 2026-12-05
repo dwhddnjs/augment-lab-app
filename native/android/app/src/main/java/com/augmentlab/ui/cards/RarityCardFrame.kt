@@ -1,5 +1,7 @@
 package com.augmentlab.ui.cards
 
+import com.augmentlab.ui.design.hasHangul
+import androidx.compose.foundation.layout.requiredWidth
 import com.augmentlab.ui.design.iosGlyphs
 import com.augmentlab.ui.design.LocalUiLabelText
 import androidx.compose.runtime.CompositionLocalProvider
@@ -213,14 +215,43 @@ fun RarityCardFrame(augment: Augment, cardWidth: Dp, modifier: Modifier = Modifi
             verticalArrangement = Arrangement.spacedBy(spec.gap),
         ) {
             Text(name, Modifier.fillMaxWidth(), style = nameStyle, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            val desc = description(augment.description)
+            val laid = desc.iosLaidOut(spec.desc, iosPixelWidth(side, textWidth), descLines)
             Text(
-                description(augment.description), Modifier.fillMaxWidth(),
+                laid ?: desc, if (laid != null) Modifier.requiredWidth(textWidth + TEXT_SLACK + LINE_ROOM) else Modifier.fillMaxWidth(),
                 style = descStyle, maxLines = descLines, overflow = TextOverflow.Ellipsis,
             )
         }
         }
     }
 }
+
+/**
+ * 영어 설명은 iOS(SF)가 끊는 자리([iosCardBreaks])에서 미리 줄을 끊고, 상자를 [LINE_ROOM]만큼 넓혀 Roboto가 다시 끊지 못하게 한다 — 가운데 정렬이라 보이는 자리는 그대로.
+ * 한국어는 지금 줄바꿈이 iOS와 같아 그대로 둔다. ponytail: 줄이 칸보다 많아 말줄임이 붙는 설명도 그대로 — iOS 말줄임 자리까지 맞출 일이 생기면 그때.
+ */
+private fun AnnotatedString.iosLaidOut(size: Float, width: Float, maxLines: Int): AnnotatedString? {
+    if (text.hasHangul()) return null
+    val bold = spanStyles.filter { it.item.fontWeight == FontWeight.Bold }
+    val breaks = iosCardBreaks(text, { i -> bold.any { i >= it.start && i < it.end } }, size, width) ?: return null
+    if (breaks.size + text.count { it == '\n' } + 1 > maxLines) return null
+    return buildAnnotatedString {
+        var from = 0
+        for (b in breaks) {
+            val space = text[b - 1] == ' '
+            append(this@iosLaidOut.subSequence(from, if (space) b - 1 else b)); append('\n'); from = b
+        }
+        append(this@iosLaidOut.subSequence(from, text.length))
+    }
+}
+/**
+ * iOS는 카드 글자 상자(UILabel)를 3x 화소 경계에 맞춘다 — 왼쪽 side와 오른쪽 side + 폭을 각각 1/3pt로 반올림. 폭 103.68이 104.0이 되어
+ * 간지럼 괴물 "deal 5-50 bonus magic"(SF 103.75)이 한 줄에 들어간다. ponytail: 3x 아이폰 기준(2x 기기는 반올림 자리가 다르다)
+ */
+private fun iosPixelWidth(side: Dp, width: Dp) = (Math.round((side + width).value * IOS_SCALE) - Math.round(side.value * IOS_SCALE)) / IOS_SCALE
+private const val IOS_SCALE = 3f
+/** iOS 자리에서 끊은 줄이 Roboto로 조금 넓어도(2% 안팎) 다시 끊기지 않을 여유 */
+private val LINE_ROOM = 8.dp
 
 private fun description(raw: String): AnnotatedString {
     val text = cleanAugmentDescription(raw)
