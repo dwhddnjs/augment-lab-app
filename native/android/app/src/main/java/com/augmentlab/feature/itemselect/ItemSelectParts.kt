@@ -1,5 +1,6 @@
 package com.augmentlab.feature.itemselect
 
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.background
@@ -78,6 +79,8 @@ private val TRAY_HEIGHT = SLOT + Spacing.two * 2
 private val DASH = 3.dp
 private const val PLUS_TEXT = 20f
 private const val PLUS_LINE = 24f
+/** Roboto "+"는 SF "+"보다 1dp 높게 앉는다(같은 칸, 같은 크기 10.3 — 다크 3x 캡처) */
+private val PLUS_DROP = 1.dp
 
 private const val AUG_COLS = 3
 private val CHAMPION_ICON = 52.dp
@@ -174,7 +177,7 @@ internal fun ItemSlotTray(items: List<Item>, onRemove: (Item) -> Unit) {
                         },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text("+", style = rnText(PLUS_TEXT, PLUS_LINE), color = p.text.disabled)
+                        Text("+", Modifier.offset(y = PLUS_DROP), style = rnText(PLUS_TEXT, PLUS_LINE), color = p.text.disabled)
                     }
                 }
             }

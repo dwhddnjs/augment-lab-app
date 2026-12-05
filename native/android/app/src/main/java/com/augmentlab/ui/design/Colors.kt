@@ -295,7 +295,7 @@ data class IosSystem(
             segmentTrack = "#27272D".toColor(), segmentSelected = "#626269".toColor(), menuFill = "#191A1D".toColor(),
             searchFill = "#202125".toColor(), searchPlaceholder = "#9A9AA2".toColor(), navSearchFill = "#2C2D30".toColor(), navSearchPlaceholder = "#9F9FA6".toColor(), sheetScrim = "rgba(0,0,0,0.5)".toColor(),
             alertScrim = "rgba(0,0,0,0.48)".toColor(), tabTintDimmed = "#A9ABB1".toColor(), glassContentDimmed = "#F3F4F8".toColor(),
-            contentGlassFill = "#161618".toColor(), contentGlassRim = "#2D2F33".toColor(), contentGlassBackdropFill = "rgba(22,22,24,0.68)".toColor(), sheetGlassFill = "rgba(19,19,20,0.965)".toColor(), sheetTableGlassFill = "rgba(28,29,29,0.99)".toColor(),
+            contentGlassFill = "#161618".toColor(), contentGlassRim = "#2D2F33".toColor(), contentGlassBackdropFill = "rgba(24,24,26,0.58)".toColor(), sheetGlassFill = "rgba(19,19,20,0.965)".toColor(), sheetTableGlassFill = "rgba(28,29,29,0.99)".toColor(),
             alertGlass = "rgba(23,24,25,0.795)".toColor(), alertShadowAlpha = 0.096f, alertButtonGlass = "rgba(255,255,255,0.107)".toColor(),
             alertFill = "#18191B".toColor(), alertRim = "#414346".toColor(), alertButton = "#343536".toColor(), destructive = "#FF4245".toColor(), switchOff = "#505156".toColor(), alertMessage = "#A1A1A2".toColor(), alertTitle = "#F3F3F3".toColor(), alertMessageShell = "#A1A1A2".toColor(), switchKnob = "#FFFFFF".toColor(),
         )
