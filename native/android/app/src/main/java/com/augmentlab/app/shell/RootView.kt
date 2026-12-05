@@ -85,6 +85,7 @@ import com.augmentlab.ui.design.LocalPalette
 import com.augmentlab.ui.design.TypeStyle
 import com.augmentlab.ui.design.rnText
 import com.augmentlab.ui.design.hasHangul
+import com.augmentlab.ui.common.AlertShadowLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.ui.graphics.Brush
@@ -123,6 +124,7 @@ fun AppRoot(router: Router) {
                 router.sheet?.let { SheetHost(it, router) }
                 router.drafts.Content()
                 BootOverlay()
+                AlertShadowLayer()
             }
         }
     }

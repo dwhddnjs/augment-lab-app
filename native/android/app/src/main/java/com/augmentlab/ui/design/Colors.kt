@@ -264,6 +264,8 @@ data class IosSystem(
      * [alertGlass]·[alertButtonGlass]는 뒤를 6pt 흐린 위에 얹는 반투명 색(iOS 알림 전후 캡처를 흐림·투명도 모형으로 맞춤).
      */
     val alertGlass: Color,
+    /** 알림 패널 바깥 그림자 불투명도(딤 위) */
+    val alertShadowAlpha: Float,
     val alertButtonGlass: Color,
     val alertFill: Color,
     val alertRim: Color,
@@ -287,7 +289,7 @@ data class IosSystem(
             searchFill = "#202125".toColor(), searchPlaceholder = "#9A9AA2".toColor(), navSearchFill = "#2C2D30".toColor(), navSearchPlaceholder = "#9F9FA6".toColor(), sheetScrim = "rgba(0,0,0,0.5)".toColor(),
             alertScrim = "rgba(0,0,0,0.48)".toColor(), tabTintDimmed = "#A9ABB1".toColor(), glassContentDimmed = "#F3F4F8".toColor(),
             contentGlassFill = "#161618".toColor(), contentGlassRim = "#2D2F33".toColor(),
-            alertGlass = "rgba(23,24,25,0.795)".toColor(), alertButtonGlass = "rgba(255,255,255,0.107)".toColor(),
+            alertGlass = "rgba(23,24,25,0.795)".toColor(), alertShadowAlpha = 0.096f, alertButtonGlass = "rgba(255,255,255,0.107)".toColor(),
             alertFill = "#18191B".toColor(), alertRim = "#414346".toColor(), alertButton = "#343536".toColor(), destructive = "#FF4245".toColor(), switchOff = "#505156".toColor(), alertMessage = "#A1A1A2".toColor(), alertTitle = "#F3F3F3".toColor(), alertMessageShell = "#A1A1A2".toColor(), switchKnob = "#FFFFFF".toColor(),
         )
         val Light = IosSystem(
@@ -298,7 +300,7 @@ data class IosSystem(
             searchFill = "#FAFAFF".toColor(), searchPlaceholder = "#838389".toColor(), navSearchFill = "#DEDEE5".toColor(), navSearchPlaceholder = "#7D7D84".toColor(), sheetScrim = "rgba(0,0,0,0.2)".toColor(),
             alertScrim = "rgba(0,0,0,0.2)".toColor(), tabTintDimmed = "#A8A8AD".toColor(), glassContentDimmed = "#000000".toColor(),
             contentGlassFill = "#FBFBFE".toColor(), contentGlassRim = "#FFFFFF".toColor(),
-            alertGlass = "rgba(254,255,255,0.70)".toColor(), alertButtonGlass = "rgba(8,10,10,0.121)".toColor(),
+            alertGlass = "rgba(254,255,255,0.70)".toColor(), alertShadowAlpha = 0.096f, alertButtonGlass = "rgba(8,10,10,0.121)".toColor(),
             alertFill = "#E9EBED".toColor(), alertRim = "#FFFFFF".toColor(), alertButton = "#CDCFD1".toColor(), destructive = "#FF383C".toColor(), switchOff = "#BCBCC1".toColor(), alertMessage = "#525556".toColor(), alertTitle = "#000000".toColor(), alertMessageShell = "#6B6B6C".toColor(), switchKnob = "#FFFFFF".toColor(),
         )
     }

@@ -1,6 +1,27 @@
 package com.augmentlab.ui.common
 
 import androidx.activity.compose.BackHandler
+import kotlin.math.roundToInt
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.layout.positionOnScreen
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.unit.toSize
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -50,6 +71,7 @@ import com.augmentlab.ui.design.Spacing
 import com.augmentlab.ui.design.Text
 import com.augmentlab.ui.design.ios
 import com.augmentlab.ui.design.rnText
+import androidx.compose.ui.text.style.LineBreak
 import com.augmentlab.ui.surface.PressedOpacity
 import com.augmentlab.ui.surface.pressable
 
@@ -78,6 +100,9 @@ private object Alert {
     val Rim = 1.dp
     /** iOS 알림 유리 뒤 흐림 σ 6pt(라이트·다크 캡처 맞춤). 창 흐림 반경은 실측으로 σ에 맞춘 값 */
     val BlurRadius = 6.dp
+    /** 패널 바깥 그림자(iOS 알림 전후 캡처 비: 아래 -5.6%, 옆 -4.1%, 위 -2.5%, 30 밖에서 사라짐) — σ 16, 아래 4.4 */
+    val ShadowRadius = 28.dp
+    val ShadowY = 4.4.dp
     const val TITLE = 17f
     const val TITLE_LINE = 20.3f
     const val MESSAGE = 15f
@@ -100,6 +125,35 @@ object IosAlertState {
     var shown by mutableIntStateOf(0)
         private set
     internal fun add(d: Int) { shown += d }
+    /** 떠 있는 패널의 화면 위치(px)와 나타난 정도 — 앱 창이 그 둘레에 그림자를 그린다([AlertShadowLayer]) */
+    internal var panel by mutableStateOf<Rect?>(null)
+    internal var panelShown by mutableFloatStateOf(0f)
+}
+
+/**
+ * 알림 패널 바깥 그림자. 알림 창은 패널 크기라(창 흐림이 패널 밖으로 번지지 않게) 그 밖에 못 그린다 —
+ * 그래서 앱 창 맨 위에서, 창 딤 아래에 그린다(iOS도 그림자가 딤 위 비율로 같다). 패널 자리는 비워 뒤 흐림 색을 바꾸지 않는다.
+ */
+@Composable
+fun AlertShadowLayer() {
+    val panel = IosAlertState.panel ?: return
+    val alpha = LocalPalette.current.ios.alertShadowAlpha
+    val density = LocalDensity.current
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    val shape = RoundedCornerShape(Alert.Radius)
+    Box(
+        Modifier.fillMaxSize().onPlaced { origin = it.positionOnScreen() }.drawWithContent {
+            val hole = Path().apply { addRoundRect(RoundRect(panel.translate(-origin), CornerRadius(Alert.Radius.toPx()))) }
+            clipPath(hole, ClipOp.Difference) { this@drawWithContent.drawContent() }
+        },
+    ) {
+        Box(
+            Modifier
+                .offset { IntOffset((panel.left - origin.x).roundToInt(), (panel.top - origin.y).roundToInt()) }
+                .size(with(density) { panel.width.toDp() }, with(density) { panel.height.toDp() })
+                .dropShadow(shape, Shadow(Alert.ShadowRadius, Color.Black, offset = DpOffset(0.dp, Alert.ShadowY), alpha = alpha * IosAlertState.panelShown)),
+        )
+    }
 }
 
 /**
@@ -152,12 +206,15 @@ fun IosAlert(
             snapshotFlow { shown.value }.collect { window.setBackgroundBlurRadius((px * it).toInt()) }
         }
         BackHandler { if (cancel != null) onCancel() else onConfirm() }
+        LaunchedEffect(Unit) { snapshotFlow { shown.value }.collect { IosAlertState.panelShown = it } }
+        DisposableEffect(Unit) { onDispose { IosAlertState.panel = null } }
         Box(contentAlignment = Alignment.Center) {
             val shape = RoundedCornerShape(Alert.Radius)
             Column(
                 Modifier
                     .graphicsLayer { val s = 1.1f - 0.1f * shown.value; scaleX = s; scaleY = s; alpha = shown.value }
                     .widthIn(max = Alert.Width).fillMaxWidth()
+                    .onGloballyPositioned { IosAlertState.panel = Rect(it.positionOnScreen(), it.size.toSize()) }
                     .clip(shape)
                     .background(if (blur) p.ios.alertGlass else p.ios.alertFill, shape)
                     .border(Alert.Rim, Brush.verticalGradient(listOf(p.ios.alertRim, p.ios.alertFill)), shape)
@@ -172,11 +229,12 @@ fun IosAlert(
                 val textModifier = Modifier.fillMaxWidth().padding(horizontal = if (lead) Alert.TextInset else 0.dp)
                 Text(
                     title, textModifier.padding(top = if (lead) Alert.LeadNudge else 0.dp), color = p.ios.alertTitle, textAlign = if (lead) TextAlign.Start else TextAlign.Center,
-                    style = rnText(Alert.TITLE, Alert.TITLE_LINE, if (lead) FontWeight.SemiBold else FontWeight.Medium),
+                    // UIAlertController는 한글을 음절 단위로 끊는다("지워/집니다") — 앱 본문(어절)과 다르다
+                    style = rnText(Alert.TITLE, Alert.TITLE_LINE, if (lead) FontWeight.SemiBold else FontWeight.Medium).copy(lineBreak = LineBreak.Simple),
                 )
                 if (message != null) Text(
                     message, textModifier.padding(top = Alert.MessageTop), color = if (LocalAlertTint.current != null) p.ios.alertMessageShell else p.ios.alertMessage, textAlign = TextAlign.Start,
-                    style = rnText(Alert.MESSAGE, Alert.MESSAGE_LINE, FontWeight.Normal),
+                    style = rnText(Alert.MESSAGE, Alert.MESSAGE_LINE, FontWeight.Normal).copy(lineBreak = LineBreak.Simple),
                 )
                 Row(
                     Modifier.fillMaxWidth().padding(top = Alert.TitleToButtons - if (lead) Alert.LeadNudge else 0.dp),
