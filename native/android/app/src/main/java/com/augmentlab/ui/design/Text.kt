@@ -198,7 +198,7 @@ internal fun AnnotatedString.iosGlyphs(base: FontWeight?, size: TextUnit): Annot
     }.toAnnotatedString()
 }
 
-private fun Modifier.iosLineBox(style: TextStyle, hangul: Boolean): Modifier {
+internal fun Modifier.iosLineBox(style: TextStyle, hangul: Boolean): Modifier {
     if (!style.lineHeight.isSpecified || !style.fontSize.isSpecified) return this
     return layout { measurable, constraints ->
         val p = measurable.measure(constraints)

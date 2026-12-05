@@ -65,6 +65,10 @@ import com.augmentlab.ui.design.TypeStyle
 import com.augmentlab.ui.design.alpha
 import com.augmentlab.ui.design.hairline
 import com.augmentlab.ui.design.rnText
+import com.augmentlab.ui.design.hasHangul
+import com.augmentlab.ui.design.iosLineBox
+import androidx.compose.ui.text.AnnotatedString
+import com.augmentlab.ui.design.iosGlyphs
 import com.augmentlab.ui.design.toColor
 import com.augmentlab.ui.headliner.HeadlinerAssets
 import kotlin.math.sqrt
@@ -204,8 +208,10 @@ fun HeadlinerReveal(id: HeadlinerId, onDone: () -> Unit, modifier: Modifier = Mo
                     color = color,
                 )
                 val display = rnText(TypeStyle.Display).copy(fontWeight = FontWeight.ExtraBold, color = HeroOverlay.textPrimary)
+                // 자동 줄임 때문에 BasicText — 앱 Text 래퍼의 SF 폭(iosGlyphs)·줄 상자(iosLineBox) 보정을 직접 건다
                 BasicText(
-                    name, Modifier.copyIn(copy[1]), style = display, maxLines = 1, softWrap = false,
+                    AnnotatedString(name).iosGlyphs(display.fontWeight, display.fontSize), Modifier.copyIn(copy[1]).iosLineBox(display, name.hasHangul()),
+                    style = display, maxLines = 1, softWrap = false,
                     // RN adjustsFontSizeToFit — 한 줄에 안 들어가면 줄인다
                     autoSize = TextAutoSize.StepBased(maxFontSize = display.fontSize),
                 )
