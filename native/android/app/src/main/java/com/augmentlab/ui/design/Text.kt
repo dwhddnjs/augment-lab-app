@@ -215,8 +215,14 @@ private const val LABEL_BOLD_FROM = 12f
 private const val LABEL_BOLD_PER_PT = 0.0065f
 /** 세미볼드 이상 한글은 작아도 넓히지 않는다(탭 라벨 10pt "티어리스트" 41.7 ↔ 42.7, 카드 이름 10pt 굵게) */
 private const val TRACKING_MAX_WEIGHT = 600
+/**
+ * SwiftUI 10·11pt(세미볼드 미만) 한글은 12pt 자간을 이어받지 않고 15pt와 같은 폭이다 — 음절마다 +0.2 넓었다
+ * (커스텀 "카드를 넣어주세요" 11pt, 챔피언 정보 "데마시아의 힘 · 전사 · 탱커" 10pt, 낱말 시작 사이로 잼). 9pt 챔피언 이름·12pt 설명은 12pt 값이 맞다.
+ */
+private const val FLAT_FROM = 10f
 private fun hangulTracking(size: TextUnit, label: Boolean, weight: Int): TextUnit {
     if (!size.isSp || weight >= TRACKING_MAX_WEIGHT) return TextUnit.Unspecified
+    if (!label && size.value >= FLAT_FROM && size.value < TRACKING_FLOOR) return TextUnit.Unspecified
     val ui = (TRACKING_FROM - max(size.value, TRACKING_FLOOR)).coerceAtLeast(0f) * TRACKING_PER_PT
     val t = ui + if (label && size.value < TRACKING_FLOOR) LABEL_HANGUL_EXTRA else 0f
     return if (t > 0f) (t / HANGUL_SCALE).em else TextUnit.Unspecified
