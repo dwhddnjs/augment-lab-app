@@ -84,6 +84,8 @@ import com.augmentlab.infra.settings.t
 import com.augmentlab.ui.design.LocalPalette
 import com.augmentlab.ui.design.TypeStyle
 import com.augmentlab.ui.design.rnText
+import com.augmentlab.ui.design.hasHangul
+import com.augmentlab.ui.common.AlertShadowLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.ui.graphics.Brush
@@ -122,6 +124,7 @@ fun AppRoot(router: Router) {
                 router.sheet?.let { SheetHost(it, router) }
                 router.drafts.Content()
                 BootOverlay()
+                AlertShadowLayer()
             }
         }
     }
@@ -201,13 +204,15 @@ private fun StackScreen(route: StackRoute?, tab: AppTab, router: Router) {
 private val NavRow = 44.dp
 private val LargeArea = 62.dp
 /** 큰 제목 줄 상자 위 — 글리프 윗변이 iOS(상태 바 + 62.3)와 같아지는 자리 */
-private val LargeTitleTop = 14.1.dp
+private val LargeTitleTop = 13.dp
+/** 영문 큰 제목은 한글을 올리는 보정이 없어 기준선이 iOS보다 1.3 위다(영어 홈 'A' 기준선) */
+private val LatinTitleDrop = 1.3.dp
 /** 뒤로 버튼 뒤 제목 시작(16 + 44 + 12) — `toolbarRole(.editor)`라 제목이 왼쪽에 붙는다 */
 private val InlineTitleStart = Spacing.three + 44.dp + Spacing.double
 private const val NAV_TITLE = 17f
 private const val NAV_TITLE_LINE = 22f
-/** iOS 26 큰 제목 34pt bold — Android 기본 한글 글꼴은 32sp에서 글리프 크기가 같다(캡처 비교) */
-private const val LARGE_TITLE = 32f
+/** iOS 26 큰 제목 34pt bold (한글 글리프는 [com.augmentlab.ui.design.Text]가 줄여 그린다) */
+private const val LARGE_TITLE = 34f
 private const val LARGE_TITLE_LINE = 40f
 
 /** 셸 헤더(상태 바 + 내비 줄 + 큰 제목 칸) 높이 — 본문이 헤더 밑까지 깔리므로 스크롤 여백 위에 더한다 */
@@ -302,7 +307,8 @@ private fun ShellHeader(title: String, large: Boolean, onBack: (() -> Unit)? = n
             Box(Modifier.fillMaxWidth().height(with(density) { (maxPx + offset.value).toDp() }).clipToBounds()) {
                 Text(
                     title,
-                    Modifier.offset { IntOffset(0, offset.value.roundToInt()) }.padding(start = Spacing.three, top = LargeTitleTop),
+                    Modifier.offset { IntOffset(0, offset.value.roundToInt()) }
+                        .padding(start = Spacing.three, top = LargeTitleTop + if (title.hasHangul()) 0.dp else LatinTitleDrop),
                     color = p.text.primary, maxLines = 1,
                     style = rnText(LARGE_TITLE, LARGE_TITLE_LINE, FontWeight.Bold),
                 )

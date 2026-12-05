@@ -2,6 +2,10 @@ package com.augmentlab.ui.design
 
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
@@ -13,9 +17,12 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.takeOrElse
+import androidx.compose.ui.text.style.TextGeometricTransform
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.isSpecified
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -31,7 +38,7 @@ import androidx.compose.material3.Text as M3Text
  * 높이가 고정된 Text·lineHeight 없는 Text는 높이를 건드리지 않는다.
  *
  * 한글이 든 줄은 줄 상자가 Noto CJK 기준으로 잡혀 글리프가 iOS보다 아래에 앉는다(같은 상자에서 잰 차이:
- * 홈 섹션 제목 20 → 1.6, 티어 이름 14 → 1.45, 세그먼트 13 → 0.35, 설정 행 17 → 0.8). 평균인 크기 × 0.075만큼 올려 그린다.
+ * 홈 섹션 제목 20 → 1.6, 티어 이름 14 → 1.45, 세그먼트 13 → 0.35, 설정 행 17 → 0.8). 크기 × [HANGUL_LIFT]만큼 올려 그린다.
  */
 @Composable
 fun Text(
@@ -52,13 +59,38 @@ fun Text(
     minLines: Int = 1,
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
     style: TextStyle = LocalTextStyle.current,
-) = M3Text(
-    AnnotatedString(text).lighterHangul(fontWeight ?: style.fontWeight),
-    modifier.iosLineBox(style.merge(fontSize = fontSize, lineHeight = lineHeight), text.hasHangul()), color,
-    fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
-    textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap,
-    maxLines = maxLines, minLines = minLines, onTextLayout = onTextLayout ?: {}, style = style,
-)
+) {
+    // iOS 기본 줄바꿈(pushOut): 끝 줄에 낱말 하나만 남으면 앞 줄 마지막 낱말을 같이 내린다 — 한 번 재 보고 고쳐 다시 그린다
+    var shown by remember(text) { mutableStateOf(text) }
+    M3Text(
+        AnnotatedString(shown).iosGlyphs(fontWeight ?: style.fontWeight, fontSize.takeOrElse { style.fontSize }),
+        modifier.iosLineBox(style.merge(fontSize = fontSize, lineHeight = lineHeight), text.hasHangul()), color,
+        fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
+        textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap,
+        maxLines = maxLines, minLines = minLines, style = style,
+        onTextLayout = { r ->
+            if (shown === text) r.pushOutOrphan()?.let { shown = it }
+            onTextLayout?.invoke(r)
+        },
+    )
+}
+
+/**
+ * 끝 줄이 낱말 하나면 앞 줄의 마지막 띄어쓰기를 줄바꿈으로 바꾼 글. 고칠 게 없으면 null.
+ * ponytail: 글 전체의 끝 줄만 본다(문단마다는 아니다) — 줄바꿈 문자가 든 긴 글에서 어긋나면 문단별로 늘린다.
+ */
+private fun TextLayoutResult.pushOutOrphan(): String? {
+    if (lineCount < 2 || hasVisualOverflow) return null
+    val text = layoutInput.text.text
+    val last = text.substring(getLineStart(lineCount - 1), getLineEnd(lineCount - 1)).trim()
+    if (last.isEmpty() || last.contains(' ')) return null
+    val prevStart = getLineStart(lineCount - 2)
+    val prev = text.substring(prevStart, getLineEnd(lineCount - 2)).trimEnd()
+    if (prev.endsWith('\n')) return null
+    val space = prev.lastIndexOf(' ')
+    if (space <= 0) return null
+    return text.replaceRange(prevStart + space, prevStart + space + 1, "\n")
+}
 
 @Composable
 fun Text(
@@ -76,7 +108,7 @@ fun Text(
     onTextLayout: (TextLayoutResult) -> Unit = {},
     style: TextStyle = LocalTextStyle.current,
 ) = M3Text(
-    text.lighterHangul(fontWeight ?: style.fontWeight),
+    text.iosGlyphs(fontWeight ?: style.fontWeight, fontSize.takeOrElse { style.fontSize }),
     modifier.iosLineBox(style.merge(fontSize = fontSize, lineHeight = lineHeight), text.text.hasHangul()), color,
     fontSize = fontSize, fontWeight = fontWeight, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow,
     softWrap = softWrap, maxLines = maxLines, minLines = minLines, onTextLayout = onTextLayout, style = style,
@@ -84,30 +116,60 @@ fun Text(
 
 /** SF Pro 줄 높이 ÷ 크기 (`UIFont.lineHeight`, 17pt → 20.29) */
 private const val SF_LINE_RATIO = 1.1935f
-/** 한글 글리프를 올리는 양 ÷ 글자 크기 */
-private const val HANGUL_LIFT = 0.075f
+/** 한글 글리프를 올리는 양 ÷ 글자 크기 — [HANGUL_SCALE]로 줄인 뒤 다시 잼(홈 14·16·20·34 글리프 중심 ±0.6) */
+private const val HANGUL_LIFT = 0.06f
 
 /**
- * Noto CJK 한글은 같은 굵기에서 iOS Apple SD Gothic Neo보다 획이 9~17% 두껍다(같은 글자열 잉크 밀도, 2026-12-05).
- * 한글 구간만 그 자리 굵기(span 굵기 > Text 굵기)보다 한 단계 가볍게 그린다 — 섞인 영문·숫자(Roboto)는 그대로.
- * 굵기를 정하지 않은 구간은 건드리지 않는다.
+ * Noto CJK 한글은 같은 굵기에서 iOS Apple SD Gothic Neo보다 획이 두껍다. 한글 구간만 그 자리 굵기(span 굵기 > Text 굵기)를
+ * 이 표대로 가볍게 그린다 — 시스템 Noto CJK는 가변 글꼴이라 중간 굵기도 먹는다. 섞인 영문·숫자(Roboto)는 그대로.
+ * 값은 [HANGUL_SCALE]로 줄인 뒤 같은 글자열 잉크량을 iOS 3x 캡처와 맞춘 것(홈·빌드 목록, 2026-12-05). 굵기를 정하지 않은 구간은 건드리지 않는다.
  */
-private const val HANGUL_WEIGHT_DROP = 100
+private fun hangulWeight(w: Int) = w - when {
+    w >= 800 -> 130 // heavy: 700이면 +5~10%
+    w >= 700 -> 70 // bold: 600이면 -6%
+    w >= 600 -> 100
+    w >= 500 -> 50 // medium: 400이면 -10%, 500이면 +13%
+    else -> 100
+}
+/**
+ * 같은 크기에서 Noto CJK 한글 글리프가 Apple SD Gothic Neo보다 3.5~7.5%(평균 5%) 크다 — 폭·높이 모두(홈·빌드 목록·탭바 잉크 상자, 2026-12-05).
+ * 한글 구간만 이 비율로 줄여 그린다. 줄 높이·영문은 그대로.
+ */
+private const val HANGUL_SCALE = 0.95f
+/**
+ * 영문·숫자·기호(Roboto)는 SF Pro보다 좁고, 굵을수록 더 좁다 — 같은 글자열 폭 iOS ÷ Android(11~20pt, 영어 홈·빌드 상세·마이페이지 20곳,
+ * 2026-12-05). 34pt 큰 제목은 SF Display라 3.5%만. 한글 밖 구간을 그만큼 가로로 늘려 그린다 — 말줄임·줄바꿈 자리가 iOS와 같아진다.
+ */
+private fun latinScaleX(weight: Int, size: TextUnit) = when {
+    size.isSp && size.value >= DISPLAY_FROM -> 1.035f
+    weight >= 800 -> 1.09f
+    weight >= 700 -> 1.11f
+    weight >= 600 -> 1.08f
+    weight >= 500 -> 1.06f
+    else -> 1.03f
+}
+private const val DISPLAY_FROM = 28f
 
 private fun Char.isHangul() = this in '\uAC00'..'\uD7A3' || this in '\u3131'..'\u318E'
 internal fun String.hasHangul() = any { it.isHangul() }
 
-internal fun AnnotatedString.lighterHangul(base: FontWeight?): AnnotatedString {
-    if (!text.hasHangul()) return this
+internal fun AnnotatedString.iosGlyphs(base: FontWeight?, size: TextUnit): AnnotatedString {
     val spans = spanStyles.filter { it.item.fontWeight != null }
-    fun weightAt(i: Int) = if (!text[i].isHangul()) null else spans.lastOrNull { i >= it.start && i < it.end }?.item?.fontWeight ?: base
+    fun weightAt(i: Int) = spans.lastOrNull { i >= it.start && i < it.end }?.item?.fontWeight ?: base
+    fun latin(w: FontWeight?) = SpanStyle(textGeometricTransform = TextGeometricTransform(latinScaleX((w ?: FontWeight.Normal).weight, size)))
     return AnnotatedString.Builder(this).apply {
         var i = 0
         while (i < text.length) {
+            val hangul = text[i].isHangul()
             val w = weightAt(i)
             var j = i + 1
-            while (j < text.length && weightAt(j) == w) j++
-            if (w != null) addStyle(SpanStyle(fontWeight = FontWeight((w.weight - HANGUL_WEIGHT_DROP).coerceAtLeast(FontWeight.Thin.weight))), i, j)
+            while (j < text.length && text[j].isHangul() == hangul && weightAt(j) == w) j++
+            if (hangul) {
+                addStyle(SpanStyle(fontSize = HANGUL_SCALE.em), i, j)
+                if (w != null) addStyle(SpanStyle(fontWeight = FontWeight(hangulWeight(w.weight))), i, j)
+            } else {
+                addStyle(latin(w), i, j)
+            }
             i = j
         }
     }.toAnnotatedString()

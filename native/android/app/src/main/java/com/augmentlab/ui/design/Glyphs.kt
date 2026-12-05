@@ -30,8 +30,8 @@ enum class Glyph(val width: Dp, val height: Dp, val stroke: Dp) {
     RowChevron(6.3.dp, 11.dp, 1.6.dp),
     /** 내비 바 뒤로 chevron.left */
     BackChevron(11.dp, 18.7.dp, 2.4.dp),
-    /** "전체 보기 ›" chevron 12 */
-    LinkChevron(5.6.dp, 10.4.dp, 1.6.dp),
+    /** "전체 보기 ›" chevron — 12 칸 안 잉크 6.3×11.6 (라이트 3x 캡처) */
+    LinkChevron(6.3.dp, 11.6.dp, 1.35.dp),
     /** 메뉴 Picker 값 옆 chevron.up.chevron.down */
     UpDown(8.dp, 13.dp, 1.7.dp),
     /** 툴바 X·✓ (챔피언 선택 시트) */

@@ -117,5 +117,8 @@ fun BuildListScreen() {
 private fun FilterBar(value: BuildFilter, onChange: (BuildFilter) -> Unit) {
     val t = L.t()
     val entries = BuildFilter.entries
-    IosSegmented(entries.map { t(it.name) }, entries.indexOf(value)) { onChange(entries[it]) }
+    IosSegmented(entries.map { t(it.name) }, entries.indexOf(value), Modifier.padding(top = PickerTop)) { onChange(entries[it]) }
 }
+
+/** iOS `Picker(.segmented)`는 목록 위 여백(8)보다 0.7 더 내려앉는다(+ 안드로이드 반올림 0.3, 라이트 3x 캡처) */
+private val PickerTop = 1.dp

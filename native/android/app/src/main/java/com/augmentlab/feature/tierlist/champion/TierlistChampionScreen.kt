@@ -88,6 +88,7 @@ import com.augmentlab.ui.surface.backdropSource
 import com.augmentlab.ui.surface.LocalBackdrop
 import com.augmentlab.ui.common.SheetInlineTitle
 import com.augmentlab.ui.common.SheetTopEdge
+import com.augmentlab.ui.common.rememberHeaderDarkness
 
 // RN `features/tierlist/screens/tierlist-champion-screen.tsx` + components(header·augment·item·spell) + hooks(staged-expand).
 // spec tierlist.md §2, design-system §3.7.
@@ -180,15 +181,16 @@ private fun ChampionDetail(championKey: String) {
                 )
             }
         }
-        SheetTopEdge(titleScroll)
+        val darkness = rememberHeaderDarkness(backdrop, ToolbarTop, HeaderButton) { scroll.value }
+        SheetTopEdge(backdrop, titleScroll) { darkness }
         // 챔피언을 못 찾아도 닫기는 있어야 빠져나간다. 딥링크로 열었으면 Router가 이미 티어리스트 탭을 골라 둔다.
         Box(Modifier.fillMaxWidth().padding(start = Spacing.three, end = Spacing.three, top = ToolbarTop).height(HeaderButton)) {
             CompositionLocalProvider(LocalBackdrop provides backdrop) {
-                GlassCircleButton({ router.back() }, t("close"), Modifier.align(Alignment.CenterStart), backdrop = true) {
+                GlassCircleButton({ router.back() }, t("close"), Modifier.align(Alignment.CenterStart), backdrop = true, overDark = darkness) {
                     GlyphIcon(Glyph.Xmark, p.text.secondary)
                 }
             }
-            SheetInlineTitle(t("screenTitle"), titleScroll, Modifier.align(Alignment.Center))
+            SheetInlineTitle(t("screenTitle"), titleScroll, darkness, Modifier.align(Alignment.Center))
         }
     }
 }

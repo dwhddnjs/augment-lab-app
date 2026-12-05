@@ -43,6 +43,26 @@ import com.augmentlab.ui.surface.pressable
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.delay
+import com.augmentlab.ui.surface.blurBehind
+import com.augmentlab.ui.surface.bandLuminance
+import com.augmentlab.ui.surface.Backdrop
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
 
 /**
  * 섹션 헤더 오른쪽 "전체 보기 >" 링크 (RN `more-link.tsx`) — 홈의 최근 빌드·지금 S티어.
@@ -58,7 +78,7 @@ fun MoreLink(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, style = rnText(TypeStyle.Label), color = accent)
-        // iOS: chevron 그림을 12×12 칸에 맞춰 넣는다 — 글리프는 칸 가운데 5.6×10.4
+        // iOS: chevron 그림을 12×12 칸에 맞춰 넣는다 — 글리프는 칸 가운데 6.3×11.6
         Box(Modifier.size(CHEVRON), contentAlignment = Alignment.Center) { GlyphIcon(Glyph.LinkChevron, accent) }
     }
 }
@@ -170,21 +190,75 @@ private const val INLINE_FROM = 0.85f
 private const val INLINE_TITLE = 17f
 private const val INLINE_TITLE_LINE = 22f
 
-/** 시트 맨 위에 깐다. [shown] 0…1 = 큰 제목이 올라간 정도 — 쉬고 있을 땐 덮을 본문이 없어 보이지 않는다 */
+/** 라이트에서 헤더 밑 본문이 어두울 때(iOS 26 적응, 3x 캡처): 바탕색으로 덮지 않고 검게 누른다 */
+private val SheetEdgeDim = listOf(
+    0f to 0.30f, 12f to 0.34f, 20f to 0.28f, 28f to 0.25f, 34f to 0.23f, 40f to 0.21f, 46f to 0.20f, 52f to 0.16f,
+    58f to 0.115f, 64f to 0.11f, 70f to 0.085f, 76f to 0.045f, 82f to 0.03f, 94f to 0.01f, 108f to 0f,
+)
+/** 버튼 줄(윗변 아래 58까지)은 σ2로 흐리고 그 아래 12에 걸쳐 흐림이 사라진다(라이트·다크 두 스크롤 복원 맞춤) */
+private val SheetBlur = 2.dp
+private val SheetBlurHold = 58.dp
+private val SheetBlurFade = 12.dp
+/** 헤더 밑 본문 평균 밝기가 이보다 낮으면 어두운 쪽으로, [LIGHT_ABOVE]보다 높으면 밝은 쪽으로(iOS 캡처: 0.43에서 어둡게, 0.61에서 밝게) */
+private const val DARK_BELOW = 0.5f
+private const val LIGHT_ABOVE = 0.56f
+private const val PROBE_MS = 120L
+private const val ADAPT_MS = 250
+
+private fun edgeBrush(profile: List<Pair<Float, Float>>, color: Color) =
+    Brush.verticalGradient(*profile.map { (d, a) -> d / SheetEdgeHeight.value to color.copy(alpha = a) }.toTypedArray())
+
+/**
+ * 시트 맨 위에 깐다. [shown] 0…1 = 큰 제목이 올라간 정도 — 쉬고 있을 땐 덮을 본문이 없어 보이지 않는다.
+ * [darkness] 0…1 = 헤더 밑 본문이 어두운 정도([rememberHeaderDarkness]). [backdrop]은 시트 본문 레이어(버튼 줄 흐림).
+ */
 @Composable
-fun SheetTopEdge(shown: () -> Float) {
+fun SheetTopEdge(backdrop: Backdrop, shown: () -> Float, darkness: () -> Float) {
     val base = LocalPalette.current.surface.base
+    val hold = SheetBlurHold / (SheetBlurHold + SheetBlurFade)
     Box(
-        Modifier.fillMaxWidth().height(SheetEdgeHeight).graphicsLayer { alpha = shown() }
-            .background(Brush.verticalGradient(*SheetEdge.map { (d, a) -> d / SheetEdgeHeight.value to base.copy(alpha = a) }.toTypedArray())),
+        Modifier.fillMaxWidth().height(SheetBlurHold + SheetBlurFade)
+            .graphicsLayer { alpha = shown(); compositingStrategy = CompositingStrategy.Offscreen }
+            .drawWithContent {
+                drawContent()
+                drawRect(Brush.verticalGradient(0f to Color.Black, hold to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+            }
+            .blurBehind(backdrop, SheetBlur),
     )
+    Box(Modifier.fillMaxWidth().height(SheetEdgeHeight).graphicsLayer { alpha = shown() * (1f - darkness()) }.background(edgeBrush(SheetEdge, base)))
+    Box(Modifier.fillMaxWidth().height(SheetEdgeHeight).graphicsLayer { alpha = shown() * darkness() }.background(edgeBrush(SheetEdgeDim, Color.Black)))
 }
 
-/** 시트 내비 바 가운데 작은 제목(17 semibold) — 큰 제목이 거의 다 올라가면([INLINE_FROM]) 나타난다 */
+/**
+ * iOS 26 라이트: 내비 바 밑 본문이 어두우면 가장자리 효과·제목·유리 원이 어두운 본문용으로 바뀐다. 0…1(애니메이션).
+ * [backdrop] 레이어에서 세로 [top]부터 [height] 띠의 밝기를 [key]가 바뀔 때마다(최대 [PROBE_MS]마다) 잰다. 다크는 늘 0.
+ */
 @Composable
-fun SheetInlineTitle(title: String, progress: () -> Float, modifier: Modifier = Modifier) {
+fun rememberHeaderDarkness(backdrop: Backdrop, top: Dp, height: Dp, key: () -> Any): Float {
+    val p = LocalPalette.current
+    val density = LocalDensity.current
+    val probe = rememberGraphicsLayer()
+    var dark by remember { mutableStateOf(false) }
+    LaunchedEffect(backdrop, p.isDark) {
+        if (p.isDark) {
+            dark = false
+            return@LaunchedEffect
+        }
+        snapshotFlow { key() }.conflate().collect {
+            delay(PROBE_MS) // 새 위치가 한 번 그려진 뒤에 잰다
+            val l = backdrop.bandLuminance(probe, density, with(density) { top.toPx() }, with(density) { height.toPx() })
+            dark = if (dark) l < LIGHT_ABOVE else l < DARK_BELOW
+        }
+    }
+    return animateFloatAsState(if (dark) 1f else 0f, tween(ADAPT_MS), label = "headerDarkness").value
+}
+
+/** 시트 내비 바 가운데 작은 제목(17 semibold) — 큰 제목이 거의 다 올라가면([INLINE_FROM]) 나타난다. 밑이 어두우면 흰색 */
+@Composable
+fun SheetInlineTitle(title: String, progress: () -> Float, darkness: Float, modifier: Modifier = Modifier) {
+    val p = LocalPalette.current
     Text(
         title, modifier.graphicsLayer { alpha = ((progress() - INLINE_FROM) / (1f - INLINE_FROM)).coerceIn(0f, 1f) },
-        color = LocalPalette.current.text.primary, maxLines = 1, style = rnText(INLINE_TITLE, INLINE_TITLE_LINE, FontWeight.SemiBold),
+        color = lerp(p.text.primary, p.ios.titleOverDark, darkness), maxLines = 1, style = rnText(INLINE_TITLE, INLINE_TITLE_LINE, FontWeight.SemiBold),
     )
 }
