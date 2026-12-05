@@ -191,6 +191,9 @@ private const val LABEL_HANGUL_EXTRA = 0.009f
  */
 private const val LABEL_LATIN_ZERO = 10.42f
 private const val LABEL_LATIN_PER_PT = 0.0102f
+/** 9pt 아래는 더 가파르다 — 스킬 카드 8pt 낱말이 위 식으로 3% 좁았다(8pt 0.041em이 맞음) */
+private const val LABEL_SMALL_FROM = 9f
+private const val LABEL_SMALL_PER_PT = 0.016f
 private const val LABEL_SPACE_ZERO = 15f
 private const val LABEL_SPACE_PER_PT = 0.0083f
 /** 카드 숫자는 글자보다 0.03em 더 — "20%" −0.6, "speed (1.75% per 1" −1.0이었다 */
@@ -205,7 +208,7 @@ private fun hangulTracking(size: TextUnit, label: Boolean, weight: Int): TextUni
 }
 private fun latinTracking(size: TextUnit, label: Boolean, weight: Int) = when {
     !size.isSp -> TextUnit.Unspecified
-    label -> ((LABEL_LATIN_ZERO - size.value) * LABEL_LATIN_PER_PT).em
+    label -> ((LABEL_LATIN_ZERO - size.value) * LABEL_LATIN_PER_PT + max(0f, LABEL_SMALL_FROM - size.value) * LABEL_SMALL_PER_PT).em
     weight < REGULAR_TRACKED_BELOW -> ((REGULAR_TRACKING_ZERO - size.value) * REGULAR_TRACKING_PER_PT).em
     else -> TextUnit.Unspecified
 }
