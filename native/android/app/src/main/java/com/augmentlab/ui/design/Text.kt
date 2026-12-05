@@ -29,7 +29,6 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.isUnspecified
 import androidx.compose.ui.unit.isSpecified
-import kotlin.math.min
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -253,6 +252,11 @@ private const val DIGIT_SPACING = 0.02f
 private val DIGIT_FIT = floatArrayOf(-0.0041f, -0.0378f, -0.0155f, 0.0088f, 0.026f, 0.0013f, 0.0102f, -0.0043f, 0.0049f, 0.0102f)
 private const val DOT_FIT = -0.0133f
 private fun Char.fit() = if (this == '.') DOT_FIT else DIGIT_FIT.getOrElse(this - '0') { 0f }
+/**
+ * 기호 중 SF와 자리 폭이 크게 다른 것(CoreText 12pt 500, em) — "/"는 SF가 0.81배로 좁고 "-"는 1.40배로 넓다.
+ * 아이템 선택 "0 / 6" +1.4, 영어 카드 "deal 5-50 bonus magic" −1.0이었다. 다른 기호는 CoreText 값과 캡처가 엇갈려 두었다.
+ */
+private fun Char.punctFit() = when (this) { '/' -> -0.098f; '-' -> 0.116f; else -> 0f }
 private fun Char.isFigure() = this in '0'..'9' || this == '.' || this == '%'
 /** "%"는 거꾸로 잉크가 좁다(티어리스트 9.3 ↔ 8.5, 커스텀 카드 7.5pt 6.3 ↔ 5.3). SwiftUI 글자는 자리를 당겨 티어리스트 말줄임 위치를 지킨다 */
 private const val PERCENT_INK = 1.2f
@@ -292,15 +296,15 @@ internal fun AnnotatedString.iosGlyphs(base: FontWeight?, size: TextUnit, label:
             3 -> if (size.isSp && size.value < LABEL_SMALL_FROM) ((LABEL_SMALL_FROM - size.value) * LABEL_HANGUL_SPACE_PER_PT).em else TextUnit.Unspecified
             4 -> if (!size.isSp) TextUnit.Unspecified else if (label) ((LABEL_SPACE_ZERO - size.value) * LABEL_SPACE_PER_PT).em else UI_SPACE_EXTRA.em
             else -> if (!size.isSp) TextUnit.Unspecified else latinTracking(size, label, (w ?: FontWeight.Normal).weight, figure = kind == 1 || kind == 5)
-                .plusEm(when (kind) { 1 -> DIGIT_SPACING + c.fit(); 5 -> if (!label) PERCENT_SPACING_UI else if (size.value >= LABEL_SMALL_FROM) PERCENT_SPACING_LABEL else 0f; else -> 0f })
+                .plusEm(when (kind) { 1 -> DIGIT_SPACING + c.fit(); 5 -> if (!label) PERCENT_SPACING_UI else if (size.value >= LABEL_SMALL_FROM) PERCENT_SPACING_LABEL else 0f; else -> c.punctFit() })
         },
     )
     fun hangulAt(i: Int) = i in text.indices && text[i].isHangul()
-    // 0 한글 · 1 숫자 · 5 "%" · 2 그 밖 · 카드 글자 띄어쓰기: 3 한글 사이(한글 글꼴 공백, 9pt 아래만 조금) · 4 그 밖(숫자·문장부호 옆 포함, 더 띄운다)
+    // 0 한글 · 1 숫자 · 5 "%" · 6 자리 보정 기호("/" "-") · 2 그 밖 · 카드 글자 띄어쓰기: 3 한글 사이(한글 글꼴 공백, 9pt 아래만 조금) · 4 그 밖(숫자·문장부호 옆 포함, 더 띄운다)
     fun kind(i: Int): Int {
         val c = text[i]
         val spaced = label || (size.isSp && size.value < UI_SPACE_BELOW && ((weightAt(i) ?: FontWeight.Normal).weight >= UI_SPACE_WEIGHT))
-        return if (c.isHangul()) 0 else if (c == '%') 5 else if (c.isFigure()) 1 else if (spaced && c.isWhitespace()) (if (hangulAt(i - 1) && hangulAt(i + 1)) 3 else 4) else 2
+        return if (c.isHangul()) 0 else if (c == '%') 5 else if (c.isFigure()) 1 else if (c.punctFit() != 0f) 6 else if (spaced && c.isWhitespace()) (if (hangulAt(i - 1) && hangulAt(i + 1)) 3 else 4) else 2
     }
     return AnnotatedString.Builder(this).apply {
         var i = 0
@@ -308,7 +312,7 @@ internal fun AnnotatedString.iosGlyphs(base: FontWeight?, size: TextUnit, label:
             val k = kind(i)
             val w = weightAt(i)
             var j = i + 1
-            while (k != 1 && j < text.length && kind(j) == k && weightAt(j) == w) j++ // 숫자는 글자마다 자간이 달라 한 글자씩
+            while (k != 1 && k != 6 && j < text.length && kind(j) == k && weightAt(j) == w) j++ // 숫자·기호는 글자마다 자간이 달라 한 글자씩
             if (k == 0) {
                 addStyle(SpanStyle(fontSize = HANGUL_SCALE.em, letterSpacing = hangulTracking(size, label, (w ?: FontWeight.Normal).weight)), i, j)
                 if (w != null) addStyle(SpanStyle(fontWeight = FontWeight(hangulWeight(w.weight))), i, j)
@@ -335,7 +339,8 @@ internal fun Modifier.iosLineBox(style: TextStyle, hangul: Boolean, label: Boole
             val pt = natural / density
             ((ceil(pt * IOS_SCALE - CEIL_EPS) / IOS_SCALE - pt) * density).roundToInt()
         }
-        layout(p.width, min(h + rise, constraints.maxHeight)) { p.place(0, (h - p.height) / 2 - lift) }
+        // 칸보다 크면 자르지 않고 그대로 보고한다 — Compose가 가운데로 맞춘다(카드 글자 위치가 이 동작에 맞춰져 있다)
+        layout(p.width, h + rise) { p.place(0, (h - p.height) / 2 - lift) }
     }
 }
 /** iPhone 3x — SwiftUI가 글자 상자를 맞추는 픽셀 격자. 14pt 16.71 → 17.0(+0.29), 16pt +0.24(빌드 상세 카드 제목·능력치 칸 1px, 3x 캡처) */
