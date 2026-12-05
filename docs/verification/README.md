@@ -84,3 +84,4 @@ Claude Code에서는 `/verify` 로 실행한다(`.claude/commands/verify.md` 가
 | 2026-12-05 | [Android UI를 iOS 26 화면과 맞춤 7차(데이터 관리 아이콘·목록 간격·설정 행 줄바꿈)](./2026-12-05-android-ios-ui-맞춤-7.md) | PASS |
 | 2026-12-05 | [Android UI를 iOS 26 화면과 맞춤 8차(설명 붙은 설정 행 제목)](./2026-12-05-android-ios-ui-맞춤-8.md) | PASS |
 | 2026-12-06 | [Android UI를 iOS 26 화면과 맞춤 9차(카드 글자·숫자 폭·글자 상자·HEARTSTEEL·빌드 상세)](./2026-12-06-android-ios-ui-맞춤-9.md) | PASS |
+| 2026-12-06 | [Android UI를 iOS 26 화면과 맞춤 10차(아이템 선택·기호 폭·작은 한글 띄어쓰기·"ㅂ니다" 줄바꿈·라이트 모드)](./2026-12-06-android-ios-ui-맞춤-10.md) | PASS |
