@@ -71,7 +71,7 @@ fun Text(
     // ponytail: 고친 글(shown)은 원문이 바뀔 때만 되돌린다 — 같은 글이 폭만 넓어지면(회전) 고친 채로 남는다. 문제 되면 폭을 키로 넣는다
     var shown by remember(text) { mutableStateOf(text) }
     M3Text(
-        AnnotatedString(shown).iosBreaks().iosGlyphs(fontWeight ?: style.fontWeight, fontSize.takeOrElse { style.fontSize }, LocalUiLabelText.current),
+        AnnotatedString(shown).iosBreaks(LocalUiLabelText.current).iosGlyphs(fontWeight ?: style.fontWeight, fontSize.takeOrElse { style.fontSize }, LocalUiLabelText.current),
         // 고쳐 그린 글(줄바꿈·말줄임)이어도 화면 낭독기는 원문을 읽는다
         (if (shown === text) modifier else modifier.clearAndSetSemantics { this.text = AnnotatedString(text) })
             .iosLineBox(style.merge(fontSize = fontSize, lineHeight = lineHeight), text.hasHangul(), LocalUiLabelText.current), color,
@@ -129,7 +129,7 @@ fun Text(
     onTextLayout: (TextLayoutResult) -> Unit = {},
     style: TextStyle = LocalTextStyle.current,
 ) = M3Text(
-    text.iosBreaks().iosGlyphs(fontWeight ?: style.fontWeight, fontSize.takeOrElse { style.fontSize }, LocalUiLabelText.current),
+    text.iosBreaks(LocalUiLabelText.current).iosGlyphs(fontWeight ?: style.fontWeight, fontSize.takeOrElse { style.fontSize }, LocalUiLabelText.current),
     modifier.iosLineBox(style.merge(fontSize = fontSize, lineHeight = lineHeight), text.text.hasHangul(), LocalUiLabelText.current), color,
     fontSize = fontSize, fontWeight = fontWeight, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow,
     softWrap = softWrap, maxLines = maxLines, minLines = minLines, onTextLayout = onTextLayout, style = style,
@@ -234,6 +234,13 @@ private fun latinTracking(size: TextUnit, label: Boolean, weight: Int, figure: B
  * "Manage Data" +4.1%, 꼬리말 13pt 첫 줄 −2.1%였다. 더 굵은 글자는 [latinScaleX]가 쓰이는 크기에서 이미 맞춘 값이라 두었다.
  */
 private const val REGULAR_TRACKED_BELOW = 500
+/**
+ * 작은 글자(카드 밖)에서 한글 낱말 사이 띄어쓰기는 iOS가 좁다 — 낱말 폭은 같고 띄어쓰기만 13pt 보통 굵기에서 0.5pt, 12pt 중간 굵기에서 0.3pt씩 넓었다
+ * (데이터 관리 설명·각주 줄 끝 +5.0, 마이페이지 각주 +4.4, 빌드 상세 헤드라이너 설명 +1.7). 17pt 행 이름은 맞으니 15pt에서 0, 13pt까지 pt당 이만큼
+ * 당기고 그 아래는 같게 둔다(띄어쓰기 자간 전체를 이 값으로). 세미볼드 이상은 한글 자간처럼 두었다.
+ */
+private const val HANGUL_GAP_PER_PT = 0.015f
+private const val HANGUL_GAP_FLOOR = 13f
 private const val REGULAR_TRACKING_ZERO = 14.5f
 private const val REGULAR_TRACKING_PER_PT = 0.0076f
 
@@ -270,17 +277,27 @@ private fun TextUnit.plusEm(x: Float) = if (x == 0f) this else if (isUnspecified
  * iOS(UAX#14 + hangulWordPriority)는 한글끼리만 붙이고 숫자·영문과 한글 사이에선 줄을 바꾼다("…획득합니다. 4 / 라운드가").
  * Android Phrase는 어절을 통째로 넘긴다 — 그 사이에 폭 없는 줄바꿈 기회(ZWSP)를 넣는다.
  */
-internal fun AnnotatedString.iosBreaks(): AnnotatedString {
+internal fun AnnotatedString.iosBreaks(label: Boolean = false): AnnotatedString {
     fun Char.latin() = this in '0'..'9' || this in 'A'..'Z' || this in 'a'..'z'
-    val cuts = (1 until text.length).filter { val a = text[it - 1]; val b = text[it]; (a.latin() && b.isHangul()) || (a.isHangul() && b.latin()) }
+    fun Char.finalB() = this in '\uAC00'..'\uD7A3' && (this - '\uAC00') % JONG_COUNT == JONG_B
+    // iOS(카드 밖)는 한글을 음절로 끊어도 받침 ㅂ + "니다"는 쪼개지 않는다 — 알림 "지워\n집니다.", 각주 "비공식 앱\n입니다."
+    // 카드(UILabel)는 "입힙\n니다."처럼 끊는다
+    fun joined(i: Int) = !label && ((text[i] == '니' && text.getOrNull(i + 1) == '다' && text[i - 1].finalB()) ||
+        (text[i] == '다' && text[i - 1] == '니' && i >= 2 && text[i - 2].finalB()))
+    val cuts = (1 until text.length).filter { val a = text[it - 1]; val b = text[it]; (a.latin() && b.isHangul()) || (a.isHangul() && b.latin()) || joined(it) }
     if (cuts.isEmpty()) return this
     return buildAnnotatedString {
         var from = 0
-        for (c in cuts) { append(subSequence(from, c)); append(ZWSP); from = c }
+        for (c in cuts) { append(subSequence(from, c)); append(if (joined(c)) ZWJ else ZWSP); from = c }
         append(subSequence(from, text.length))
     }
 }
 private const val ZWSP = '\u200B'
+/** 줄을 못 끊게 한글 사이에 넣는 이음 문자 — 앞 글자 묶음에 붙어 자간이 더 붙지 않는다(한글 구간으로 친다) */
+private const val ZWJ = '\u200D'
+/** 한글 음절 = 0xAC00 + (초성×21 + 중성)×28 + 종성. 종성 ㅂ은 17번 */
+private const val JONG_COUNT = 28
+private const val JONG_B = 17
 
 private fun Char.isHangul() = this in '\uAC00'..'\uD7A3' || this in '\u3131'..'\u318E'
 internal fun String.hasHangul() = any { it.isHangul() }
@@ -295,16 +312,21 @@ internal fun AnnotatedString.iosGlyphs(base: FontWeight?, size: TextUnit, label:
         letterSpacing = when (kind) {
             3 -> if (size.isSp && size.value < LABEL_SMALL_FROM) ((LABEL_SMALL_FROM - size.value) * LABEL_HANGUL_SPACE_PER_PT).em else TextUnit.Unspecified
             4 -> if (!size.isSp) TextUnit.Unspecified else if (label) ((LABEL_SPACE_ZERO - size.value) * LABEL_SPACE_PER_PT).em else UI_SPACE_EXTRA.em
+            7 -> (-(TRACKING_FROM - max(size.value, HANGUL_GAP_FLOOR)) * HANGUL_GAP_PER_PT).em
             else -> if (!size.isSp) TextUnit.Unspecified else latinTracking(size, label, (w ?: FontWeight.Normal).weight, figure = kind == 1 || kind == 5)
                 .plusEm(when (kind) { 1 -> DIGIT_SPACING + c.fit(); 5 -> if (!label) PERCENT_SPACING_UI else if (size.value >= LABEL_SMALL_FROM) PERCENT_SPACING_LABEL else 0f; else -> c.punctFit() })
         },
     )
     fun hangulAt(i: Int) = i in text.indices && text[i].isHangul()
     // 0 한글 · 1 숫자 · 5 "%" · 6 자리 보정 기호("/" "-") · 2 그 밖 · 카드 글자 띄어쓰기: 3 한글 사이(한글 글꼴 공백, 9pt 아래만 조금) · 4 그 밖(숫자·문장부호 옆 포함, 더 띄운다)
+    // · 7 카드 밖 15pt 아래 한글 사이 띄어쓰기(좁힌다)
     fun kind(i: Int): Int {
         val c = text[i]
         val spaced = label || (size.isSp && size.value < UI_SPACE_BELOW && ((weightAt(i) ?: FontWeight.Normal).weight >= UI_SPACE_WEIGHT))
-        return if (c.isHangul()) 0 else if (c == '%') 5 else if (c.isFigure()) 1 else if (c.punctFit() != 0f) 6 else if (spaced && c.isWhitespace()) (if (hangulAt(i - 1) && hangulAt(i + 1)) 3 else 4) else 2
+        val hangulGap = c == ' ' && hangulAt(i - 1) && hangulAt(i + 1)
+        val uiGap = hangulGap && !label && size.isSp && size.value < TRACKING_FROM && (weightAt(i) ?: FontWeight.Normal).weight < TRACKING_MAX_WEIGHT
+        return if (c.isHangul() || c == ZWJ) 0 else if (c == '%') 5 else if (c.isFigure()) 1 else if (c.punctFit() != 0f) 6 else if (uiGap) 7
+            else if (spaced && c.isWhitespace()) (if (hangulGap) 3 else 4) else 2
     }
     return AnnotatedString.Builder(this).apply {
         var i = 0

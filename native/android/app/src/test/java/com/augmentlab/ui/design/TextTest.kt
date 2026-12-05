@@ -21,8 +21,8 @@ class TextTest {
         val s = AnnotatedString("승률 58%").iosGlyphs(FontWeight.SemiBold, 13.sp)
         assertEquals(listOf(Triple(0, 2, 500)), s.weights())
         assertEquals(listOf(Triple(0, 2, 0.95f.em)), s.sizes())
-        // 공백은 굵기별 늘림, 숫자·%는 SF 숫자 폭만큼 더 늘린다
-        assertEquals(listOf(Triple(2, 3, 1.08f), Triple(3, 6, 1.08f * 1.065f)), s.scaleX())
+        // 공백은 굵기별 늘림, 숫자는 한 글자씩 잉크 0.99배, "%"는 1.2배
+        assertEquals(listOf(Triple(2, 3, 1.08f), Triple(3, 4, 1.08f * 0.99f), Triple(4, 5, 1.08f * 0.99f), Triple(5, 6, 1.08f * 1.2f)), s.scaleX())
     }
 
     @Test fun spanWeightWins() {
@@ -39,13 +39,17 @@ class TextTest {
     }
 
     @Test fun cardTextTracksLettersButNotSpaces() {
-        // 카드(UILabel) 7.5pt: 한글 (3 × 0.0058 + 0.009) ÷ 0.95, 영문·숫자 (11.2 − 7.5) × 0.016, 띄어쓰기(1..2)는 자간 없음
+        // 카드(UILabel) 7.5pt: 한글 (3 × 0.0058 + 0.009) ÷ 0.95, 한글 사이가 아닌 띄어쓰기 (15 − 7.5) × 0.0083,
+        // 영문 (10.42 − 7.5) × 0.0102 + (9 − 7.5) × 0.016, 숫자 "1"은 거기에 0.02 − 0.0378(SF·Roboto 자리 차)
         val card = AnnotatedString("가 A1").iosGlyphs(FontWeight.Medium, 7.5.sp, label = true)
-        val latin = (3.7f * 0.016f).round()
-        assertEquals(listOf(Triple(0, 1, ((3f * 0.0058f + 0.009f) / 0.95f).round()), Triple(2, 3, latin), Triple(3, 4, latin)), card.tracking())
-        // 일반(SwiftUI) 글자: 한글은 12pt 아래로 더 넓히지 않고, 영문은 자간 없음
+        val latin = 2.92f * 0.0102f + 1.5f * 0.016f
+        assertEquals(
+            listOf(Triple(0, 1, ((3f * 0.0058f + 0.009f) / 0.95f).round()), Triple(1, 2, (7.5f * 0.0083f).round()), Triple(2, 3, latin.round()), Triple(3, 4, (latin + 0.02f - 0.0378f).round())),
+            card.tracking(),
+        )
+        // 일반(SwiftUI) 글자: 한글은 12pt 아래로 더 넓히지 않고, 영문은 자간 없음. 한글 사이가 아닌 작은 중간 굵기 띄어쓰기는 0.03em
         val ui = AnnotatedString("가 A").iosGlyphs(FontWeight.Medium, 7.5.sp)
-        assertEquals(listOf(Triple(0, 1, (3f * 0.0058f / 0.95f).round())), ui.tracking())
+        assertEquals(listOf(Triple(0, 1, (3f * 0.0058f / 0.95f).round()), Triple(1, 2, 0.03f)), ui.tracking())
     }
     private fun AnnotatedString.tracking() =
         spanStyles.mapNotNull { r -> r.item.letterSpacing.takeIf { it != TextUnit.Unspecified }?.let { Triple(r.start, r.end, it.value.round()) } }
@@ -58,6 +62,20 @@ class TextTest {
         assertEquals("다. 4\u200B라운드 K/DA", out.text)
         assertEquals(listOf(Triple(3, 4, 700), Triple(5, 8, 700)), out.weights()) // 폭 없는 ZWSP만 빠진다
         assertEquals("가나 12", AnnotatedString("가나 12").iosBreaks().text)
+    }
+
+    @Test fun finalBNidaStaysTogetherOutsideCards() {
+        // 받침 ㅂ + "니다"(입니다·집니다)는 ZWJ로 묶는다. "합니다"의 앞("획득")과는 그대로, 카드(UILabel)는 묶지 않는다
+        assertEquals("앱입\u200D니\u200D다. 획득합\u200D니\u200D다", AnnotatedString("앱입니다. 획득합니다").iosBreaks().text)
+        assertEquals("가니다 입니다", AnnotatedString("가니다 입니다").iosBreaks(label = true).text)
+        assertEquals("가니다", AnnotatedString("가니다").iosBreaks().text)
+    }
+
+    @Test fun smallUiHangulGapIsTightened() {
+        // 13pt 보통 굵기 한글 사이 띄어쓰기(2..3)는 −(15 − 13) × 0.015em, 15pt부터는 보통 영문 자간((14.5 − 15) × 0.0076), 세미볼드는 그대로
+        assertEquals(Triple(2, 3, -0.03f), AnnotatedString("가나 다").iosGlyphs(FontWeight.Normal, 13.sp).tracking().single { it.first == 2 })
+        assertEquals(listOf(Triple(2, 3, -0.0038f)), AnnotatedString("가나 다").iosGlyphs(FontWeight.Normal, 15.sp).tracking())
+        assertEquals(emptyList<Any>(), AnnotatedString("가나 다").iosGlyphs(FontWeight.SemiBold, 13.sp).tracking().filter { it.first == 2 })
     }
 
     @Test fun noWeightMeansSizeOnly() {
