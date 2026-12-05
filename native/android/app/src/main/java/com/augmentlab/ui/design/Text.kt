@@ -1,5 +1,7 @@
 package com.augmentlab.ui.design
 
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.setValue
@@ -10,6 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
@@ -61,15 +65,18 @@ fun Text(
     style: TextStyle = LocalTextStyle.current,
 ) {
     // iOS 기본 줄바꿈(pushOut): 끝 줄에 낱말 하나만 남으면 앞 줄 마지막 낱말을 같이 내린다 — 한 번 재 보고 고쳐 다시 그린다
+    // ponytail: 고친 글(shown)은 원문이 바뀔 때만 되돌린다 — 같은 글이 폭만 넓어지면(회전) 고친 채로 남는다. 문제 되면 폭을 키로 넣는다
     var shown by remember(text) { mutableStateOf(text) }
     M3Text(
-        AnnotatedString(shown).iosGlyphs(fontWeight ?: style.fontWeight, fontSize.takeOrElse { style.fontSize }),
-        modifier.iosLineBox(style.merge(fontSize = fontSize, lineHeight = lineHeight), text.hasHangul()), color,
+        AnnotatedString(shown).iosBreaks().iosGlyphs(fontWeight ?: style.fontWeight, fontSize.takeOrElse { style.fontSize }, LocalUiLabelText.current),
+        // 고쳐 그린 글(줄바꿈·말줄임)이어도 화면 낭독기는 원문을 읽는다
+        (if (shown === text) modifier else modifier.clearAndSetSemantics { this.text = AnnotatedString(text) })
+            .iosLineBox(style.merge(fontSize = fontSize, lineHeight = lineHeight), text.hasHangul()), color,
         fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
         textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap,
         maxLines = maxLines, minLines = minLines, style = style,
         onTextLayout = { r ->
-            if (shown === text) r.pushOutOrphan()?.let { shown = it }
+            if (shown === text) (r.pushOutOrphan() ?: r.trimEllipsisSpace())?.let { shown = it }
             onTextLayout?.invoke(r)
         },
     )
@@ -92,6 +99,17 @@ private fun TextLayoutResult.pushOutOrphan(): String? {
     return text.replaceRange(prevStart + space, prevStart + space + 1, "\n")
 }
 
+/** iOS 말줄임은 앞 공백을 지운다("트위스티드…") — Android는 "트위스티드 …"로 남긴다 */
+private fun TextLayoutResult.trimEllipsisSpace(): String? {
+    val last = lineCount - 1
+    if (last < 0 || !isLineEllipsized(last)) return null
+    val end = getLineEnd(last, visibleEnd = true)
+    val text = layoutInput.text.text
+    if (end <= 0 || end > text.length || !text[end - 1].isWhitespace()) return null
+    return text.substring(0, end).trimEnd() + ELLIPSIS
+}
+private const val ELLIPSIS = "\u2026"
+
 @Composable
 fun Text(
     text: AnnotatedString,
@@ -108,7 +126,7 @@ fun Text(
     onTextLayout: (TextLayoutResult) -> Unit = {},
     style: TextStyle = LocalTextStyle.current,
 ) = M3Text(
-    text.iosGlyphs(fontWeight ?: style.fontWeight, fontSize.takeOrElse { style.fontSize }),
+    text.iosBreaks().iosGlyphs(fontWeight ?: style.fontWeight, fontSize.takeOrElse { style.fontSize }, LocalUiLabelText.current),
     modifier.iosLineBox(style.merge(fontSize = fontSize, lineHeight = lineHeight), text.text.hasHangul()), color,
     fontSize = fontSize, fontWeight = fontWeight, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow,
     softWrap = softWrap, maxLines = maxLines, minLines = minLines, onTextLayout = onTextLayout, style = style,
@@ -149,33 +167,86 @@ private fun latinScaleX(weight: Int, size: TextUnit) = when {
     else -> 1.03f
 }
 private const val DISPLAY_FROM = 28f
+/**
+ * iOS는 작은 글자일수록 자간을 넓힌다(SF 크기별 tracking) — [HANGUL_SCALE]은 15pt 근처 기준이라 15→12pt 사이에서 pt당 0.0058em씩 더 띄운다.
+ * SwiftUI 글자는 12pt 아래로 더 넓어지지 않는다(티어리스트 12·14pt, 챔피언 변경 9pt 이름으로 맞춤).
+ */
+private const val TRACKING_FROM = 15f
+private const val TRACKING_FLOOR = 12f
+private const val TRACKING_PER_PT = 0.0058f
+/**
+ * 카드 글자(iOS `CardLabel` = UILabel)는 같은 크기 SwiftUI 글자보다 넓다. 한글은 12pt 아래에서 0.009em 더,
+ * 영문·숫자는 11.2pt 아래 pt당 0.016em(가로 배율이 한 번 더 곱해진다) 더 띄운다 — 띄어쓰기는 빼고(iOS는 한글 사이 공백을 한글 글꼴로 그린다).
+ * 커스텀 compact 카드 설명 7.5 "추가 공격력을 주문력으로 전" 83.7 ↔ 83.7, 드래프트 카드 설명 9 일곱 줄 −1.3 → ±0.5,
+ * "Convert Bonus Attack" 82.0 ↔ 82.7, 카드 이름 10 굵게 ±1.
+ */
+private const val LABEL_HANGUL_EXTRA = 0.009f
+private const val LABEL_LATIN_FROM = 11.2f
+private const val LABEL_LATIN_PER_PT = 0.016f
+/** 세미볼드 이상 한글은 작아도 넓히지 않는다(탭 라벨 10pt "티어리스트" 41.7 ↔ 42.7, 카드 이름 10pt 굵게) */
+private const val TRACKING_MAX_WEIGHT = 600
+private fun hangulTracking(size: TextUnit, label: Boolean, weight: Int): TextUnit {
+    if (!size.isSp || weight >= TRACKING_MAX_WEIGHT) return TextUnit.Unspecified
+    val ui = (TRACKING_FROM - max(size.value, TRACKING_FLOOR)).coerceAtLeast(0f) * TRACKING_PER_PT
+    val t = ui + if (label && size.value < TRACKING_FLOOR) LABEL_HANGUL_EXTRA else 0f
+    return if (t > 0f) (t / HANGUL_SCALE).em else TextUnit.Unspecified
+}
+private fun latinTracking(size: TextUnit, label: Boolean) =
+    if (label && size.isSp && size.value < LABEL_LATIN_FROM) ((LABEL_LATIN_FROM - size.value) * LABEL_LATIN_PER_PT).em else TextUnit.Unspecified
+
+/** 이 안의 [Text]는 iOS `CardLabel`(UILabel)처럼 넓게 그린다 — 카드(증강·드래프트·스킬) 글자만 */
+val LocalUiLabelText = staticCompositionLocalOf { false }
+/** SF 숫자(비례폭)는 Roboto 비례폭 숫자보다 더 넓다 — 티어리스트 "58.3%" 36.0 ↔ 33.2, "11.6%" 32.4 ↔ 30.9 */
+private const val DIGIT_WIDEN = 1.065f
+private fun Char.isFigure() = this in '0'..'9' || this == '.' || this == '%'
+
+/**
+ * iOS(UAX#14 + hangulWordPriority)는 한글끼리만 붙이고 숫자·영문과 한글 사이에선 줄을 바꾼다("…획득합니다. 4 / 라운드가").
+ * Android Phrase는 어절을 통째로 넘긴다 — 그 사이에 폭 없는 줄바꿈 기회(ZWSP)를 넣는다.
+ */
+internal fun AnnotatedString.iosBreaks(): AnnotatedString {
+    fun Char.latin() = this in '0'..'9' || this in 'A'..'Z' || this in 'a'..'z'
+    val cuts = (1 until text.length).filter { val a = text[it - 1]; val b = text[it]; (a.latin() && b.isHangul()) || (a.isHangul() && b.latin()) }
+    if (cuts.isEmpty()) return this
+    return buildAnnotatedString {
+        var from = 0
+        for (c in cuts) { append(subSequence(from, c)); append(ZWSP); from = c }
+        append(subSequence(from, text.length))
+    }
+}
+private const val ZWSP = '\u200B'
 
 private fun Char.isHangul() = this in '\uAC00'..'\uD7A3' || this in '\u3131'..'\u318E'
 internal fun String.hasHangul() = any { it.isHangul() }
 
-internal fun AnnotatedString.iosGlyphs(base: FontWeight?, size: TextUnit): AnnotatedString {
+internal fun AnnotatedString.iosGlyphs(base: FontWeight?, size: TextUnit, label: Boolean = false): AnnotatedString {
     val spans = spanStyles.filter { it.item.fontWeight != null }
     fun weightAt(i: Int) = spans.lastOrNull { i >= it.start && i < it.end }?.item?.fontWeight ?: base
-    fun latin(w: FontWeight?) = SpanStyle(textGeometricTransform = TextGeometricTransform(latinScaleX((w ?: FontWeight.Normal).weight, size)))
+    fun latin(w: FontWeight?, figure: Boolean, space: Boolean) = SpanStyle(
+        textGeometricTransform = TextGeometricTransform(latinScaleX((w ?: FontWeight.Normal).weight, size) * if (figure) DIGIT_WIDEN else 1f),
+        letterSpacing = if (space) TextUnit.Unspecified else latinTracking(size, label),
+    )
+    // 0 한글 · 1 숫자 · 2 그 밖 · 3 띄어쓰기(카드 글자만 따로 — 자간을 빼야 한다)
+    fun kind(c: Char) = if (c.isHangul()) 0 else if (c.isFigure()) 1 else if (label && c.isWhitespace()) 3 else 2
     return AnnotatedString.Builder(this).apply {
         var i = 0
         while (i < text.length) {
-            val hangul = text[i].isHangul()
+            val k = kind(text[i])
             val w = weightAt(i)
             var j = i + 1
-            while (j < text.length && text[j].isHangul() == hangul && weightAt(j) == w) j++
-            if (hangul) {
-                addStyle(SpanStyle(fontSize = HANGUL_SCALE.em), i, j)
+            while (j < text.length && kind(text[j]) == k && weightAt(j) == w) j++
+            if (k == 0) {
+                addStyle(SpanStyle(fontSize = HANGUL_SCALE.em, letterSpacing = hangulTracking(size, label, (w ?: FontWeight.Normal).weight)), i, j)
                 if (w != null) addStyle(SpanStyle(fontWeight = FontWeight(hangulWeight(w.weight))), i, j)
             } else {
-                addStyle(latin(w), i, j)
+                addStyle(latin(w, k == 1, k == 3), i, j)
             }
             i = j
         }
     }.toAnnotatedString()
 }
 
-private fun Modifier.iosLineBox(style: TextStyle, hangul: Boolean): Modifier {
+internal fun Modifier.iosLineBox(style: TextStyle, hangul: Boolean): Modifier {
     if (!style.lineHeight.isSpecified || !style.fontSize.isSpecified) return this
     return layout { measurable, constraints ->
         val p = measurable.measure(constraints)

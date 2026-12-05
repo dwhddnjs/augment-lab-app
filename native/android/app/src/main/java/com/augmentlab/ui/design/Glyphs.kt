@@ -39,6 +39,8 @@ enum class Glyph(val width: Dp, val height: Dp, val stroke: Dp) {
     Check(18.6.dp, 17.6.dp, 2.2.dp),
     /** 드래프트 유리 버튼(SF 18pt): xmark · list.bullet · checkmark · slider.horizontal.3 */
     Close(14.3.dp, 14.3.dp, 1.7.dp),
+    /** 커스텀 시트 머리 "✕"(SF label 14) — 잉크 9.7×10, 선 1 (Roboto "✕"는 11×12로 굵다) */
+    SheetClose(10.dp, 10.dp, 1.05.dp),
     ListBullet(17.7.dp, 13.dp, 1.7.dp),
     Checkmark(15.dp, 15.dp, 1.6.dp),
     Sliders(17.7.dp, 15.dp, 1.4.dp),
@@ -92,7 +94,7 @@ private fun DrawScope.draw(g: Glyph, color: Color) {
             moveTo(e, mid - gap); lineTo(w / 2, e); lineTo(w - e, mid - gap)
             moveTo(e, mid + gap); lineTo(w / 2, h - e); lineTo(w - e, mid + gap)
         }
-        Glyph.Close -> stroke { moveTo(e, e); lineTo(w - e, h - e); moveTo(w - e, e); lineTo(e, h - e) }
+        Glyph.Close, Glyph.SheetClose -> stroke { moveTo(e, e); lineTo(w - e, h - e); moveTo(w - e, e); lineTo(e, h - e) }
         Glyph.Checkmark -> stroke { moveTo(e, h * 0.55f); lineTo(w * 0.36f, h - e); lineTo(w - e, e) }
         Glyph.ListBullet -> {
             val dot = h * 0.11f // 지름 2.8

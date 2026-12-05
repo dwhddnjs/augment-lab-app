@@ -1,5 +1,7 @@
 package com.augmentlab.feature.aram.cards
 
+import com.augmentlab.ui.design.LocalUiLabelText
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -92,6 +94,8 @@ fun SkillCard(
         ) {
             CardArt(Rarity.Gold, cardWidth)
 
+            // iOS는 카드 글자를 전부 CardLabel(UILabel)로 그린다
+            CompositionLocalProvider(LocalUiLabelText provides true) {
             Column(
                 Modifier.fillMaxSize().padding(top = Spacing.four, start = Spacing.three + Spacing.half, end = Spacing.three + Spacing.half),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -125,6 +129,7 @@ fun SkillCard(
                     )
                     Text(hangulWordMarked(texts.skillBonus.replace("{spell}", spellName)), style = bodyStyle, color = SkillCardColors.body)
                 }
+            }
             }
 
             if (champion != null) {

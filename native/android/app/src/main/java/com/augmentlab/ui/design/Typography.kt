@@ -35,6 +35,8 @@ private val RnLineHeight = LineHeightStyle(LineHeightStyle.Alignment.Center, Lin
 private val HangulWordBreak = LineBreak(LineBreak.Strategy.Simple, LineBreak.Strictness.Normal, LineBreak.WordBreak.Phrase)
 /** Phrase는 글자 로케일이 한국어일 때만 먹는다 — 기기 언어가 영어여도(앱 언어만 한국어) 어절로 끊게 늘 한국어로 둔다. 영문 줄바꿈은 같다. */
 private val HangulLocale = LocaleList("ko")
+/** SF는 숫자가 비례폭("1"이 좁다), Roboto는 기본 고정폭 — 같은 폭으로 보이게 비례폭. 고정폭이 필요한 곳(부팅 %)은 "tnum"으로 덮는다 */
+private const val ProportionalDigits = "pnum"
 
 /**
  * RN 텍스트 재현 (`ThemedText type=` 대응). 글자 크기 설정은 RN처럼 크기·줄높이를 함께 키운다(sp).
@@ -52,7 +54,7 @@ fun rnText(size: Float, lineHeight: Float, weight: FontWeight = FontWeight.Mediu
     // 고정 크기는 dp→sp로 바꾼다. Android 14 비선형 글자 배율도 이 변환이 되돌린다.
     val d = LocalDensity.current
     fun sp(v: Float) = if (scales) v.sp else with(d) { v.dp.toSp() }
-    return TextStyle(fontSize = sp(size), lineHeight = sp(lineHeight), fontWeight = weight, lineHeightStyle = RnLineHeight, lineBreak = HangulWordBreak, localeList = HangulLocale)
+    return TextStyle(fontSize = sp(size), lineHeight = sp(lineHeight), fontWeight = weight, lineHeightStyle = RnLineHeight, lineBreak = HangulWordBreak, localeList = HangulLocale, fontFeatureSettings = ProportionalDigits)
 }
 
 /** `ThemedView surface=` 대응: `Modifier.surfaceBackground { raised }` */

@@ -1,5 +1,6 @@
 package com.augmentlab.feature.itemselect
 
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.background
@@ -45,6 +46,7 @@ import com.augmentlab.infra.settings.t
 import com.augmentlab.ui.cards.AugmentTile
 import com.augmentlab.ui.design.HeroOverlay
 import com.augmentlab.ui.design.LocalPalette
+import com.augmentlab.ui.design.ios
 import com.augmentlab.ui.design.Radius
 import com.augmentlab.ui.design.RarityColors
 import com.augmentlab.ui.design.Spacing
@@ -62,6 +64,8 @@ private const val NUM_COLS = 8
 /** 셀 사이 간격 — 셀 크기를 역산할 때 같은 값을 쓴다. */
 private val CELL_GAP = Spacing.one
 private val MIN_CELL = 36.dp
+/** 위·좌·우 테두리 — iOS처럼 그 두께만큼 칸을 안으로 들인다(안 들이면 그리드가 1 위·왼쪽으로 붙는다) */
+private val GRID_BORDER = 1.dp
 private val CHECK_BADGE = 12.dp
 private const val CHECK_TEXT = 8f
 private const val CHECK_LINE = 12f
@@ -75,6 +79,8 @@ private val TRAY_HEIGHT = SLOT + Spacing.two * 2
 private val DASH = 3.dp
 private const val PLUS_TEXT = 20f
 private const val PLUS_LINE = 24f
+/** Roboto "+"는 SF "+"보다 1dp 높게 앉는다(같은 칸, 같은 크기 10.3 — 다크 3x 캡처) */
+private val PLUS_DROP = 1.dp
 
 private const val AUG_COLS = 3
 private val CHAMPION_ICON = 52.dp
@@ -83,7 +89,7 @@ private const val AUG_NAME_LINE = 14f
 
 /** 위·왼쪽·오른쪽 1 테두리(아래는 없다) */
 private fun Modifier.openBottomBorder(color: androidx.compose.ui.graphics.Color) = drawBehind {
-    val w = 1.dp.toPx()
+    val w = GRID_BORDER.toPx()
     drawRect(color, size = Size(size.width, w))
     drawRect(color, size = Size(w, size.height))
     drawRect(color, topLeft = Offset(size.width - w, 0f), size = Size(w, size.height))
@@ -97,7 +103,7 @@ private fun Modifier.openBottomBorder(color: androidx.compose.ui.graphics.Color)
 internal fun ItemGrid(items: List<Item>, selectedIds: List<String>, onToggle: (Item) -> Unit, modifier: Modifier = Modifier) {
     val p = LocalPalette.current
     val cdn = LocalGameData.current.cdn
-    BoxWithConstraints(modifier.fillMaxSize().openBottomBorder(p.border.subtle).padding(horizontal = Spacing.two)) {
+    BoxWithConstraints(modifier.fillMaxSize().openBottomBorder(p.border.subtle).padding(start = Spacing.two + GRID_BORDER, end = Spacing.two + GRID_BORDER, top = GRID_BORDER)) {
         val cell = max(MIN_CELL.value, floor((maxWidth - CELL_GAP * (NUM_COLS - 1)).value / NUM_COLS)).dp
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = Spacing.two, bottom = TRAY_HEIGHT + Spacing.two * 2),
@@ -148,7 +154,7 @@ internal fun ItemSlotTray(items: List<Item>, onRemove: (Item) -> Unit) {
     val p = LocalPalette.current
     val cdn = LocalGameData.current.cdn
     val shape = Radius.shape(Radius.sm)
-    GlassSurface(shape = Radius.shape(Radius.lg), edge = true) {
+    GlassSurface(shape = Radius.shape(Radius.lg), edge = true, seeThrough = p.ios.contentGlassBackdropFill) {
         Row(Modifier.padding(Spacing.two), horizontalArrangement = Arrangement.spacedBy(Spacing.one)) {
             repeat(SLOT_COUNT) { i ->
                 val item = items.getOrNull(i)
@@ -171,7 +177,7 @@ internal fun ItemSlotTray(items: List<Item>, onRemove: (Item) -> Unit) {
                         },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text("+", style = rnText(PLUS_TEXT, PLUS_LINE), color = p.text.disabled)
+                        Text("+", Modifier.offset(y = PLUS_DROP), style = rnText(PLUS_TEXT, PLUS_LINE), color = p.text.disabled)
                     }
                 }
             }

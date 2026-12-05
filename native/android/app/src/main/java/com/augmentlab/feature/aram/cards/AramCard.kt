@@ -1,5 +1,6 @@
 package com.augmentlab.feature.aram.cards
 
+import com.augmentlab.ui.design.LocalUiLabelText
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -173,6 +174,8 @@ fun StickerLabel(sticker: StickerId?, cardWidth: Dp) {
     }
     val dark = LocalPalette.current.isDark
     val color = { key: String -> StatTextColors.color(key, dark) }
+    // iOS 스티커 문구는 CardLabel(UILabel)
+    CompositionLocalProvider(LocalUiLabelText provides true) {
     Text(
         buildAnnotatedString {
             withStyle(SpanStyle(color = color("k") ?: LocalPalette.current.text.primary, fontWeight = FontWeight.Bold)) { append(text.name) }
@@ -185,6 +188,7 @@ fun StickerLabel(sticker: StickerId?, cardWidth: Dp) {
         maxLines = layout.lines,
         overflow = TextOverflow.Ellipsis,
     )
+    }
 }
 
 @Preview(name = "카드 3장 — 등장·선택·리롤", widthDp = 760, heightDp = 400)
