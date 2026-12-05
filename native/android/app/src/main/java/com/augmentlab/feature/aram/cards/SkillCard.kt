@@ -61,6 +61,8 @@ private const val NAME_TEXT = 12f
 private const val NAME_LINE = 14f
 /** 영어 이름·본문 글자가 iOS보다 0.4~0.6 높다(3x 캡처, 아이콘은 같음. 한국어는 맞다) — 그리기만 내린다 */
 private val TEXT_DROP = 0.5.dp
+/** 한국어는 이름·본문 줄이 모두 0.33 낮았다(3x, 10차 글자 상자 뒤) — 1px 올린다 */
+private val TEXT_LIFT_HANGUL = (-0.33).dp
 private const val BODY_TEXT = 8f
 private const val BODY_LINE = 12f
 private const val KEY_TEXT = 9f
@@ -89,7 +91,7 @@ fun SkillCard(
     val keyLabel = skill.id.uppercase()
     val spellName = spell?.name ?: keyLabel
     val bodyStyle = rnText(BODY_TEXT, BODY_LINE, scales = false).copy(textAlign = TextAlign.Center, lineBreak = LineBreak.Simple)
-    val drop = if (texts.skillTitle.hasHangul()) 0.dp else TEXT_DROP
+    val drop = if (texts.skillTitle.hasHangul()) TEXT_LIFT_HANGUL else TEXT_DROP
 
     PickCard(index, exitMode, entryMode, disabled, onPick, modifier) {
         Box(
