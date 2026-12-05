@@ -196,7 +196,7 @@ private const val LABEL_SMALL_FROM = 9f
 private const val LABEL_SMALL_PER_PT = 0.016f
 private const val LABEL_SPACE_ZERO = 15f
 private const val LABEL_SPACE_PER_PT = 0.0083f
-/** 카드 숫자는 글자보다 0.03em 더 — "20%" −0.6, "speed (1.75% per 1" −1.0이었다 */
+/** 카드 숫자는 9pt부터 글자보다 0.03em 더("20%" −0.6, "speed (1.75% per 1" −1.0이었다). 8pt 숫자는 이 보정 없이("20," +1.7 → +1.1, "10%," −0.5) */
 private const val LABEL_FIGURE_EXTRA = 0.03f
 /** 세미볼드 이상 한글은 작아도 넓히지 않는다(탭 라벨 10pt "티어리스트" 41.7 ↔ 42.7, 카드 이름 10pt 굵게) */
 private const val TRACKING_MAX_WEIGHT = 600
@@ -206,9 +206,10 @@ private fun hangulTracking(size: TextUnit, label: Boolean, weight: Int): TextUni
     val t = ui + if (label && size.value < TRACKING_FLOOR) LABEL_HANGUL_EXTRA else 0f
     return if (t > 0f) (t / HANGUL_SCALE).em else TextUnit.Unspecified
 }
-private fun latinTracking(size: TextUnit, label: Boolean, weight: Int) = when {
+private fun latinTracking(size: TextUnit, label: Boolean, weight: Int, figure: Boolean = false) = when {
     !size.isSp -> TextUnit.Unspecified
-    label -> ((LABEL_LATIN_ZERO - size.value) * LABEL_LATIN_PER_PT + max(0f, LABEL_SMALL_FROM - size.value) * LABEL_SMALL_PER_PT).em
+    label -> ((LABEL_LATIN_ZERO - size.value) * LABEL_LATIN_PER_PT + max(0f, LABEL_SMALL_FROM - size.value) * LABEL_SMALL_PER_PT +
+        if (figure && size.value >= LABEL_SMALL_FROM) LABEL_FIGURE_EXTRA else 0f).em
     weight < REGULAR_TRACKED_BELOW -> ((REGULAR_TRACKING_ZERO - size.value) * REGULAR_TRACKING_PER_PT).em
     else -> TextUnit.Unspecified
 }
@@ -253,8 +254,7 @@ internal fun AnnotatedString.iosGlyphs(base: FontWeight?, size: TextUnit, label:
         letterSpacing = when (kind) {
             3 -> TextUnit.Unspecified
             4 -> if (size.isSp) ((LABEL_SPACE_ZERO - size.value) * LABEL_SPACE_PER_PT).em else TextUnit.Unspecified
-            1 -> latinTracking(size, label, (w ?: FontWeight.Normal).weight).let { if (label && it.isEm) (it.value + LABEL_FIGURE_EXTRA).em else it }
-            else -> latinTracking(size, label, (w ?: FontWeight.Normal).weight)
+            else -> latinTracking(size, label, (w ?: FontWeight.Normal).weight, figure = kind == 1)
         },
     )
     fun hangulAt(i: Int) = i in text.indices && text[i].isHangul()
