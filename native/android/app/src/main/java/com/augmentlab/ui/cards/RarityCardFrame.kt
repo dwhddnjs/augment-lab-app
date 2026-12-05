@@ -1,5 +1,8 @@
 package com.augmentlab.ui.cards
 
+import com.augmentlab.ui.design.iosGlyphs
+import com.augmentlab.ui.design.LocalUiLabelText
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -174,7 +177,7 @@ fun RarityCardFrame(augment: Augment, cardWidth: Dp, modifier: Modifier = Modifi
     val name = keepHangulWords(augment.name)
     // 이름이 두 줄이면 설명 한 줄을 내준다(고정 높이 상자라 넘치면 마지막 줄이 잘린다). RN은 onTextLayout 뒤 다시 그리지만 여기선 미리 잰다.
     val maxWidth = with(LocalDensity.current) { textWidth.roundToPx() }
-    val nameLines = rememberTextMeasurer().measure(name, nameStyle, constraints = Constraints(maxWidth = maxWidth)).lineCount.coerceAtMost(2)
+    val nameLines = rememberTextMeasurer().measure(AnnotatedString(name).iosGlyphs(nameStyle.fontWeight, nameStyle.fontSize, label = true), nameStyle, constraints = Constraints(maxWidth = maxWidth)).lineCount.coerceAtMost(2)
     val descLines = max(1, floor((textBottom - textTop - (nameLine * nameLines).dp - spec.gap).value / spec.descLine).toInt())
 
     Box(
@@ -193,6 +196,8 @@ fun RarityCardFrame(augment: Augment, cardWidth: Dp, modifier: Modifier = Modifi
             modifier = Modifier.offset(x = (w - iconSize) / 2, y = h * 0.227f - iconSize / 2),
         )
 
+        // iOS 카드 글자는 CardLabel(UILabel) — SwiftUI 글자보다 넓다
+        CompositionLocalProvider(LocalUiLabelText provides true) {
         Column(
             Modifier.offset(x = side, y = textTop).size(textWidth, textBottom - textTop).clipToBounds(),
             verticalArrangement = Arrangement.spacedBy(spec.gap),
@@ -202,6 +207,7 @@ fun RarityCardFrame(augment: Augment, cardWidth: Dp, modifier: Modifier = Modifi
                 description(augment.description), Modifier.fillMaxWidth(),
                 style = descStyle, maxLines = descLines, overflow = TextOverflow.Ellipsis,
             )
+        }
         }
     }
 }

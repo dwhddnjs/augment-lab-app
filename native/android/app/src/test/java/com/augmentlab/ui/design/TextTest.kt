@@ -38,6 +38,19 @@ class TextTest {
         assertEquals(emptyList<Any>(), AnnotatedString("Riot Games").iosGlyphs(FontWeight.Bold, 14.sp).weights())
     }
 
+    @Test fun cardTextTracksLettersButNotSpaces() {
+        // 카드(UILabel) 7.5pt: 한글 (10 − 7.5) × 0.0107 ÷ 0.95, 영문·숫자 (11.2 − 7.5) × 0.016, 띄어쓰기(1..2)는 자간 없음
+        val card = AnnotatedString("가 A1").iosGlyphs(FontWeight.Medium, 7.5.sp, label = true)
+        val latin = (3.7f * 0.016f).round()
+        assertEquals(listOf(Triple(0, 1, (2.5f * 0.0107f / 0.95f).round()), Triple(2, 3, latin), Triple(3, 4, latin)), card.tracking())
+        // 일반(SwiftUI) 글자: 한글은 12pt 아래로 더 넓히지 않고, 영문은 자간 없음
+        val ui = AnnotatedString("가 A").iosGlyphs(FontWeight.Medium, 7.5.sp)
+        assertEquals(listOf(Triple(0, 1, (3f * 0.0058f / 0.95f).round())), ui.tracking())
+    }
+    private fun AnnotatedString.tracking() =
+        spanStyles.mapNotNull { r -> r.item.letterSpacing.takeIf { it != TextUnit.Unspecified }?.let { Triple(r.start, r.end, it.value.round()) } }
+    private fun Float.round() = Math.round(this * 1e5f) / 1e5f
+
     @Test fun noWeightMeansSizeOnly() {
         val s = AnnotatedString("가나").iosGlyphs(null, 16.sp)
         assertEquals(emptyList<Any>(), s.weights())
