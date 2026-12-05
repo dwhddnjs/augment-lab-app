@@ -16,6 +16,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.isSpecified
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -31,7 +32,7 @@ import androidx.compose.material3.Text as M3Text
  * 높이가 고정된 Text·lineHeight 없는 Text는 높이를 건드리지 않는다.
  *
  * 한글이 든 줄은 줄 상자가 Noto CJK 기준으로 잡혀 글리프가 iOS보다 아래에 앉는다(같은 상자에서 잰 차이:
- * 홈 섹션 제목 20 → 1.6, 티어 이름 14 → 1.45, 세그먼트 13 → 0.35, 설정 행 17 → 0.8). 평균인 크기 × 0.075만큼 올려 그린다.
+ * 홈 섹션 제목 20 → 1.6, 티어 이름 14 → 1.45, 세그먼트 13 → 0.35, 설정 행 17 → 0.8). 크기 × [HANGUL_LIFT]만큼 올려 그린다.
  */
 @Composable
 fun Text(
@@ -84,15 +85,26 @@ fun Text(
 
 /** SF Pro 줄 높이 ÷ 크기 (`UIFont.lineHeight`, 17pt → 20.29) */
 private const val SF_LINE_RATIO = 1.1935f
-/** 한글 글리프를 올리는 양 ÷ 글자 크기 */
-private const val HANGUL_LIFT = 0.075f
+/** 한글 글리프를 올리는 양 ÷ 글자 크기 — [HANGUL_SCALE]로 줄인 뒤 다시 잼(홈 14·16·20·34 글리프 중심 ±0.6) */
+private const val HANGUL_LIFT = 0.06f
 
 /**
- * Noto CJK 한글은 같은 굵기에서 iOS Apple SD Gothic Neo보다 획이 9~17% 두껍다(같은 글자열 잉크 밀도, 2026-12-05).
- * 한글 구간만 그 자리 굵기(span 굵기 > Text 굵기)보다 한 단계 가볍게 그린다 — 섞인 영문·숫자(Roboto)는 그대로.
- * 굵기를 정하지 않은 구간은 건드리지 않는다.
+ * Noto CJK 한글은 같은 굵기에서 iOS Apple SD Gothic Neo보다 획이 두껍다. 한글 구간만 그 자리 굵기(span 굵기 > Text 굵기)를
+ * 이 표대로 가볍게 그린다 — 시스템 Noto CJK는 가변 글꼴이라 중간 굵기도 먹는다. 섞인 영문·숫자(Roboto)는 그대로.
+ * 값은 [HANGUL_SCALE]로 줄인 뒤 같은 글자열 잉크량을 iOS 3x 캡처와 맞춘 것(홈·빌드 목록, 2026-12-05). 굵기를 정하지 않은 구간은 건드리지 않는다.
  */
-private const val HANGUL_WEIGHT_DROP = 100
+private fun hangulWeight(w: Int) = w - when {
+    w >= 800 -> 130 // heavy: 700이면 +5~10%
+    w >= 700 -> 70 // bold: 600이면 -6%
+    w >= 600 -> 100
+    w >= 500 -> 50 // medium: 400이면 -10%, 500이면 +13%
+    else -> 100
+}
+/**
+ * 같은 크기에서 Noto CJK 한글 글리프가 Apple SD Gothic Neo보다 3.5~7.5%(평균 5%) 크다 — 폭·높이 모두(홈·빌드 목록·탭바 잉크 상자, 2026-12-05).
+ * 한글 구간만 이 비율로 줄여 그린다. 줄 높이·영문은 그대로.
+ */
+private const val HANGUL_SCALE = 0.95f
 
 private fun Char.isHangul() = this in '\uAC00'..'\uD7A3' || this in '\u3131'..'\u318E'
 internal fun String.hasHangul() = any { it.isHangul() }
@@ -100,14 +112,18 @@ internal fun String.hasHangul() = any { it.isHangul() }
 internal fun AnnotatedString.lighterHangul(base: FontWeight?): AnnotatedString {
     if (!text.hasHangul()) return this
     val spans = spanStyles.filter { it.item.fontWeight != null }
-    fun weightAt(i: Int) = if (!text[i].isHangul()) null else spans.lastOrNull { i >= it.start && i < it.end }?.item?.fontWeight ?: base
+    fun weightAt(i: Int) = spans.lastOrNull { i >= it.start && i < it.end }?.item?.fontWeight ?: base
     return AnnotatedString.Builder(this).apply {
         var i = 0
         while (i < text.length) {
+            val hangul = text[i].isHangul()
             val w = weightAt(i)
             var j = i + 1
-            while (j < text.length && weightAt(j) == w) j++
-            if (w != null) addStyle(SpanStyle(fontWeight = FontWeight((w.weight - HANGUL_WEIGHT_DROP).coerceAtLeast(FontWeight.Thin.weight))), i, j)
+            while (j < text.length && text[j].isHangul() == hangul && weightAt(j) == w) j++
+            if (hangul) {
+                addStyle(SpanStyle(fontSize = HANGUL_SCALE.em), i, j)
+                if (w != null) addStyle(SpanStyle(fontWeight = FontWeight(hangulWeight(w.weight))), i, j)
+            }
             i = j
         }
     }.toAnnotatedString()

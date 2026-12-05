@@ -78,7 +78,7 @@ fun MoreLink(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, style = rnText(TypeStyle.Label), color = accent)
-        // iOS: chevron 그림을 12×12 칸에 맞춰 넣는다 — 글리프는 칸 가운데 5.6×10.4
+        // iOS: chevron 그림을 12×12 칸에 맞춰 넣는다 — 글리프는 칸 가운데 6.3×11.6
         Box(Modifier.size(CHEVRON), contentAlignment = Alignment.Center) { GlyphIcon(Glyph.LinkChevron, accent) }
     }
 }
