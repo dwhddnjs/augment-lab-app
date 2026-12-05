@@ -198,8 +198,12 @@ private const val LABEL_SMALL_PER_PT = 0.016f
 private const val LABEL_HANGUL_SPACE_PER_PT = 0.03f
 private const val LABEL_SPACE_ZERO = 15f
 private const val LABEL_SPACE_PER_PT = 0.0083f
-/** 카드 숫자는 9pt부터 글자보다 0.03em 더("20%" −0.6, "speed (1.75% per 1" −1.0이었다). 8pt 숫자는 이 보정 없이("20," +1.7 → +1.1, "10%," −0.5) */
-private const val LABEL_FIGURE_EXTRA = 0.03f
+/** 카드 숫자는 9pt부터 글자보다 0.01em 더("%"는 [PERCENT_WIDEN]으로 따로 — "20%" −0.6, "speed (1.75% per 1" −1.0이었다). 8pt 숫자는 이 보정 없이("20," +1.7 → +1.1, "10%," −0.5) */
+private const val LABEL_FIGURE_EXTRA = 0.01f
+/** 카드 굵은 이름은 12pt 아래로 더 띄운다 — 커스텀 카드 10pt 이름 −2%("Blunt Force" 57.7 ↔ 56.3) */
+private const val BOLD = 700
+private const val LABEL_BOLD_FROM = 12f
+private const val LABEL_BOLD_PER_PT = 0.0065f
 /** 세미볼드 이상 한글은 작아도 넓히지 않는다(탭 라벨 10pt "티어리스트" 41.7 ↔ 42.7, 카드 이름 10pt 굵게) */
 private const val TRACKING_MAX_WEIGHT = 600
 private fun hangulTracking(size: TextUnit, label: Boolean, weight: Int): TextUnit {
@@ -211,7 +215,8 @@ private fun hangulTracking(size: TextUnit, label: Boolean, weight: Int): TextUni
 private fun latinTracking(size: TextUnit, label: Boolean, weight: Int, figure: Boolean = false) = when {
     !size.isSp -> TextUnit.Unspecified
     label -> ((LABEL_LATIN_ZERO - size.value) * LABEL_LATIN_PER_PT + max(0f, LABEL_SMALL_FROM - size.value) * LABEL_SMALL_PER_PT +
-        if (figure && size.value >= LABEL_SMALL_FROM) LABEL_FIGURE_EXTRA else 0f).em
+        (if (figure && size.value >= LABEL_SMALL_FROM) LABEL_FIGURE_EXTRA else 0f) +
+        (if (weight >= BOLD) max(0f, LABEL_BOLD_FROM - size.value) * LABEL_BOLD_PER_PT else 0f)).em
     weight < REGULAR_TRACKED_BELOW -> ((REGULAR_TRACKING_ZERO - size.value) * REGULAR_TRACKING_PER_PT).em
     else -> TextUnit.Unspecified
 }
@@ -228,6 +233,8 @@ val LocalUiLabelText = staticCompositionLocalOf { false }
 /** SF 숫자(비례폭)는 Roboto 비례폭 숫자보다 더 넓다 — 티어리스트 "58.3%" 36.0 ↔ 33.2, "11.6%" 32.4 ↔ 30.9 */
 private const val DIGIT_WIDEN = 1.065f
 private fun Char.isFigure() = this in '0'..'9' || this == '.' || this == '%'
+/** 카드 "%"는 숫자보다 더 좁다 — 커스텀 카드 7.5pt 6.3 ↔ 5.3 (SwiftUI 글자에 걸면 티어리스트 수치가 넘쳐 말줄임된다) */
+private const val PERCENT_WIDEN = 1.12f
 
 /**
  * iOS(UAX#14 + hangulWordPriority)는 한글끼리만 붙이고 숫자·영문과 한글 사이에선 줄을 바꾼다("…획득합니다. 4 / 라운드가").
@@ -252,18 +259,20 @@ internal fun AnnotatedString.iosGlyphs(base: FontWeight?, size: TextUnit, label:
     val spans = spanStyles.filter { it.item.fontWeight != null }
     fun weightAt(i: Int) = spans.lastOrNull { i >= it.start && i < it.end }?.item?.fontWeight ?: base
     fun latin(w: FontWeight?, kind: Int) = SpanStyle(
-        textGeometricTransform = TextGeometricTransform(latinScaleX((w ?: FontWeight.Normal).weight, size) * if (kind == 1) DIGIT_WIDEN else 1f),
+        textGeometricTransform = TextGeometricTransform(
+            latinScaleX((w ?: FontWeight.Normal).weight, size) * when (kind) { 1 -> DIGIT_WIDEN; 5 -> DIGIT_WIDEN * PERCENT_WIDEN; else -> 1f },
+        ),
         letterSpacing = when (kind) {
             3 -> if (size.isSp && size.value < LABEL_SMALL_FROM) ((LABEL_SMALL_FROM - size.value) * LABEL_HANGUL_SPACE_PER_PT).em else TextUnit.Unspecified
             4 -> if (size.isSp) ((LABEL_SPACE_ZERO - size.value) * LABEL_SPACE_PER_PT).em else TextUnit.Unspecified
-            else -> latinTracking(size, label, (w ?: FontWeight.Normal).weight, figure = kind == 1)
+            else -> latinTracking(size, label, (w ?: FontWeight.Normal).weight, figure = kind == 1 || kind == 5)
         },
     )
     fun hangulAt(i: Int) = i in text.indices && text[i].isHangul()
-    // 0 한글 · 1 숫자 · 2 그 밖 · 카드 글자 띄어쓰기: 3 한글 사이(한글 글꼴 공백, 9pt 아래만 조금) · 4 그 밖(숫자·문장부호 옆 포함, 더 띄운다)
+    // 0 한글 · 1 숫자 · 5 카드 "%" · 2 그 밖 · 카드 글자 띄어쓰기: 3 한글 사이(한글 글꼴 공백, 9pt 아래만 조금) · 4 그 밖(숫자·문장부호 옆 포함, 더 띄운다)
     fun kind(i: Int): Int {
         val c = text[i]
-        return if (c.isHangul()) 0 else if (c.isFigure()) 1 else if (label && c.isWhitespace()) (if (hangulAt(i - 1) && hangulAt(i + 1)) 3 else 4) else 2
+        return if (c.isHangul()) 0 else if (label && c == '%') 5 else if (c.isFigure()) 1 else if (label && c.isWhitespace()) (if (hangulAt(i - 1) && hangulAt(i + 1)) 3 else 4) else 2
     }
     return AnnotatedString.Builder(this).apply {
         var i = 0
