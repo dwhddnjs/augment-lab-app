@@ -86,6 +86,14 @@ class TextTest {
         assertEquals(listOf(Triple(0, 2, t12)), AnnotatedString("가나").iosGlyphs(FontWeight.Medium, 9.sp).tracking())
     }
 
+    @Test fun deepKernPairGetsItsOwnSpacingOnCards() {
+        // 카드 "Your"의 Y만 따로 −0.0863 더 좁힌다, 카드 밖은 그대로
+        val t = AnnotatedString("Your").iosGlyphs(FontWeight.Medium, 9.sp, label = true).tracking()
+        assertEquals(listOf(0 to 1, 1 to 4), t.map { it.first to it.second })
+        assertEquals(-0.0863f, (t[0].third - t[1].third).round(), 1e-4f)
+        assertEquals(emptyList<Any>(), AnnotatedString("Your").iosGlyphs(FontWeight.Medium, 9.sp).spanStyles.filter { it.start == 0 && it.end == 1 })
+    }
+
     @Test fun noWeightMeansSizeOnly() {
         val s = AnnotatedString("가나").iosGlyphs(null, 16.sp)
         assertEquals(emptyList<Any>(), s.weights())
