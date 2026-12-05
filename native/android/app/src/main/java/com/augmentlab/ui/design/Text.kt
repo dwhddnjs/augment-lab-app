@@ -29,6 +29,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.isUnspecified
 import androidx.compose.ui.unit.isSpecified
+import kotlin.math.min
+import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.roundToInt
 import androidx.compose.material3.Text as M3Text
@@ -73,7 +75,7 @@ fun Text(
         AnnotatedString(shown).iosBreaks().iosGlyphs(fontWeight ?: style.fontWeight, fontSize.takeOrElse { style.fontSize }, LocalUiLabelText.current),
         // 고쳐 그린 글(줄바꿈·말줄임)이어도 화면 낭독기는 원문을 읽는다
         (if (shown === text) modifier else modifier.clearAndSetSemantics { this.text = AnnotatedString(text) })
-            .iosLineBox(style.merge(fontSize = fontSize, lineHeight = lineHeight), text.hasHangul()), color,
+            .iosLineBox(style.merge(fontSize = fontSize, lineHeight = lineHeight), text.hasHangul(), LocalUiLabelText.current), color,
         fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
         textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap,
         maxLines = maxLines, minLines = minLines, style = style,
@@ -129,7 +131,7 @@ fun Text(
     style: TextStyle = LocalTextStyle.current,
 ) = M3Text(
     text.iosBreaks().iosGlyphs(fontWeight ?: style.fontWeight, fontSize.takeOrElse { style.fontSize }, LocalUiLabelText.current),
-    modifier.iosLineBox(style.merge(fontSize = fontSize, lineHeight = lineHeight), text.text.hasHangul()), color,
+    modifier.iosLineBox(style.merge(fontSize = fontSize, lineHeight = lineHeight), text.text.hasHangul(), LocalUiLabelText.current), color,
     fontSize = fontSize, fontWeight = fontWeight, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow,
     softWrap = softWrap, maxLines = maxLines, minLines = minLines, onTextLayout = onTextLayout, style = style,
 )
@@ -318,15 +320,24 @@ internal fun AnnotatedString.iosGlyphs(base: FontWeight?, size: TextUnit, label:
     }.toAnnotatedString()
 }
 
-internal fun Modifier.iosLineBox(style: TextStyle, hangul: Boolean): Modifier {
+internal fun Modifier.iosLineBox(style: TextStyle, hangul: Boolean, label: Boolean = false): Modifier {
     if (!style.lineHeight.isSpecified || !style.fontSize.isSpecified) return this
     return layout { measurable, constraints ->
         val p = measurable.measure(constraints)
         val line = style.lineHeight.toPx()
         val lines = max(1, (p.height / line).toInt())
-        val target = ((lines - 1) * line + max(line, style.fontSize.toPx() * SF_LINE_RATIO)).roundToInt()
+        val natural = style.fontSize.toPx() * SF_LINE_RATIO
+        val target = ((lines - 1) * line + max(line, natural)).roundToInt()
         val h = if (constraints.hasFixedHeight || target >= p.height) p.height else max(target, constraints.minHeight)
         val lift = if (hangul) (style.fontSize.toPx() * HANGUL_LIFT).roundToInt() else 0
-        layout(p.width, h) { p.place(0, (h - p.height) / 2 - lift) }
+        // SwiftUI Text는 기본 줄 높이를 iPhone 픽셀(1/3pt) 위로 올린다 — 그 몫만큼 글자 아래가 크다(카드 UILabel은 칸이 고정이라 뺀다)
+        val rise = if (label || constraints.hasFixedHeight) 0 else {
+            val pt = natural / density
+            ((ceil(pt * IOS_SCALE - CEIL_EPS) / IOS_SCALE - pt) * density).roundToInt()
+        }
+        layout(p.width, min(h + rise, constraints.maxHeight)) { p.place(0, (h - p.height) / 2 - lift) }
     }
 }
+/** iPhone 3x — SwiftUI가 글자 상자를 맞추는 픽셀 격자. 14pt 16.71 → 17.0(+0.29), 16pt +0.24(빌드 상세 카드 제목·능력치 칸 1px, 3x 캡처) */
+private const val IOS_SCALE = 3f
+private const val CEIL_EPS = 0.001f

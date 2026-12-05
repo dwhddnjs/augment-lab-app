@@ -248,8 +248,9 @@ fun BuildDetailScreen(id: String, saved: Boolean) {
 
         Column(Modifier.fillMaxSize().nestedScroll(pullConnection).verticalScroll(scroll)) {
             Spacer(Modifier.height(COLLAPSE.dp)) // 배너가 비치는 자리
+            val line = hairline() // iOS 시트 안쪽 여백도 rim 선 두께만큼 더 들인다
             Column(
-                Modifier.fillMaxWidth().sheetBackground().padding(start = Spacing.three, end = Spacing.three, top = Spacing.four),
+                Modifier.fillMaxWidth().sheetBackground().padding(start = Spacing.three + line, end = Spacing.three + line, top = Spacing.four + line),
                 verticalArrangement = Arrangement.spacedBy(Spacing.five),
             ) {
                 if (champion != null) ChampionHeader(champion, formatDate(build.createdAt, LocalAppSettings.current.locale))
