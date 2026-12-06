@@ -18,7 +18,7 @@ app: I-25a
 드래프트 카드를 만든다.
 
 ## 체크리스트
-- [ ] AramCard·SkillCard
+- [x] AramCard·SkillCard
 - [x] CardMarks(스티커·마크 문구)
 - [ ] RerollButton 연결
 
