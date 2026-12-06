@@ -21,7 +21,7 @@ app: I-01, A-01
 - [x] `tokens.css` — 다크·라이트(`[data-theme]`), 희귀도·티어·헤드라이너 색, 간격·반경, 유리 변수(contentGlassFill·rim, 테두리 0.75)
 - [x] 타이포 6종 클래스 — 고정 줄높이, 시스템 폰트 스택 + Windows·Linux Pretendard 폴백
 - [x] `<Icon kind="mci|mi" name>` — Android와 같은 아이콘 폰트·glyphmap, SF→MCI 표(android-mapping.md)
-- [ ] 리터럴 검사 테스트 — `web/src/**`(design 제외)의 `#hex`·`rgb(` 리터럴을 실패로
+- [x] 리터럴 검사 테스트 — `web/src/**`(design 제외)의 `#hex`·`rgb(` 리터럴을 실패로
 
 ## 완료 기준
 - [ ] `npm --prefix web run build && npm --prefix web test` 통과
