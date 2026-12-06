@@ -21,7 +21,7 @@ app: I-05
 - [x] 폴백 체인(URL 목록 순서대로)
 - [x] `loading=lazy`·`decoding=async`·width/height 필수(CLS 0)
 - [x] placeholder `surface.raised`, 200ms 페이드
-- [ ] CDN preconnect 링크 내보내기(`__root`가 쓴다)
+- [x] CDN preconnect 링크 내보내기(`__root`가 쓴다)
 
 ## 완료 기준
 - [ ] `npm --prefix web run build && npm --prefix web test` 통과
