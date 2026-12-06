@@ -1,0 +1,347 @@
+/* 소형 공용 UI — 숫자는 Android ui/common(iOS 3x 캡처) 값 그대로. 색은 토큰 변수만 */
+
+/* ── MoreLink ── */
+.more {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-half);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: 600 14px/20px var(--font-sans);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* hitSlop 8 — 보이는 크기는 그대로, 누르는 영역만 넓힌다 */
+.more::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--space-two));
+}
+.moreChevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+}
+
+/* ── 설정 섹션(insetGrouped) ── */
+.section {
+  margin: 0;
+}
+.sectionHeader {
+  margin: 0;
+  padding: 0 0 8.95px var(--space-three);
+  color: var(--ios-secondary-label);
+  font: 600 17px/22px var(--font-sans);
+}
+.card {
+  overflow: hidden;
+  border-radius: 26px;
+  background: var(--surface-raised);
+}
+.sectionFooter {
+  margin: 0;
+  padding: 8.5px var(--space-three) 0;
+  color: var(--ios-secondary-label);
+  font: 400 13px/15.5px var(--font-sans);
+  /* iOS 목록 각주(UIKit)는 한글을 음절 단위로 끊는다 */
+  word-break: normal;
+}
+.hangul {
+  padding-top: 7.65px;
+  line-height: 16.33px;
+}
+.noFooter {
+  height: 12.62px;
+}
+
+/* ── 설정 행 ── */
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-double);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 52.33px;
+  margin: 0;
+  padding: 14px var(--space-three);
+  border: 0;
+  background: none;
+  color: var(--ios-label);
+  font: 400 17px/22px var(--font-sans);
+  text-align: start;
+  text-decoration: none;
+}
+/* 구분선: 글자 시작(16+26+12)부터 오른쪽 16 앞까지, 윗행 아랫변에 겹쳐 그린다 */
+.row + .row::before {
+  content: '';
+  position: absolute;
+  top: -0.67px;
+  left: 54px;
+  right: var(--space-three);
+  height: 0.67px;
+  background: var(--ios-separator);
+}
+.pressable {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pressable:active {
+  opacity: 0.6;
+}
+.pressable:focus-visible {
+  outline: var(--space-half) solid var(--accent);
+  outline-offset: calc(-1 * var(--space-half));
+}
+.rowIcon {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: 26px;
+}
+/* iOS HStack Spacer(최소 8)에 간격 12가 한 번 더 붙는다 → 글자 칸이 20 좁다 */
+.rowText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  margin-right: 20px;
+}
+.rowLabelDrop {
+  position: relative;
+  top: 0.5px;
+}
+.rowNote {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* ── TierMark ── */
+.tier {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--tm) var(--tier-alpha-border), transparent);
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--tm) var(--tier-alpha-edge), transparent),
+    color-mix(in srgb, var(--tm) var(--tier-alpha-center), transparent),
+    color-mix(in srgb, var(--tm) var(--tier-alpha-edge), transparent)
+  );
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-weight: 800;
+}
+/* 자간은 글자 뒤에만 붙는다(iOS와 같다) — 한 글자가 자간 절반만큼 왼쪽에 앉는다 */
+.tierHeading {
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: 2px;
+}
+.tierLabel {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 1px;
+}
+
+/* ── Segmented: 32 캡슐, 선택 칸은 2.3 안쪽 캡슐, 글자 13/18 ── */
+.seg {
+  --seg-inset: 2.3px;
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: var(--ios-segment-track);
+}
+.segThumb {
+  position: absolute;
+  top: var(--seg-inset);
+  bottom: var(--seg-inset);
+  left: var(--seg-inset);
+  width: calc(100% / var(--n) - 2 * var(--seg-inset));
+  border-radius: var(--radius-full);
+  background: var(--ios-segment-selected);
+  transform: translateX(calc((100% + 2 * var(--seg-inset)) * var(--i)));
+  transition: transform var(--seg-ms) var(--seg-ease);
+}
+.segItem {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  color: var(--ios-label);
+  font: 500 13px/18px var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.segItem input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.segItem input:checked + span {
+  font-weight: 600;
+}
+.segItem input:focus-visible + span {
+  outline: var(--space-half) solid var(--accent);
+  outline-offset: var(--space-half);
+  border-radius: var(--radius-sm);
+}
+
+/* ── SearchField ── */
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  border-radius: var(--radius-full);
+  --sf-icon: 14px;
+  --sf-text: 39.1px;
+  --sf-clear: 14px;
+  --sf-placeholder: var(--ios-nav-search-placeholder);
+}
+/* 내비 바 검색(UISearchController) — 회색 캡슐 44, 돋보기는 0.5 위 */
+.searchNav {
+  height: 44px;
+  background: var(--ios-nav-search-fill);
+}
+.searchNav .searchIcon {
+  translate: 0 -0.5px;
+}
+/* 툴바 검색(.searchable toolbar) — 유리 캡슐 48, 흐림 σ2·채도 2.6, 부드러운 그림자(σ19.4·아래 10) */
+.searchGlass {
+  --gl-blur: 2px;
+  --gl-saturate: 2.6;
+  --gl-backdrop-fill: var(--ios-search-backdrop-fill);
+  --sf-icon: 20px;
+  --sf-text: 47px;
+  --sf-clear: var(--space-double);
+  --sf-placeholder: var(--ios-search-placeholder);
+  height: 48px;
+  background: var(--ios-search-fill);
+  box-shadow: 0 10px 39px color-mix(in srgb, black var(--ios-search-shadow-alpha), transparent);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .searchGlass {
+    background: var(--gl-backdrop-fill);
+  }
+}
+.searchIcon {
+  position: absolute;
+  left: var(--sf-icon);
+  color: var(--sf-placeholder);
+  pointer-events: none;
+}
+.searchInput {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 var(--sf-text);
+  border: 0;
+  border-radius: inherit;
+  outline: none;
+  background: none;
+  color: var(--ios-label);
+  caret-color: var(--accent);
+  font: 400 17px/22px var(--font-sans);
+  appearance: none;
+}
+.searchInput::placeholder {
+  color: var(--sf-placeholder);
+  opacity: 1;
+}
+.searchInput::-webkit-search-cancel-button,
+.searchInput::-webkit-search-decoration {
+  appearance: none;
+}
+.search:has(.searchInput:focus-visible) {
+  outline: var(--space-half) solid var(--accent);
+  outline-offset: var(--space-half);
+}
+.searchClear {
+  position: absolute;
+  right: var(--sf-clear);
+  display: flex;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sf-placeholder);
+  cursor: pointer;
+}
+/* hitSlop — 18 기호를 44로 누를 수 있게 */
+.searchClear::after {
+  content: '';
+  position: absolute;
+  inset: -13px;
+}
+
+/* ── Pill: GlassSurface + 진한 테두리 ── */
+.pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-one);
+  height: 28px;
+  margin: 0;
+  padding: 0 var(--space-double);
+  border-color: var(--border-strong);
+  border-radius: var(--radius-full);
+  color: var(--text-primary);
+  font: 600 11px/14px var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pill:active:not(:disabled) {
+  opacity: 0.55;
+}
+.pill:focus-visible {
+  outline: var(--space-half) solid var(--accent);
+  outline-offset: var(--space-half);
+}
+.pillSquare {
+  width: 28px;
+  padding: 0;
+}
+.accent {
+  color: var(--accent);
+}
+.danger {
+  color: var(--status-danger);
+}
+
+/* ── EmptyState ── */
+.empty {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-family: var(--font-sans);
+  text-align: center;
+}
+.emptyCaption {
+  padding-top: var(--space-four);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+.emptyBody {
+  padding-top: var(--space-five);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+}

@@ -2,7 +2,7 @@
 id: W-15
 title: 소형 공용 UI
 wave: W1
-status: todo
+status: in-progress
 depends: W-01, W-10
 owns: web/src/ui/common/
 spec: design-system.md §2.9
@@ -18,7 +18,7 @@ app: I-15
 여러 화면이 쓰는 작은 컴포넌트를 모은다.
 
 ## 체크리스트
-- [ ] MoreLink·SettingsRow·TierMark·Segmented·SearchField·Pill
+- [x] MoreLink·SettingsRow·TierMark·Segmented·SearchField·Pill
 - [ ] Drawer·Sheet(`<dialog>`, Esc 닫기, 포커스 가두기)·EmptyState
 - [ ] ConfirmDialog·Toast(알림) — `alert/confirm` 금지
 
