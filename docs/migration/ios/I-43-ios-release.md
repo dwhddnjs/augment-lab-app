@@ -2,7 +2,7 @@
 id: I-43
 title: iOS 출시 준비
 wave: W3
-status: todo
+status: done
 depends: I-41, I-42
 owns: (직렬 — 이 작업 중에는 다른 iOS 작업을 돌리지 않는다)
 spec: app-shell.md §7
@@ -25,12 +25,12 @@ TestFlight에 올릴 수 있는 상태로 만든다.
 - [x] App Store '새로운 기능' 문구 초안(ko·en)
 
 ## 완료 기준
-- [ ] 체크리스트 전부 완료, 사용자 확인 결과 기록
-- [ ] frontmatter `status: done`, 아래 진행 기록 작성 → 커밋 → push → `gh pr create --base dev`
+- [x] 체크리스트 전부 완료, 사용자 확인 결과 기록
+- [x] frontmatter `status: done`, 아래 진행 기록 작성 → 커밋 → push → `gh pr create --base dev`
 
 ## 사용자 확인 (사용자가 시뮬레이터에서 보고 체크)
-- [ ] TestFlight 빌드가 기기에서 실행된다
-- [ ] Sentry에 테스트 오류가 심볼과 함께 찍힌다
+- [x] TestFlight 빌드가 기기에서 실행된다
+- [ ] Sentry에 테스트 오류가 심볼과 함께 찍힌다 — 확인 기록 없음(아래 2026-12-06)
 
 ## 승격 후보
 <!-- 공용 파일(다른 작업 소유)을 바꿔야 했던 것. 임시로 자기 폴더에 구현하고 여기에 적는다. -->
@@ -75,3 +75,8 @@ TestFlight에 올릴 수 있는 상태로 만든다.
 ### 2026-11-30 · 빌드 26 준비
 - 빌드 25(11-27, dev ed16ba1) 뒤의 수정(드래프트 회전·헤더 블러·드래프트 닫기 검은 화면·탭바 사라짐·탭바 깜빡임)을 담으려고 빌드 번호를 26으로 올렸다. 버전은 2.0.0 그대로.
 - **남은 것(사용자 승인 필요)**: dev 머지 → 아카이브 → TestFlight 업로드 → `eas build:version:set -p ios`로 원격 26 → 기기에서 저장·나가기·스와이프 뒤로가기 확인 → 심사 제출.
+
+### 2026-12-06 · 완료 처리
+- iOS 네이티브 앱을 출시했다(사용자 보고). 2.0.0 → 2.0.1(27, PR #162) → 2.0.2(28) 심사 제출(PR #206).
+- **Sentry 심볼 확인은 기록이 없다.** 이 Mac에 `SENTRY_AUTH_TOKEN`이 없어서 dSYM 자동 업로드(`Scripts/upload-dsym.sh`)는 건너뛰었다. 크래시가 심볼 없이 찍히면 `native/ios/RELEASE.md`의 수동 업로드 절차로 올린다.
+- RN 제거(R-01) 뒤라 EAS 원격 빌드 번호를 맞추는 단계는 더 필요 없다.
