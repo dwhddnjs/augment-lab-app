@@ -44,8 +44,8 @@ android {
     buildFeatures { compose = true }
 }
 
-// 데이터 JSON은 RN과 공용(src/features/*/data, src/lib/version.json) → assets/data/ 로 넣는다.
-// src/lib 에는 TS 파일도 있어서 srcDirs 대신 복사 태스크(증분)로 고른다. 새 JSON은 glob이 알아서 잡는다.
+// 데이터 JSON은 iOS와 공용(저장소 data/) → assets/data/ 로 넣는다(srcDirs는 assets 루트에 깔려서 복사 태스크로).
+// 새 JSON은 glob이 알아서 잡는다.
 abstract class CopyDataJson : DefaultTask() {
     @get:InputFiles abstract val json: ConfigurableFileCollection
     @get:OutputDirectory abstract val out: DirectoryProperty
@@ -55,7 +55,7 @@ abstract class CopyDataJson : DefaultTask() {
     }
 }
 val copyData = tasks.register<CopyDataJson>("copyDataJson") {
-    json.from(fileTree(rootProject.file("../../src")) { include("features/*/data/*.json", "lib/version.json") })
+    json.from(fileTree(rootProject.file("../../data")) { include("*.json") })
 }
 androidComponents {
     onVariants { variant -> variant.sources.assets?.addGeneratedSourceDirectory(copyData, CopyDataJson::out) }

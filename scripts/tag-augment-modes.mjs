@@ -26,8 +26,8 @@ const root = path.resolve(__dirname, '..');
 const WRITE = process.argv.includes('--write');
 const CDRAGON = 'https://raw.communitydragon.org/latest';
 const UA = { 'User-Agent': 'Mozilla/5.0 (augment-data-build)' };
-const EN_PATH = path.join(root, 'src/features/augments/data/augments.en.json');
-const KO_PATH = path.join(root, 'src/features/augments/data/augments.ko.json');
+const EN_PATH = path.join(root, 'data/augments.en.json');
+const KO_PATH = path.join(root, 'data/augments.ko.json');
 
 const norm = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]/gi, '');
 const base = (p) => (p || '').replace(/.*\//, '').toLowerCase();

@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 dir=docs/migration
-tasks() { ls "$dir"/ios/[I]-*.md "$dir"/android/[A]-*.md 2>/dev/null || true; }
+tasks() { ls "$dir"/ios/[I]-*.md "$dir"/android/[A]-*.md "$dir"/[R]-*.md 2>/dev/null || true; }
 field() { sed -n "s/^$2: //p" "$1" | head -1; }
 
 if [ "${1:-}" = diff ]; then

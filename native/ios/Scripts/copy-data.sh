@@ -1,5 +1,5 @@
 #!/bin/sh
-# 번들 JSON(RN과 공용)을 앱 번들 Data/로 복사한다. 목록: Scripts/data-files.xcfilelist
+# 번들 JSON(저장소 data/, Android와 공용)을 앱 번들 Data/로 복사한다. 목록: Scripts/data-files.xcfilelist
 set -eu
 dest="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Data"
 mkdir -p "$dest"

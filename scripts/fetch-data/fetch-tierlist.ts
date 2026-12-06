@@ -1,5 +1,5 @@
 /**
- * 칼바람 챔피언 티어리스트 데이터를 굽는다 → src/features/tierlist/data/
+ * 칼바람 챔피언 티어리스트 데이터를 굽는다 → data/
  *   - tierlist.json                생성물. 로케일 무관(숫자 id + 숫자 값), 승률 내림차순 정렬 완료
  *                                  증강은 챔피언마다 **전량**이라 튜플로 눕힌다 — 자세한 건 AugEntry.
  *   - tierlist-items.{ko,en}.json  참조된 아이템의 이름·아이콘 사전
@@ -22,8 +22,7 @@
 import fs from 'fs';
 import path from 'path';
 
-const OUT_DIR = path.resolve(__dirname, '../../src/features/tierlist/data');
-const APP_DIR = path.resolve(__dirname, '../../src/features');
+const OUT_DIR = path.resolve(__dirname, '../../data');
 
 const DTODO = 'https://data.dtodo.cn/api/client/v1';
 const CDRAGON = 'https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global';
@@ -92,7 +91,7 @@ async function fetchJson(url: string, tries = 3): Promise<any | null> {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** 소수 4자리면 승률 표시에 충분하다. 원본은 자릿수가 길어 파일이 배로 커진다. */
 const r4 = (n: number) => Math.round(n * 1e4) / 1e4;
-const readApp = (p: string) => JSON.parse(fs.readFileSync(path.join(APP_DIR, p), 'utf8'));
+const readApp = (p: string) => JSON.parse(fs.readFileSync(path.join(OUT_DIR, p), 'utf8'));
 const setKey = (ids: number[]) => [...ids].sort((a, b) => a - b).join('-');
 
 /**
@@ -155,11 +154,11 @@ async function main() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
 
   // ── 앱 로컬 데이터: 조인의 목적지 ──────────────────────────────────
-  const champions = readApp('champions/data/champions.ko.json') as { key: string; name: string; tags: string[] }[];
+  const champions = readApp('champions.ko.json') as { key: string; name: string; tags: string[] }[];
   const tagsByKey = new Map(champions.map((c) => [c.key, c.tags]));
   const nameByKey = new Map(champions.map((c) => [c.key, c.name]));
   // 칼바람 풀만 — 비공개 증강(위력 추구 등 NOT_IN_ARAM)이 추천에 섞이면 앱 뽑기 풀과 어긋난다.
-  const aramAug = (readApp('augments/data/augments.ko.json') as any[]).filter((a) => a.modes?.includes('aram'));
+  const aramAug = (readApp('augments.ko.json') as any[]).filter((a) => a.modes?.includes('aram'));
 
   // ── CDragon: 숫자 id → 앱 증강 슬러그 ────────────────────────────
   const cherry = await fetchJson(`${CDRAGON}/ko_kr/v1/cherry-augments.json`);

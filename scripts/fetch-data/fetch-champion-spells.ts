@@ -1,6 +1,6 @@
 /**
  * 챔피언 Q/W/E/R 이름·아이콘 파일명을 DDragon championFull.json 에서 뽑아
- * features/champions/data/champion-spells.{ko,en}.json 으로 쓴다. 펜타킬 헤드라이너가 쓴다.
+ * data/champion-spells.{ko,en}.json 으로 쓴다. 펜타킬 헤드라이너가 쓴다.
  *
  * 파일명은 챔피언마다 제각각이라(ApheliosQ_ClientTooltipWrapper.png) 규칙으로 만들 수 없다.
  * version.json 의 버전을 그대로 따라야 앱이 그리는 img/spell 경로와 어긋나지 않는다 —
@@ -12,9 +12,9 @@
 import fs from 'fs';
 import path from 'path';
 import type { ChampionSpells } from '../../src/features/champions/types';
-import versionData from '../../src/lib/version.json';
+import versionData from '../../data/version.json';
 
-const DATA_DIR = path.resolve(__dirname, '../../src/features/champions/data');
+const DATA_DIR = path.resolve(__dirname, '../../data');
 const LOCALES = { ko: 'ko_KR', en: 'en_US' } as const;
 const SKILL_KEYS = ['q', 'w', 'e', 'r'] as const;
 

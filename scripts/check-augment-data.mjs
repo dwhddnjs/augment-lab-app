@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 const load = (l) =>
-  JSON.parse(readFileSync(path.join(root, `src/features/augments/data/augments.${l}.json`), 'utf8'));
+  JSON.parse(readFileSync(path.join(root, `data/augments.${l}.json`), 'utf8'));
 
 const ko = load('ko');
 const en = load('en');
