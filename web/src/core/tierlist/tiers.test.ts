@@ -59,3 +59,13 @@ describe('augmentGroups', () => {
     expect(augmentGroups(undefined, d)).toEqual([])
   })
 })
+
+describe('tierlist-items 이름 사전', () => {
+  it('ko·en 모두 이름이 있고, 사전 = 행들이 참조하는 build·situational id 전부', async () => {
+    const [ko, en] = await Promise.all([loadGameData('ko'), loadGameData('en')])
+    expect([...ko.tierlistItems, ...en.tierlistItems].every((i) => i.name && i.iconPath)).toBe(true)
+    const referenced = new Set(ko.tierlist.aram.flatMap((r) => [...r.build, ...r.situational]))
+    expect([...ko.tierItemsById.keys()].sort()).toEqual([...referenced].sort())
+    expect([...en.tierItemsById.keys()].sort()).toEqual([...referenced].sort())
+  })
+})

@@ -21,7 +21,7 @@ app: I-02c, I-02d
 - [x] `computeStats`·`formatItemStats` + 골든(data.md §8)
 - [x] 역할 필터 8종(item-filters.ts 그대로)
 - [x] 티어 그룹·`jsToFixed`·`pct(0.1225)="12.3%"` + 골든
-- [ ] `tierlist-items.{ko,en}.json` 이름 사전
+- [x] `tierlist-items.{ko,en}.json` 이름 사전
 
 ## 완료 기준
 - [ ] `npm --prefix web run build && npm --prefix web test` 통과
