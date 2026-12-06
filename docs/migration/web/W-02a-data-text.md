@@ -19,7 +19,7 @@ app: I-02a, I-02b
 
 ## 체크리스트
 - [x] 모델 타입(증강·챔피언·스킬·헤드라이너·아이템·티어리스트·version) + `BuildHeadliner` 타입과 `parseBuildHeadliner`
-- [ ] 로케일 청크 로딩(W-00이 정한 시그니처) + 파생 인덱스
+- [x] 로케일 청크 로딩(W-00이 정한 시그니처) + 파생 인덱스
 - [ ] DDragon·CDragon URL과 폴백 체인(data.md §3)
 - [ ] `cleanAugmentDescription`·헤드라이너 마크업·치환자(data.md §4) + 골든 테스트
 - [ ] 초성 검색 `matchName`(data.md §5) + 골든 테스트
