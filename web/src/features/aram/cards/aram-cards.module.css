@@ -94,6 +94,7 @@
   flex-direction: column;
   align-items: center;
   padding: var(--space-four) calc(var(--space-three) + var(--space-half)) 0;
+  overflow: hidden; /* 좁은 카드에서 본문이 카드 밖으로 새지 않게 */
   text-align: center;
 }
 .emblem {
@@ -135,6 +136,7 @@
   white-space: nowrap;
 }
 .skillName {
+  flex-shrink: 0;
   max-width: 100%;
   margin-top: var(--space-one);
   font-size: 12px;
@@ -146,20 +148,25 @@
   text-overflow: ellipsis;
 }
 .skillDesc {
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-half);
   margin-top: var(--space-one);
 }
 .skillText {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
   font-size: 8px;
   line-height: 12px;
   font-weight: 500;
   color: var(--skill-body);
   word-break: keep-all; /* 한글 단어 단위 줄바꿈(RN hangul-word) */
+}
+/* 줄 수 제한은 제목만 — -webkit-box는 clamp 없이 쓰면 표시 사이 공백을 버린다 */
+.skillTitle {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 .pentaLogo {
   position: absolute;

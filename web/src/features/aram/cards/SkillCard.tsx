@@ -60,7 +60,7 @@ export function SkillCard({ skill, championId, cardWidth: w, disabled, onPick, c
           </span>
           <span className={s.skillName}>{name}</span>
           <span className={s.skillDesc}>
-            <span className={s.skillText} style={{ WebkitLineClamp: 2 }}>
+            <span className={cx(s.skillText, s.skillTitle)}>
               <MarkedText text={fill(texts.skillTitle)} colors={skillMarkColor} />
             </span>
             <span className={s.skillText}>
