@@ -2,14 +2,14 @@
  * Fetches champion and item data from Riot Data Dragon for ko_KR and en_US,
  * then writes them to data/ and bumps data/version.json.
  *
- * Run via: npm run data:refresh — it chains parse-item-stats.mjs and gen-data-check.mjs.
+ * Run via: make data-refresh — it chains parse-item-stats.mjs and gen-data-check.mjs.
  * DDragon의 raw `stats`(FlatHPPoolMod 등)는 앱이 읽지 않는 키라, 단독 실행하면 반드시 이어서 파싱해야 한다.
  */
 
 import fs from 'fs';
 import path from 'path';
 
-const DATA = path.resolve(__dirname, '../../data');
+const DATA = path.resolve(import.meta.dirname, '../../data');
 const LOCALES = ['ko_KR', 'en_US'] as const;
 const LOCALE_SUFFIX: Record<string, string> = { ko_KR: 'ko', en_US: 'en' };
 

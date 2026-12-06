@@ -47,7 +47,7 @@ Play Console → porcana → 테스트 및 출시 → **내부 테스트** → �
 ```sh
 AAB=native/android/app/build/outputs/bundle/release/app-release.aab
 UUID=$(unzip -p $AAB base/assets/sentry-debug-meta.properties | sed -n 's/^io.sentry.ProguardUuids=//p')
-SENTRY_AUTH_TOKEN=<토큰> npx sentry-cli upload-proguard --org aram-augment-lab --project augment-lab-app \
+SENTRY_AUTH_TOKEN=<토큰> npx -y @sentry/cli upload-proguard --org aram-augment-lab --project augment-lab-app \
   --uuid $UUID native/android/app/build/outputs/mapping/release/mapping.txt
 ```
 

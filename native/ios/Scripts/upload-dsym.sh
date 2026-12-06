@@ -10,8 +10,8 @@ fi
 if [ -z "${SENTRY_AUTH_TOKEN:-}" ]; then
   echo "warning: SENTRY_AUTH_TOKEN 없음 — dSYM 업로드를 건너뛴다(나중에 sentry-cli debug-files upload로 올릴 수 있다)"; exit 0
 fi
-cli=$(command -v sentry-cli || echo "${SRCROOT}/../../node_modules/.bin/sentry-cli")
+cli=$(command -v sentry-cli || echo /opt/homebrew/bin/sentry-cli)   # Xcode 빌드 단계의 PATH엔 Homebrew가 없을 수 있다
 if [ ! -x "$cli" ]; then
-  echo "warning: sentry-cli를 못 찾음 — npm install(또는 brew install getsentry/tools/sentry-cli) 후 다시"; exit 0
+  echo "warning: sentry-cli를 못 찾음 — brew install getsentry/tools/sentry-cli 후 다시"; exit 0
 fi
 "$cli" debug-files upload --org aram-augment-lab --project augment-lab-app --include-sources "${DWARF_DSYM_FOLDER_PATH}"

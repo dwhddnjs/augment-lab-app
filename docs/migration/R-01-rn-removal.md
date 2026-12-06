@@ -37,4 +37,5 @@ iOS·Android 네이티브 앱이 출시됐으므로 RN 코드를 걷어낸다. �
 - 2026-12-06: PR 1(#208) 완료.
 - 2026-12-06: PR 2 완료. 확인: iOS `make test`·`make build`, Android `make test`·`make build`, `npm run typecheck`, 검수 페이지 재생성 결과 변화 없음.
 - 2026-12-06: 마무리 정리. 이 저장소의 `.claude/settings.json`에서 expo 플러그인 활성화를 뺐고(사용자의 미커밋 SessionStart 훅 변경은 건드리지 않음), `LICENSE` 저작권자를 Expo 템플릿 문구에서 `dwhddnjs`로 고쳤다.
+- 2026-12-06: npm 제거. `package.json`·`package-lock.json`·`scripts/tsconfig.json`·`node_modules`를 지웠다. `.ts` 데이터 스크립트는 Node 22.18+의 내장 타입 제거로 `node`가 바로 실행하고, 묶음 실행은 루트 `Makefile`(`make data-refresh` 등)로 한다. sentry-cli는 전역(Homebrew) 또는 `npx -y @sentry/cli`.
   - **다른 프로젝트는 여전히 Expo RN을 쓴다** → 전역은 그대로 둔다: `~/.claude/commands/prebuild.md`, expo 플러그인 설치본, Expo CLI·`~/.expo`, Metro·CocoaPods·npm 캐시, Xcode DerivedData, 시뮬레이터 앱. 지운 것은 이 저장소 폴더 안의 RN 생성물(`ios/`·`.expo/`·`expo-env.d.ts`·RN `node_modules`)뿐이다.

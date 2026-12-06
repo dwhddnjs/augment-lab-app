@@ -39,9 +39,8 @@ make -C native/android build     # debug APK
 make -C native/android test      # JVM 단위 테스트(core 로직이 저장소 JSON을 그대로 읽는다)
 make -C native/android release   # 서명 AAB — keystore.properties 필요, 절차는 native/android/RELEASE.md
 
-npm install                      # 데이터 스크립트용(tsx·typescript)만
-npm run data:refresh             # 패치 데이터 갱신 — data/*.json을 고친다
-npm run typecheck                # scripts/ 타입 검사
+make data-refresh                # 패치 데이터 갱신 — data/*.json을 고친다(Node 22.18+, 의존성 없음 — .ts도 node로 바로 돈다)
+make data-tierlist               # 칼바람 티어리스트 갱신
 ```
 
 출시 절차: `native/ios/RELEASE.md`, `native/android/RELEASE.md`.
