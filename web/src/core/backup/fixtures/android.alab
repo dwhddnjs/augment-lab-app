@@ -1,0 +1,10 @@
+{
+  "app": "augment-lab",
+  "version": 1,
+  "exportedAt": "2026-08-20T00:05:00.000Z",
+  "data": {
+    "builds:v1": "[{\"id\":\"mt0ra4lc-3savst\",\"mode\":\"aram\",\"championId\":\"Garen\",\"augmentIds\":[\"adapt\"],\"itemIds\":[\"1006\",\"1011\",\"1018\",\"1026\",\"1001\",\"1004\"],\"custom\":true,\"createdAt\":\"2026-08-20T00:02:00.000Z\"},{\"id\":\"mt0r8uao-rbbqao\",\"mode\":\"aram\",\"championId\":\"Jinx\",\"augmentIds\":[\"adamant\",\"blunt-force\",\"deft\"],\"transmutedIds\":[\"deft\"],\"itemIds\":[],\"headliner\":{\"id\":\"heartsteel\",\"skills\":[],\"stickers\":[\"ksante\",\"ksante\"]},\"createdAt\":\"2026-08-20T00:01:00.000Z\"},{\"id\":\"mt0r7k00-w6d4v4\",\"mode\":\"aram\",\"championId\":\"Ahri\",\"augmentIds\":[\"adapt\",\"deft\"],\"itemIds\":[\"1001\",\"1004\"],\"headliner\":{\"id\":\"pentakill\",\"skills\":[\"q\",\"r\"],\"stickers\":[]},\"createdAt\":\"2026-08-20T00:00:00.000Z\"}]",
+    "theme:v1": "system",
+    "locale:v1": "en"
+  }
+}
