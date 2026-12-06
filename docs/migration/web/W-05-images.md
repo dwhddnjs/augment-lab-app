@@ -18,9 +18,9 @@ app: I-05
 게임 이미지를 한 컴포넌트로 통일한다.
 
 ## 체크리스트
-- [ ] 폴백 체인(URL 목록 순서대로)
-- [ ] `loading=lazy`·`decoding=async`·width/height 필수(CLS 0)
-- [ ] placeholder `surface.raised`, 200ms 페이드
+- [x] 폴백 체인(URL 목록 순서대로)
+- [x] `loading=lazy`·`decoding=async`·width/height 필수(CLS 0)
+- [x] placeholder `surface.raised`, 200ms 페이드
 - [ ] CDN preconnect 링크 내보내기(`__root`가 쓴다)
 
 ## 완료 기준
