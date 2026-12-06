@@ -5,6 +5,7 @@ import { NotFound } from '../app/NotFound.tsx'
 import { toLocale } from '../core/data/locale.ts'
 import tokensCss from '../design/tokens.css?url'
 import { parseLaunchSearch } from '../features/launch/search.ts'
+import { imagePreconnectLinks } from '../infra/images/preconnect.ts'
 import { bootScript } from '../infra/settings/boot-script.ts'
 
 const LaunchOverlay = lazy(() => import('../features/launch/LaunchOverlay.tsx'))
@@ -13,7 +14,7 @@ export const Route = createRootRoute({
   validateSearch: parseLaunchSearch,
   head: () => ({
     meta: [{ charSet: 'utf-8' }, { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' }],
-    links: [{ rel: 'stylesheet', href: tokensCss }],
+    links: [...imagePreconnectLinks, { rel: 'stylesheet', href: tokensCss }],
   }),
   component: RootComponent,
   notFoundComponent: NotFound,
