@@ -18,9 +18,9 @@ app: I-11
 증강 카드 프레임과 작은 타일을 만든다.
 
 ## 체크리스트
-- [ ] 9:14 비율, bg + 희귀도 frame, 아이콘 0.5W @0.227H, 글로우
-- [ ] 골드 수치 강조, compact 변형
-- [ ] AugmentTile(아이콘 + 희귀도 테두리)
+- [x] 9:14 비율, bg + 희귀도 frame, 아이콘 0.5W @0.227H, 글로우
+- [x] 골드 수치 강조, compact 변형
+- [x] AugmentTile(아이콘 + 희귀도 테두리)
 
 ## 완료 기준
 - [ ] `npm --prefix web run build && npm --prefix web test` 통과
