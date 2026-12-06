@@ -18,7 +18,7 @@ app: I-12b
 헤드라이너 로고·요약·마크 텍스트를 만든다.
 
 ## 체크리스트
-- [ ] 로고 메타(크기 박스)
+- [x] 로고 메타(크기 박스)
 - [ ] DetailCardRow(왼쪽 강조선)
 - [ ] Summary·MarkedText·SkillIcon
 
