@@ -20,7 +20,7 @@ app: I-13
 ## 체크리스트
 - [x] 아이템 아이콘(선택 테두리·체크)
 - [x] ItemFilterBar 8탭(재탭 해제) — 세로(데스크톱)·가로 칩(모바일)
-- [ ] ItemStatPanel(기본 + 증가분 accent)
+- [x] ItemStatPanel(기본 + 증가분 accent)
 
 ## 완료 기준
 - [ ] `npm --prefix web run build && npm --prefix web test` 통과
