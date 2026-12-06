@@ -2,7 +2,7 @@
 id: W-26
 title: 헤드라이너 등장 연출
 wave: W2
-status: todo
+status: doing
 depends: W-12b
 owns: web/src/features/aram/reveal/
 spec: design-system.md §3.4
@@ -18,8 +18,8 @@ app: I-26
 헤드라이너 등장 연출을 만든다.
 
 ## 체크리스트
-- [ ] 타이밍 그대로(ReduceMotion 무시 규칙 포함)
-- [ ] CSS 애니메이션으로 구현(새 의존성 없음)
+- [x] 타이밍 그대로(ReduceMotion 무시 규칙 포함)
+- [x] CSS 애니메이션으로 구현(새 의존성 없음)
 
 ## 완료 기준
 - [ ] `npm --prefix web run build && npm --prefix web test` 통과
