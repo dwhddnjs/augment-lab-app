@@ -11,12 +11,12 @@
 
 import fs from 'fs';
 import path from 'path';
-import type { ChampionSpells } from '../../src/features/champions/types';
 import versionData from '../../data/version.json';
 
 const DATA_DIR = path.resolve(__dirname, '../../data');
 const LOCALES = { ko: 'ko_KR', en: 'en_US' } as const;
 const SKILL_KEYS = ['q', 'w', 'e', 'r'] as const;
+type ChampionSpells = Record<(typeof SKILL_KEYS)[number], { name: string; image: string }>;
 
 async function fetchSpells(locale: string): Promise<Record<string, ChampionSpells>> {
   const url = `https://ddragon.leagueoflegends.com/cdn/${versionData.ddragonVersion}/data/${locale}/championFull.json`;

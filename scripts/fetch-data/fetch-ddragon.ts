@@ -8,8 +8,6 @@
 
 import fs from 'fs';
 import path from 'path';
-import type { Champion } from '../../src/features/champions/types';
-import type { Item } from '../../src/features/items/types';
 
 const DATA = path.resolve(__dirname, '../../data');
 const LOCALES = ['ko_KR', 'en_US'] as const;
@@ -26,7 +24,7 @@ async function getLatestVersion(): Promise<string> {
   return versions[0];
 }
 
-async function fetchChampions(version: string, locale: string): Promise<Champion[]> {
+async function fetchChampions(version: string, locale: string) {
   const data = await fetchJson(
     `https://ddragon.leagueoflegends.com/cdn/${version}/data/${locale}/champion.json`
   );
@@ -42,7 +40,7 @@ async function fetchChampions(version: string, locale: string): Promise<Champion
   }));
 }
 
-async function fetchItems(version: string, locale: string): Promise<Item[]> {
+async function fetchItems(version: string, locale: string) {
   const data = await fetchJson(
     `https://ddragon.leagueoflegends.com/cdn/${version}/data/${locale}/item.json`
   );

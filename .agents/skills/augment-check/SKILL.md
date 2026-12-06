@@ -147,12 +147,11 @@ UI 가 아니라 데이터에서 맞춘다 — `rarity-card-frame.tsx` 가 `numb
 - **CDragon 에 컬러 원본이 없으면(흰 `_small` 실루엣뿐) 위키 원본을 앱에 넣는다.**
   - `_small` 은 그레이스케일 흰 실루엣이라 컬러 아이콘들 사이에서 튄다.
   - `tintColor` 로 칠하면 안 된다. iOS 템플릿 렌더링이라 테두리·문양 구분이 사라진다(26.21 에서 시도·폐기).
-  - 위키 `<이름>_mayhem_augment.png`(CDragon `_large` 와 픽셀 동일)를
-    `assets/augments/<CDragon 파일명에서 _small 뺀 것>.png` 로 넣는다.
-  - `src/lib/ddragon.ts` `LOCAL_AUGMENT_ICONS` 에 등록한다. 검수 페이지는 이 표를 읽어 그리므로, 등록을 빠뜨리면 검수 페이지에서도 흰 실루엣으로 보인다.
-  - **네이티브도 등록한다**: 같은 png를 `native/ios/AugmentLab/Assets.xcassets/augments-<이름>.imageset/`에
-    넣고(`Contents.json`은 기존 imageset 복사), `AugmentCore/Sources/AugmentCore/Data/CDN.swift`의
-    `localAugmentNames`에 이름을 추가한다. `CDNTests`가 `assets/augments/` 파일 목록과 이 표가 같은지 본다.
+  - 위키 `<이름>_mayhem_augment.png`(CDragon `_large` 와 픽셀 동일)를 받는다. `<이름>` = CDragon 파일명에서 `_small` 뺀 것(소문자).
+  - **iOS**: `native/ios/AugmentLab/Assets.xcassets/augments-<이름>.imageset/<이름>.png`로 넣고(`Contents.json`은 기존
+    imageset 복사), `AugmentCore/Sources/AugmentCore/Data/CDN.swift`의 `localAugmentNames`에 이름을 추가한다.
+    `CDNTests`가 imageset 목록과 이 표가 같은지 본다. 검수 페이지도 이 표와 imageset을 읽어 그리므로,
+    등록을 빠뜨리면 검수 페이지에서도 흰 실루엣으로 보인다.
   - **Android도 등록한다**: 같은 png를 `native/android/app/src/main/res/drawable-nodpi/augments_<이름>.png`로
     넣고(리소스 이름은 소문자·밑줄만), `core/data/Cdn.kt`의 `LOCAL_AUGMENT_NAMES`에 이름을 추가한다(`CdnTest`).
   - CDragon 이 `_large` 를 내면 표와 파일을 지운다(네이티브 imageset·`localAugmentNames`, Android drawable·`LOCAL_AUGMENT_NAMES` 포함).

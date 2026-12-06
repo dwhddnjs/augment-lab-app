@@ -6,15 +6,15 @@
 
 **리그 오브 레전드 칼바람 나락(아수라장) 증강·아이템 빌드 시뮬레이터 + 챔피언 티어리스트**
 
-게임에 들어가기 전에 증강 4번과 아이템 6칸을 미리 굴려 보는 iOS 앱
+게임에 들어가기 전에 증강 4번과 아이템 6칸을 미리 굴려 보는 iOS · Android 앱
 
 <a href="https://apps.apple.com/kr/app/id6783073993"><img src="https://img.shields.io/badge/App_Store-다운로드-0D96F6?style=for-the-badge&logo=appstore&logoColor=white" alt="App Store에서 다운로드" /></a>
+<a href="https://play.google.com/store/apps/details?id=com.porcana"><img src="https://img.shields.io/badge/Google_Play-다운로드-34A853?style=for-the-badge&logo=googleplay&logoColor=white" alt="Google Play에서 다운로드" /></a>
 
 <img src="https://img.shields.io/badge/iOS_26-Liquid_Glass-000000?logo=apple&logoColor=white" alt="iOS 26 Liquid Glass" />
-<img src="https://img.shields.io/badge/Expo_SDK-56-000020?logo=expo&logoColor=white" alt="Expo SDK 56" />
-<img src="https://img.shields.io/badge/React_Native-0.85-61DAFB?logo=react&logoColor=black" alt="React Native 0.85" />
-<img src="https://img.shields.io/badge/React-19_+_Compiler-61DAFB?logo=react&logoColor=black" alt="React 19 + Compiler" />
-<img src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white" alt="TypeScript 6" />
+<img src="https://img.shields.io/badge/SwiftUI-iOS_17+-F05138?logo=swift&logoColor=white" alt="SwiftUI iOS 17+" />
+<img src="https://img.shields.io/badge/Jetpack_Compose-Android_8.0+-4285F4?logo=jetpackcompose&logoColor=white" alt="Jetpack Compose Android 8.0+" />
+<img src="https://img.shields.io/badge/Kotlin-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin" />
 
 <br /><br />
 
@@ -125,114 +125,87 @@
 
 ## 기술적으로 신경 쓴 점
 
-### 네이티브 UI를 먼저 쓴다
-- 설정 화면은 `@expo/ui`의 **SwiftUI `List` · `Section` · `Picker`** 로 만들었고, 헤더·검색바·탭바도 **iOS 네이티브 컴포넌트**입니다. React Native로 흉내 낸 UI는 네이티브로 안 되는 곳에만 씁니다.
-- iOS 26에서는 **Liquid Glass** 탭바(`NativeTabs`)와 글래스 버튼(SwiftUI `glassEffect`)을 쓰고, iOS 26 미만에서는 커스텀 탭바와 불투명 버튼으로 바뀝니다 ([`app-tabs.tsx`](src/components/navigation/app-tabs.tsx), [`glass-button.tsx`](src/components/ui/glass-button.tsx)).
-- 드래프트·아이템·커스텀 화면은 **가로 고정**이고 나머지는 세로입니다. 화면마다 방향을 잠갔다가 나갈 때 풀어 줍니다 ([`use-landscape-lock.ts`](src/hooks/use-landscape-lock.ts)).
-- 색·간격·반경은 모두 [`theme.ts`](src/constants/theme.ts) 토큰에서 가져옵니다. hex 값이나 숫자를 코드에 직접 쓰지 않습니다.
+### 두 플랫폼 모두 네이티브로
+- 처음에는 Expo(React Native)로 만들었고, 지금은 **iOS = SwiftUI, Android = Jetpack Compose**로 다시 만든 앱입니다. 두 앱은 같은 데이터 파일을 읽고 동작을 똑같이 맞춥니다. 마지막 RN 코드는 태그 `rn-final`에 있습니다.
+- iOS 26에서는 **Liquid Glass** 탭바와 글래스 버튼을 쓰고, iOS 26 미만에서는 커스텀 탭바와 불투명 버튼으로 바뀝니다 ([`RootView.swift`](native/ios/AugmentLab/App/Shell/RootView.swift), [`GlassButton.swift`](native/ios/AugmentLab/UI/Glass/GlassButton.swift)). Android는 iOS 26 미만 디자인을 기준으로 합니다.
+- 드래프트·아이템·커스텀 화면은 **가로 고정**이고 나머지는 세로입니다 ([`OrientationLock.swift`](native/ios/AugmentLab/App/Draft/OrientationLock.swift)).
+- 색·간격·반경은 모두 디자인 토큰(iOS [`Design/`](native/ios/AugmentLab/Design), Android `ui/design/`)에서 가져옵니다. 색 값이나 숫자를 코드에 직접 쓰지 않습니다.
 
-### 게임 규칙은 순수 모듈로 분리하고 스크립트로 검증한다
-확률·전환·헤드라이너 규칙은 React에 의존하지 않는 순수 모듈로 분리했습니다. 테스트 러너 대신, 각 모듈을 그대로 import 해서 돌리는 assert 스크립트로 검증합니다.
+### 게임 규칙은 UI 없는 모듈로 분리하고 단위 테스트로 검증한다
+확률·전환·헤드라이너 규칙은 UI와 떨어진 순수 모듈(iOS `AugmentCore` Swift 패키지, Android `core/`)에 있습니다. 두 플랫폼의 테스트는 같은 기대값과 저장소의 실제 데이터로 돌아갑니다. 기대값은 원래 RN 함수를 실행해 뽑은 값이라, 다시 만들면서 규칙이 바뀌지 않았음을 보장합니다.
 
-| 규칙 | 모듈 | 검증 스크립트 |
+| 규칙 | iOS | Android |
 | --- | --- | --- |
-| 등급 확률 (30/30/40) | [`rarity-odds.ts`](src/features/aram/rarity-odds.ts) | `check-rarity-odds.mjs`: 대량으로 굴려 실제 분포를 대조 |
-| 전환 증강 · 판도라의 상자 | [`transmute.ts`](src/features/aram/transmute.ts) | `check-transmute.ts` |
-| 헤드라이너 9종 | [`rules.ts`](src/features/headliners/rules.ts) | `check-headliners.ts` |
-| 빌드 저장 · 백업 형식 | [`build-storage.ts`](src/lib/build-storage.ts) · [`backup-format.ts`](src/lib/backup-format.ts) | `check-build-storage.ts` · `check-backup.ts` |
+| 등급 확률 (30/30/40) · 전환 증강 · 판도라의 상자 | [`Transmute.swift`](native/ios/AugmentCore/Sources/AugmentCore/Aram/Transmute.swift) | [`AramRules.kt`](native/android/app/src/main/java/com/augmentlab/core/aram/AramRules.kt) |
+| 헤드라이너 9종 | [`HeadlinerRules.swift`](native/ios/AugmentCore/Sources/AugmentCore/Headliners/HeadlinerRules.swift) | [`HeadlinerRules.kt`](native/android/app/src/main/java/com/augmentlab/core/headliners/HeadlinerRules.kt) |
+| 빌드 저장 · 백업 형식 | [`BuildStore.swift`](native/ios/AugmentCore/Sources/AugmentCore/Storage/BuildStore.swift) · [`Backup.swift`](native/ios/AugmentCore/Sources/AugmentCore/Backup/Backup.swift) | [`BuildStore.kt`](native/android/app/src/main/java/com/augmentlab/core/storage/BuildStore.kt) · [`Backup.kt`](native/android/app/src/main/java/com/augmentlab/core/backup/Backup.kt) |
 
 ### 데이터는 빌드할 때 받는다
 - 챔피언·아이템은 **Data Dragon**, 증강 아이콘과 ID 매핑은 **CommunityDragon**, 티어리스트는 **aram.gg** 통계를 씁니다.
-- 통계 API는 비공식이라 **앱이 실행 중에 호출하지 않습니다.** 빌드할 때만 받아 JSON으로 저장하고, 응답이 반쯤 깨져 있으면 기존 데이터를 덮어쓰지 않도록 sanity 가드를 둡니다 ([`fetch-tierlist.ts`](scripts/fetch-data/fetch-tierlist.ts)).
+- 통계 API는 비공식이라 **앱이 실행 중에 호출하지 않습니다.** 빌드할 때만 받아 [`data/`](data)에 JSON으로 저장하고, 응답이 반쯤 깨져 있으면 기존 데이터를 덮어쓰지 않도록 sanity 가드를 둡니다 ([`fetch-tierlist.ts`](scripts/fetch-data/fetch-tierlist.ts)). 두 앱은 이 JSON을 빌드할 때 번들에 넣습니다.
 - 합산 스탯에 쓰는 수치는 아이템 설명의 `<stats>` 태그를 파싱해 만듭니다 ([`parse-item-stats.mjs`](scripts/parse-item-stats.mjs)).
 - 데이터를 바꿀 때마다 원본과 앱 데이터를 나란히 비교하는 **검수 페이지**(`docs/index.html`)를 다시 만들어 함께 커밋합니다.
 
 ### 첫 실행 경험
-- 아이콘은 CDN에서 받아 옵니다. 그래서 처음 설치했을 때 증강·챔피언·아이템 아이콘을 **동시에 12개씩 받아 디스크 캐시에 미리 저장**하고 진행률을 보여줍니다. 이후에는 아이콘이 깜빡이지 않습니다 ([`image-prewarm.ts`](src/lib/image-prewarm.ts)).
+- 아이콘은 CDN에서 받아 옵니다. 그래서 처음 설치했을 때 증강·챔피언·아이템 아이콘을 **동시에 12개씩 받아 디스크 캐시에 미리 저장**하고 진행률을 보여줍니다. 이후에는 아이콘이 깜빡이지 않습니다 ([`PrewarmService.swift`](native/ios/AugmentLab/Infra/Images/PrewarmService.swift)).
 - 데이터 버전이 바뀌면 캐시를 다시 채웁니다.
+- RN 버전에서 업데이트한 사용자는 첫 실행에 기존 빌드·설정을 새 저장소로 옮깁니다 ([`AsyncStorageImport.swift`](native/ios/AugmentCore/Sources/AugmentCore/Migration/AsyncStorageImport.swift)).
 
 ### 구조와 작업 방식
-- **feature 단위로 폴더를 나누고 경계 규칙**을 둡니다. 데이터 도메인(증강·챔피언·아이템·헤드라이너)은 어디서든 읽을 수 있지만, 화면 도메인(드래프트·커스텀·빌드·티어리스트)끼리는 서로 참조하지 않습니다.
+- 화면끼리는 서로 참조하지 않습니다. 공유가 필요하면 공용 UI나 순수 로직으로 올립니다.
 - 사용자에게 보이는 문구는 화면 파일 안의 `{ ko, en }` 사전으로 언어를 나누고, 키가 없으면 영어를 씁니다.
-- React Compiler와 typed routes를 켜 두었고, `useMemo`/`useCallback`을 직접 쓰지 않습니다.
-- 기능을 만들기 전에 **계획 문서**([`docs/plans`](docs/plans), 50여 건)를 먼저 쓰고, 동작이 바뀌는 변경은 **시뮬레이터에서 직접 실행해 본 기록**([`docs/verification`](docs/verification))을 남깁니다.
+- 기능을 만들기 전에 **계획 문서**([`docs/plans`](docs/plans))를 먼저 쓰고, 동작이 바뀌는 변경은 **시뮬레이터에서 직접 실행해 본 기록**([`docs/verification`](docs/verification))을 남깁니다.
+- 네이티브 전환은 화면·공용 UI 단위의 작업 문서([`docs/migration`](docs/migration))로 쪼개 여러 세션이 나눠 진행했습니다.
 
 <br />
 
 ## 기술 스택
 
-| 영역 | 사용 기술 |
-| --- | --- |
-| 프레임워크 | Expo SDK 56 · React Native 0.85 (New Architecture) · React 19 · TypeScript 6 |
-| 라우팅 | Expo Router (파일 기반 · typed routes · native stack · NativeTabs) |
-| 네이티브 UI | `@expo/ui` (SwiftUI) · `expo-glass-effect` · `react-native-screens` |
-| 애니메이션 · 제스처 | Reanimated 4 · Worklets · Gesture Handler |
-| 이미지 | `expo-image` (디스크 캐시 · 프리페치) |
-| 저장 | AsyncStorage · `expo-file-system` + `expo-sharing` (백업 파일) |
-| 데이터 | Data Dragon · CommunityDragon · aram.gg (빌드할 때 수집) |
-| 배포 | EAS Build · App Store |
+| 영역 | iOS | Android |
+| --- | --- | --- |
+| UI | SwiftUI (iOS 17+, iOS 26 Liquid Glass) | Jetpack Compose · Material 3 (Android 8.0+) |
+| 순수 로직 · 테스트 | `AugmentCore` Swift 패키지 · Swift Testing | `core/` · JUnit |
+| 이미지 | SDWebImageSwiftUI (디스크 캐시 · 프리페치) | Coil |
+| 분석 · 크래시 | PostHog · Sentry | PostHog · Sentry |
+| 데이터 | Data Dragon · CommunityDragon · aram.gg (빌드할 때 Node 스크립트로 수집) | 〃 |
+| 배포 | App Store | Google Play |
 
 <br />
 
 ## 프로젝트 구조
 
 ```
-src/
-├── app/                 # Expo Router 라우트 (얇게 유지, screens 를 import 만)
-├── features/
-│   ├── augments/        # 데이터 도메인: 증강 JSON · 조회 훅 · 타입
-│   ├── champions/       #   〃 챔피언 (+ 챔피언 선택 화면)
-│   ├── items/           #   〃 아이템 · 스탯 · 필터
-│   ├── headliners/      #   〃 헤드라이너 규칙 · 에셋
-│   ├── aram/            # 화면 도메인: 증강 드래프트 (확률·전환 규칙)
-│   ├── custom/          #   〃 커스텀 모드
-│   ├── builds/          #   〃 빌드 목록 · 상세
-│   ├── tierlist/        #   〃 티어리스트 · 챔피언 상세
-│   └── mypage/          #   〃 설정 · 데이터 관리
-├── components/          # 2개 이상 feature 가 쓰는 공용 UI (글래스 버튼, 카드 프레임 …)
-├── hooks/               # 전역 훅 (테마 · 로케일 · 화면 방향)
-├── lib/                 # 외부 클라이언트 · 순수 유틸 (ddragon · i18n · 초성 · 백업 · 저장소)
-└── constants/theme.ts   # 디자인 토큰
-scripts/                 # 데이터 수집 · 파싱 · 자체 점검 스크립트
-docs/                    # 계획 문서 · 검증 기록 · 데이터 검수 페이지
+native/
+├── ios/          # SwiftUI 앱 + AugmentCore (순수 로직 Swift 패키지)
+└── android/      # Compose 앱 (core · feature · ui · app · infra)
+data/             # 두 앱이 함께 읽는 JSON (증강 · 챔피언 · 아이템 · 헤드라이너 · 티어리스트)
+scripts/          # 데이터 수집 · 파싱 · 검수 페이지 생성
+docs/             # 계획 문서 · 검증 기록 · 네이티브 전환 작업 · 데이터 검수 페이지
 ```
 
 <br />
 
 ## 실행
 
-iOS 전용입니다. `@expo/ui`(SwiftUI)와 Liquid Glass를 쓰기 때문에 Expo Go로는 실행할 수 없고, 개발 빌드가 필요합니다.
-
 ```bash
-npm install
-npm run ios      # 개발 빌드 설치 + 시뮬레이터 실행
-npm start        # 설치된 개발 빌드에 Metro 만 붙일 때
-npm run lint
+make -C native/ios build       # iOS 시뮬레이터 빌드 (Xcode 필요 · native/ios/AugmentLab.xcodeproj)
+make -C native/ios test        # AugmentCore 단위 테스트
+make -C native/android build   # Android debug APK (Android Studio로는 native/android 를 연다)
+make -C native/android test    # JVM 단위 테스트
 ```
 
 ### 데이터 갱신
+
+`npm install`(tsx · typescript만) 한 번 뒤:
 
 | 명령 | 하는 일 |
 | --- | --- |
 | `npm run data:refresh` | DDragon 최신 챔피언·아이템 → `data/{champions,items}.*.json`, `data/version.json` → 아이템 `stats` 재파싱 → 검수 페이지(`docs/index.html`) 재생성 |
 | `npm run data:item-stats` | 아이템 설명의 `<stats>` 를 파싱해 `stats` 재생성 (`data:refresh` 가 자동으로 이어 실행) |
 | `npm run data:tierlist` | 칼바람 티어리스트 → `data/tierlist*.json` |
+| `node scripts/check-augment-data.mjs` | 증강 데이터 자체 점검 |
 
-증강 데이터 패치 절차와 검수 페이지는 [`.agents/skills/augment-check/SKILL.md`](.agents/skills/augment-check/SKILL.md) 참고.
-
-### 자체 점검 (테스트 러너 대신 assert 스크립트)
-
-```bash
-npx tsx scripts/check-tierlist.ts
-npx tsx scripts/check-backup.ts
-npx tsx scripts/check-build-storage.ts
-npx tsx scripts/check-headliners.ts
-npx tsx scripts/check-transmute.ts
-node scripts/check-rarity-odds.mjs
-node scripts/check-augment-data.mjs
-```
-
-구조·코딩 규칙은 [`CLAUDE.md`](CLAUDE.md) 참고.
+증강 데이터 패치 절차와 검수 페이지는 [`.agents/skills/augment-check/SKILL.md`](.agents/skills/augment-check/SKILL.md) 참고. 구조·코딩 규칙은 [`CLAUDE.md`](CLAUDE.md) 참고.
 
 <br />
 
