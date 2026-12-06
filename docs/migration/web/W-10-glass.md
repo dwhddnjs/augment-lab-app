@@ -20,7 +20,7 @@ app: I-10
 ## 체크리스트
 - [x] GlassSurface — fill·rim·0.75 테두리, `backdrop-filter` 미지원 시 불투명 폴백
 - [x] GlassButton 44 원형·accent 변형·눌림 0.7·`:focus-visible`
-- [ ] RerollButton
+- [x] RerollButton
 
 ## 완료 기준
 - [ ] `npm --prefix web run build && npm --prefix web test` 통과
