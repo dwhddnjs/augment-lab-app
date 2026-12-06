@@ -20,7 +20,7 @@ app: I-02c, I-02d
 ## 체크리스트
 - [x] `computeStats`·`formatItemStats` + 골든(data.md §8)
 - [x] 역할 필터 8종(item-filters.ts 그대로)
-- [ ] 티어 그룹·`jsToFixed`·`pct(0.1225)="12.3%"` + 골든
+- [x] 티어 그룹·`jsToFixed`·`pct(0.1225)="12.3%"` + 골든
 - [ ] `tierlist-items.{ko,en}.json` 이름 사전
 
 ## 완료 기준
