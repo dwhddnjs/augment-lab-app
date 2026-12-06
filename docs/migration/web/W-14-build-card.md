@@ -19,7 +19,7 @@ app: I-14
 
 ## 체크리스트
 - [ ] BuildCard — 배경 이미지·그라데이션·헤드라이너 로고·날짜 pill·증강 아이콘
-- [ ] BuildDate(오늘·어제·M.D)
+- [x] BuildDate(오늘·어제·M.D)
 - [ ] 삭제: 터치 500ms 누름, `contextmenu`, 호버·포커스 시 보이는 삭제 버튼 → ConfirmDialog
 - [ ] `-webkit-touch-callout:none`
 
