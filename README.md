@@ -196,13 +196,13 @@ make -C native/android test    # JVM 단위 테스트
 
 ### 데이터 갱신
 
-`npm install`(tsx · typescript만) 한 번 뒤:
+Node 22.18 이상만 있으면 됩니다(설치할 패키지 없음 — `.ts` 스크립트도 `node`가 바로 실행).
 
 | 명령 | 하는 일 |
 | --- | --- |
-| `npm run data:refresh` | DDragon 최신 챔피언·아이템 → `data/{champions,items}.*.json`, `data/version.json` → 아이템 `stats` 재파싱 → 검수 페이지(`docs/index.html`) 재생성 |
-| `npm run data:item-stats` | 아이템 설명의 `<stats>` 를 파싱해 `stats` 재생성 (`data:refresh` 가 자동으로 이어 실행) |
-| `npm run data:tierlist` | 칼바람 티어리스트 → `data/tierlist*.json` |
+| `node scripts/fetch-data/fetch-ddragon.ts` | DDragon 최신 챔피언·아이템·스킬 → `data/{champions,items}.*.json`, `data/version.json` → 아이템 `stats` 재파싱 → 검수 페이지(`docs/index.html`) 재생성 |
+| `node scripts/parse-item-stats.mjs` | 아이템 설명의 `<stats>` 를 파싱해 `stats` 재생성 (`fetch-ddragon.ts` 가 자동으로 이어 실행) |
+| `node scripts/fetch-data/fetch-tierlist.ts` | 칼바람 티어리스트 → `data/tierlist*.json` |
 | `node scripts/check-augment-data.mjs` | 증강 데이터 자체 점검 |
 
 증강 데이터 패치 절차와 검수 페이지는 [`.agents/skills/augment-check/SKILL.md`](.agents/skills/augment-check/SKILL.md) 참고. 구조·코딩 규칙은 [`CLAUDE.md`](CLAUDE.md) 참고.

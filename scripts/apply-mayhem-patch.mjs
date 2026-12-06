@@ -36,7 +36,7 @@ const UA = { 'User-Agent': 'Mozilla/5.0 (augment-data-build)' };
 const EN_PATH = path.join(root, 'data/augments.en.json');
 const KO_PATH = path.join(root, 'data/augments.ko.json');
 const DIFF_PATH = path.join(root, 'docs/augment-diff.json');
-const CACHE_DIR = path.join(root, 'node_modules/.cache/augment-data');
+const CACHE_DIR = path.join(root, '.cache/augment-data');
 const MAP30_CACHE = path.join(CACHE_DIR, 'map30.bin.json');
 
 const norm = (s) => (s || '').toLowerCase().replace(/[^a-z0-9가-힣]/gi, '');

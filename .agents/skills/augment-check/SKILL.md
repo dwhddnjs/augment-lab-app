@@ -174,6 +174,6 @@ UI 가 아니라 데이터에서 맞춘다 — `rarity-card-frame.tsx` 가 `numb
 
 ## map30 캐시
 
-`apply-mayhem-patch.mjs` 는 20MB 짜리 `map30.bin.json` 을 `node_modules/.cache/augment-data` 에
+`apply-mayhem-patch.mjs` 는 20MB 짜리 `map30.bin.json` 을 `.cache/augment-data`(gitignore) 에
 캐시한다. 하루가 지나면 자동으로 다시 받고, 새 패치가 떴는데 즉시 갱신하려면 `--refresh` 를 붙인다.
 캐시가 깨졌으면 스크립트가 스스로 지우고 재실행을 안내한다.

@@ -2,14 +2,15 @@
  * Fetches champion and item data from Riot Data Dragon for ko_KR and en_US,
  * then writes them to data/ and bumps data/version.json.
  *
- * Run via: npm run data:refresh — it chains parse-item-stats.mjs and gen-data-check.mjs.
- * DDragon의 raw `stats`(FlatHPPoolMod 등)는 앱이 읽지 않는 키라, 단독 실행하면 반드시 이어서 파싱해야 한다.
+ * Run: node scripts/fetch-data/fetch-ddragon.ts — 끝나면 챔피언 스킬·아이템 stats 파싱·검수 페이지까지 이어서 돈다.
+ * (DDragon의 raw `stats`(FlatHPPoolMod 등)는 앱이 읽지 않는 키라 파싱을 반드시 이어 해야 한다.)
  */
 
+import { execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 
-const DATA = path.resolve(__dirname, '../../data');
+const DATA = path.resolve(import.meta.dirname, '../../data');
 const LOCALES = ['ko_KR', 'en_US'] as const;
 const LOCALE_SUFFIX: Record<string, string> = { ko_KR: 'ko', en_US: 'en' };
 
@@ -89,7 +90,11 @@ async function main() {
     versionPath,
     JSON.stringify({ ...prev, ddragonVersion: version, generatedAt: new Date().toISOString() }, null, 2)
   );
-  console.log('\nDone. 단독 실행했다면 이어서 실행할 것: node scripts/parse-item-stats.mjs && node scripts/gen-data-check.mjs');
+  // 스킬 파일명은 새 버전을 따라야 하고, raw stats는 파싱해야 앱이 읽는다 — 빠뜨리지 않게 여기서 이어 돌린다.
+  for (const next of ['fetch-champion-spells.ts', '../parse-item-stats.mjs', '../gen-data-check.mjs']) {
+    console.log(`\n▶ ${next}`);
+    execFileSync(process.execPath, [path.join(import.meta.dirname, next)], { stdio: 'inherit' });
+  }
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });
