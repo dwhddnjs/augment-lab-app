@@ -20,7 +20,7 @@ app: I-04a, I-04b
 ## 체크리스트
 - [x] `builds:v1` 읽기·쓰기 — readFailed, 실패 시 롤백, 쓰기 전 재읽기, `storage` 이벤트 재로드(멀티탭)
 - [x] `parseBuilds` 거부 케이스 테스트
-- [ ] `.alab` 내보내기 — RN 바이트 골든, 파일명 `augment-lab-YYYY-MM-DD.alab`(로컬 날짜), Blob 다운로드
+- [x] `.alab` 내보내기 — RN 바이트 골든, 파일명 `augment-lab-YYYY-MM-DD.alab`(로컬 날짜), Blob 다운로드
 - [ ] `parseBackup` 검증 순서·실패 코드(storage.md §3.2) + 실제 iOS·Android `.alab` fixture 테스트
 
 ## 완료 기준
