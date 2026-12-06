@@ -30,7 +30,7 @@
 - 라우트 파일(`web/src/routes/**`, `routeTree.gen.ts`)은 W-00 뒤로 아무도 고치지 않는다. 피처는 `features/<x>/<X>Page.tsx`를 채운다.
 - 색·간격·반경·타이포는 `design/tokens.css` 변수만 쓴다(W-01의 리터럴 검사 테스트가 막는다).
 - 번역: 파일 상단 `L10n({ko, en})` → `L.t(locale)("키")`, 키 누락 시 en 폴백.
-- W2·W3 작업은 끝날 때 dev 서버를 열어 자기 화면을 **데스크톱과 390 폭**으로 한 번 보고 진행 기록에 적는다(Herdr 안 cockpit 브라우저 또는 Claude in Chrome). 앱(시뮬레이터) 검증은 하지 않는다.
+- W2·W3 작업은 끝날 때 dev 서버를 열어 자기 화면을 **데스크톱과 390 폭**으로 한 번 보고 진행 기록에 적는다(Claude in Chrome — `resize_window`로 390 폭). 앱(시뮬레이터) 검증은 하지 않는다.
 
 ## 웹 적응 (이것만 앱과 다르고, 나머지는 spec 그대로)
 
