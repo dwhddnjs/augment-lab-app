@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 dir=docs/migration
-tasks() { ls "$dir"/ios/[I]-*.md "$dir"/android/[A]-*.md "$dir"/[R]-*.md 2>/dev/null || true; }
+tasks() { ls "$dir"/ios/[I]-*.md "$dir"/android/[A]-*.md "$dir"/[R]-*.md "$dir"/web/[W]-*.md 2>/dev/null || true; }
 field() { sed -n "s/^$2: //p" "$1" | head -1; }
 
 if [ "${1:-}" = diff ]; then
@@ -21,6 +21,7 @@ if [ "${1:-}" = diff ]; then
   bad=0
   while IFS= read -r p; do
     [ -z "$p" ] || [ "$p" = "$f" ] && continue
+    [ "$p" = web/src/routeTree.gen.ts ] && continue   # 라우터가 만드는 파일
     ok=0
     while IFS= read -r o; do
       o=$(echo "$o" | sed 's/^ *//;s/ *$//')
@@ -32,7 +33,7 @@ if [ "${1:-}" = diff ]; then
   exit $bad
 fi
 
-active=$(git branch -a --list '*native/*' --format='%(refname:short)' | sed 's#.*native/##' | sort -u)
+active=$(git branch -a --list '*native/*' '*web/*' --format='%(refname:short)' | sed -E 's#.*(native|web)/##' | sort -u)
 done_ids=" $(for f in $(tasks); do if [ "$(field "$f" status)" = done ]; then field "$f" id; fi; done | tr '\n' ' ') "
 printf '%-7s %-8s %s\n' ID 상태 제목
 for f in $(tasks); do
