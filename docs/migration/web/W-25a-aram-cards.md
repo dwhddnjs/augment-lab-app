@@ -20,7 +20,7 @@ app: I-25a
 ## 체크리스트
 - [x] AramCard·SkillCard
 - [x] CardMarks(스티커·마크 문구)
-- [ ] RerollButton 연결
+- [x] RerollButton 연결
 
 ## 완료 기준
 - [ ] `npm --prefix web run build && npm --prefix web test` 통과
