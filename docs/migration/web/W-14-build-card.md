@@ -18,10 +18,10 @@ app: I-14
 빌드 카드와 삭제 동작(웹 적응)을 만든다.
 
 ## 체크리스트
-- [ ] BuildCard — 배경 이미지·그라데이션·헤드라이너 로고·날짜 pill·증강 아이콘
+- [x] BuildCard — 배경 이미지·그라데이션·헤드라이너 로고·날짜 pill·증강 아이콘
 - [x] BuildDate(오늘·어제·M.D)
-- [ ] 삭제: 터치 500ms 누름, `contextmenu`, 호버·포커스 시 보이는 삭제 버튼 → ConfirmDialog
-- [ ] `-webkit-touch-callout:none`
+- [x] 삭제: 터치 500ms 누름, `contextmenu`, 호버·포커스 시 보이는 삭제 버튼 → ConfirmDialog
+- [x] `-webkit-touch-callout:none`
 
 ## 완료 기준
 - [ ] `npm --prefix web run build && npm --prefix web test` 통과
