@@ -23,7 +23,7 @@
 
 `docs/migration/README.md` §세션 규칙을 그대로 따르고, 아래만 바꿔 읽는다.
 
-- 브랜치·워크트리: `git worktree add .claude/worktrees/<ID> -b web/<ID> dev`
+- 브랜치·워크트리·시작·끝: 아래 **멀티 세션** 절을 따른다(1·3단계 대신).
 - 명령: `npm --prefix web ci`(처음 한 번) → `npm --prefix web run build` · `npm --prefix web test` · `npm --prefix web run e2e`
 - **W-00이 머지되기 전에는 다른 W 작업을 시작하지 않는다.** 의존성(npm 패키지)은 W-00에서만 추가한다. 필요하면 승격 후보로 적는다.
 - 화면 이동은 `web/src/app/nav.ts`의 `useAppNav()`·`<AppLink>`만 쓴다. 다른 피처를 import하지 않는다(예외: `features/tierlist/top-tier` ← 홈·랜딩).
@@ -31,6 +31,45 @@
 - 색·간격·반경·타이포는 `design/tokens.css` 변수만 쓴다(W-01의 리터럴 검사 테스트가 막는다).
 - 번역: 파일 상단 `L10n({ko, en})` → `L.t(locale)("키")`, 키 누락 시 en 폴백.
 - W2·W3 작업은 끝날 때 dev 서버를 열어 자기 화면을 **데스크톱과 390 폭**으로 한 번 보고 진행 기록에 적는다(Herdr 옆 브라우저: `herdr-web-browser open <url> --show`, 폭은 `viewport iphone`·`pixel`, 오류는 `console`·`network` — 화면 크기를 바꾼 직후 첫 스크린샷은 겹쳐 나올 수 있어 다시 찍는다. 픽셀→pt 배율은 `스크린샷 폭 ÷ innerWidth`로 계산(dpr 3을 줘도 2배로 찍힌다). 확인이 끝나면 `viewport reset` + `reload` — 안 풀면 옆 패널이 계속 모바일 폭으로 보인다). 앱(시뮬레이터) 검증은 하지 않는다.
+
+## 멀티 세션 — 병렬로 돌릴 때 (세션 규칙 1·3단계를 이것으로 바꿔 읽는다)
+
+세션끼리 영향을 주지 않는 것이 첫째다. 사용자 확인을 기다리지 않고 스스로 머지하고 다음 작업으로 넘어간다.
+
+**1. 시작 — 선점**
+```bash
+git fetch -q origin && git show origin/dev:docs/migration/status.sh | bash -s origin   # origin/dev 기준 상태(체크아웃을 안 건드림)
+tail -20 "$(git rev-parse --git-common-dir)/migration-board.md"                         # 다른 세션이 잡은 것·공지
+git worktree add .claude/worktrees/<ID> -b web/<ID> origin/dev                          # 브랜치 생성 = 선점. 이미 있으면 실패 → 다른 작업
+cd .claude/worktrees/<ID> && npm --prefix web ci
+```
+- 고르는 기준: **시작가능**이고 보드에 선점 줄이 없는 것. 브랜치는 모든 워크트리가 공유하므로 만든 순간 다른 세션의 상태판에 **진행중**으로 보인다.
+- 워크트리는 꼭 `origin/dev`에서 만든다. 로컬 `dev`는 사용자 메인 체크아웃의 브랜치라 뒤처져 있다.
+- 선점하면 보드에 한 줄 적는다(아래 **3. 공유**).
+
+**2. 작업 중 — 격리**
+- 수정은 자기 워크트리 안의 `owns`·자기 작업 파일만(세션 규칙 그대로). 공용 파일이 필요하면 승격 후보.
+- **사용자 메인 체크아웃**(저장소 루트)에서 브랜치 전환·pull·파일 생성을 하지 않는다. 모든 명령은 자기 워크트리 안에서.
+- **포트는 워크트리마다 자동으로 다르다**(`web/aliases.ts`의 `ports`). dev 주소는 `npm --prefix web run dev` 출력에서 읽는다. e2e는 남의 서버를 재사용하지 않는다.
+- 서버는 자기가 띄운 PID로만 끈다. `pkill -f vite`·`pkill wrangler`처럼 이름으로 끄지 않는다(다른 세션 서버가 죽는다).
+- `git stash` 금지(모든 워크트리가 스택을 공유한다). 잠깐 치울 땐 WIP 커밋.
+- herdr-web-browser 탭은 세션마다 따로다. 화면 확인이 끝나면 `viewport reset` + `reload`.
+
+**3. 공유 — 보드**
+- 게시판은 `.git/migration-board.md` 하나다(모든 워크트리가 같은 파일, `.claude/worktrees/BOARD.md`는 링크). **append만**, 한 줄 형식 `[MM-DD HH:MM] [세션] [ID] 내용`:
+  ```bash
+  echo "[$(date '+%m-%d %H:%M')] [<세션 이름>] [W-01] 선점" >> "$(git rev-parse --git-common-dir)/migration-board.md"
+  ```
+- 적을 때: 선점 · 다른 작업이 쓸 공개 API(export 이름·시그니처·CSS 변수 이름)를 확정했을 때 · 승격 후보를 적었을 때 · 머지했을 때(새로 시작가능해진 ID 포함) · 막혔을 때.
+- 시작 전과 머지 전에 `tail -20`으로 읽는다. 다른 세션 작업의 내용은 머지된 뒤 그 작업 파일의 **진행 기록**에서 본다.
+
+**4. 끝 — 체크리스트 기록·자동 머지**
+1. `git fetch -q origin && git rebase origin/dev` — owns가 겹치지 않아 충돌이 없어야 한다. 충돌이 나면 멈추고 보드·사용자에게 알린다.
+2. `npm --prefix web run typecheck && npm --prefix web test && npm --prefix web run build && npm --prefix web run e2e` 모두 통과, `bash docs/migration/status.sh diff <ID>` → "owns 밖 변경 없음".
+3. **작업 파일에 기록**: 체크리스트 `- [x]`(사용자 확인 항목은 `[ ]`로 둔다), `status: done`, 진행 기록(날짜 · 한 일 · 공개 API · 주의점 · 사용자가 볼 것). 커밋.
+4. `git push -u origin web/<ID>` → `gh pr create --base dev` → `gh pr merge --merge`. `--delete-branch`는 쓰지 않는다(워크트리 안에서 브랜치를 바꾸려 한다).
+5. 보드에 머지 한 줄(PR 번호, 새로 시작가능해진 ID). 정리: 저장소 루트로 가서 `git worktree remove .claude/worktrees/<ID> && git branch -D web/<ID> && git push -q origin --delete web/<ID>`.
+6. 다음 시작가능 작업을 골라 1부터 다시(5시간 한도 95% 경고 전까지). 사용자 메인 체크아웃의 `dev`는 사용자가 직접 `git pull` 한다.
 
 ## 웹 적응 (이것만 앱과 다르고, 나머지는 spec 그대로)
 

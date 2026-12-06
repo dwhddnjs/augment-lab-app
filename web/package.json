@@ -4,9 +4,9 @@
   "type": "module",
   "scripts": {
     "assets": "node scripts/copy-assets.ts",
-    "dev": "npm run assets && vite dev --port 5173",
+    "dev": "npm run assets && vite dev",
     "build": "npm run assets && vite build",
-    "preview": "wrangler pages dev dist/client --port 8788",
+    "preview": "wrangler pages dev dist/client",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test"
