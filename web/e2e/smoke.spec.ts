@@ -1,0 +1,62 @@
+// W-00 스모크: 정적 결과물이 Cloudflare Pages 규칙대로 열리고, hydrate 오류가 없다. W-50이 흐름 테스트를 더한다.
+import { expect, test, type Page } from '@playwright/test'
+
+function watchErrors(page: Page): string[] {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+  return errors
+}
+
+const PAGES: Array<[path: string, lang: string, h1: string]> = [
+  ['/', 'ko', '증강 연구소'],
+  ['/en', 'en', '증강 연구소'],
+  ['/home', 'ko', '메인'],
+  ['/tierlist', 'ko', '티어리스트'],
+  ['/en/tierlist', 'en', '티어리스트'],
+  ['/augments', 'ko', '칼바람 증강 도감'],
+  ['/builds', 'ko', '내 빌드'],
+  ['/mypage/data', 'ko', '데이터 관리'],
+  ['/draft/aram?champion=Yasuo&seed=42', 'ko', '칼바람 드래프트'],
+]
+
+for (const [path, lang, h1] of PAGES) {
+  test(`열림 ${path}`, async ({ page }) => {
+    const errors = watchErrors(page)
+    const res = await page.goto(path)
+    expect(res?.status()).toBe(200)
+    await expect(page.locator('h1')).toHaveText(h1)
+    await expect(page.locator('html')).toHaveAttribute('lang', lang)
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    await page.waitForLoadState('networkidle')
+    expect(errors).toEqual([])
+  })
+}
+
+test('트레일링 슬래시·/ko 접두어는 정규 주소로 옮긴다', async ({ page }) => {
+  await page.goto('/tierlist/')
+  expect(new URL(page.url()).pathname).toBe('/tierlist')
+  await page.goto('/ko/tierlist')
+  expect(new URL(page.url()).pathname).toBe('/tierlist')
+})
+
+test('없는 주소와 모르는 로케일은 404', async ({ page }) => {
+  for (const path of ['/nope', '/fr/tierlist']) {
+    const res = await page.goto(path)
+    expect(res?.status()).toBe(404)
+    await expect(page.locator('h1')).toHaveText('404')
+  }
+})
+
+test('?launch= 오버레이는 hydrate 뒤에 뜬다', async ({ page }) => {
+  const errors = watchErrors(page)
+  await page.goto('/home?launch=aram&headliner=bees')
+  await expect(page.getByRole('dialog')).toContainText('aram')
+  expect(errors).toEqual([])
+})
+
+test('저장된 라이트 테마가 첫 페인트 전에 적용된다', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('theme:v1', 'light'))
+  await page.goto('/home')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+})

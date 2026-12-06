@@ -1,0 +1,24 @@
+/* 스텁(W-01이 채운다): 앱 토큰 1:1 — spec/design-system.md §1. 지금은 스텁 화면이 앱 바탕색으로 보이게 하는 최소값만 */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --surface-base: #0e0f12;
+  --text-primary: #f2f4f7;
+  --accent: #00e994;
+}
+[data-theme='light'] {
+  color-scheme: light;
+  --surface-base: #f2f2f7;
+  --text-primary: #0e0f12;
+  --accent: #18a368;
+}
+html,
+body {
+  margin: 0;
+  background: var(--surface-base);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', Roboto, 'Noto Sans KR', Pretendard, system-ui, sans-serif;
+}
+a {
+  color: var(--accent);
+}

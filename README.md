@@ -155,7 +155,7 @@
 - 화면끼리는 서로 참조하지 않습니다. 공유가 필요하면 공용 UI나 순수 로직으로 올립니다.
 - 사용자에게 보이는 문구는 화면 파일 안의 `{ ko, en }` 사전으로 언어를 나누고, 키가 없으면 영어를 씁니다.
 - 기능을 만들기 전에 **계획 문서**([`docs/plans`](docs/plans))를 먼저 쓰고, 동작이 바뀌는 변경은 **시뮬레이터에서 직접 실행해 본 기록**([`docs/verification`](docs/verification))을 남깁니다.
-- 네이티브 전환은 화면·공용 UI 단위의 작업 문서([`docs/migration`](docs/migration))로 쪼개 여러 세션이 나눠 진행했습니다.
+- 네이티브 전환은 화면·공용 UI 단위의 작업 문서([`docs/migration`](docs/migration))로 쪼개 여러 세션이 나눠 진행했습니다. 웹도 같은 방식으로 진행합니다([`docs/migration/web`](docs/migration/web)).
 
 <br />
 
@@ -170,6 +170,8 @@
 | 데이터 | Data Dragon · CommunityDragon · aram.gg (빌드할 때 Node 스크립트로 수집) | 〃 |
 | 배포 | App Store | Google Play |
 
+웹(제작 중, [`web/`](web)): TanStack Start(React 19 · Vite) 정적 프리렌더 · CSS 변수 토큰(앱 토큰 1:1) · Vitest · Playwright · Cloudflare Pages.
+
 <br />
 
 ## 프로젝트 구조
@@ -178,7 +180,8 @@
 native/
 ├── ios/          # SwiftUI 앱 + AugmentCore (순수 로직 Swift 패키지)
 └── android/      # Compose 앱 (core · feature · ui · app · infra)
-data/             # 두 앱이 함께 읽는 JSON (증강 · 챔피언 · 아이템 · 헤드라이너 · 티어리스트)
+web/              # 웹 (TanStack Start 정적 사이트 — core · feature · ui · app · infra · seo)
+data/             # 세 플랫폼이 함께 읽는 JSON (증강 · 챔피언 · 아이템 · 헤드라이너 · 티어리스트)
 scripts/          # 데이터 수집 · 파싱 · 검수 페이지 생성
 docs/             # 계획 문서 · 검증 기록 · 네이티브 전환 작업 · 데이터 검수 페이지
 ```
@@ -192,6 +195,12 @@ make -C native/ios build       # iOS 시뮬레이터 빌드 (Xcode 필요 · nat
 make -C native/ios test        # AugmentCore 단위 테스트
 make -C native/android build   # Android debug APK (Android Studio로는 native/android 를 연다)
 make -C native/android test    # JVM 단위 테스트
+
+npm --prefix web ci            # 웹 의존성 (처음 한 번)
+npm --prefix web run dev       # 웹 개발 서버 http://localhost:5173
+npm --prefix web test          # 웹 단위 테스트 (Vitest)
+npm --prefix web run build     # 정적 프리렌더 → web/dist/client
+npm --prefix web run e2e       # Playwright (build 뒤, Cloudflare Pages 로컬 서버로)
 ```
 
 ### 데이터 갱신

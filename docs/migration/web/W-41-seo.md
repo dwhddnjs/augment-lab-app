@@ -21,7 +21,7 @@ app: —
 - [ ] `headFor(routeId, ctx)` — title·description·canonical·hreflang(ko·en·x-default)·OG·Twitter
 - [ ] 공통 JSON-LD(WebSite·MobileApplication·BreadcrumbList)·`<JsonLd>`
 - [ ] 프리렌더 경로 목록(챔피언 172×2·증강 233×2·정적)
-- [ ] `gen-sitemap`(alternates)·`robots.txt`·앱 화면 noindex
+- [ ] 사이트맵(alternates) — Start 내장 `sitemap` 옵션 우선, 모자라면 `gen-sitemap` · `robots.txt` · 앱 화면 noindex
 - [ ] `_redirects`(`/ko/*` 301)·`_headers`(캐시)
 - [ ] OG 기본 이미지·소유확인 메타(env)
 - [ ] `check-dist` — HTML 수·페이지별 필수 태그·sitemap 집합 = dist 집합

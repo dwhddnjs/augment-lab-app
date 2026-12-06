@@ -33,13 +33,20 @@ node scripts/gen-data-check.mjs   # → docs/index.html
 두 앱은 데이터 파일을 **하나만**(저장소 `data/`) 둔다. iOS는 빌드 단계 "Copy Data JSON"
 (`native/ios/Scripts/copy-data.sh`)이 `data/*.json`을 번들 `Data/`로, Android는 빌드 태스크
 `copyDataJson`(`native/android/app/build.gradle.kts`)이 같은 파일을 `assets/data/`로 복사한다.
-그래서 데이터를 고친 뒤에는 다음 넷을 돌린다:
+그래서 데이터를 고친 뒤에는 다음 넷(+ 아래 웹 둘)을 돌린다:
 
 ```bash
 make -C native/ios build       # JSON만 바뀌어도 다시 복사된다(입력 목록 data-files.xcfilelist)
 make -C native/ios test        # AugmentCore 테스트가 저장소 JSON을 그대로 읽어 정합성을 본다
 make -C native/android build   # copyDataJson이 glob 입력이라 JSON만 바뀌어도 다시 복사된다
 make -C native/android test    # core JVM 테스트가 저장소 JSON을 그대로 읽는다(iOS 테스트와 같은 검사)
+```
+
+웹(`web/`)도 같은 JSON을 빌드 때 직접 import 한다(복사 없음, 별칭 `@data`). 데이터를 고친 뒤:
+
+```bash
+npm --prefix web test          # core 테스트가 저장소 JSON을 그대로 읽는다(iOS·Android와 같은 골든)
+npm --prefix web run build     # 프리렌더 — 챔피언·증강 페이지 수가 바뀌면 check-dist가 잡는다
 ```
 
 - **JSON 파일을 새로 만들면** `native/ios/Scripts/data-files.xcfilelist`와 `data-outputs.xcfilelist`에

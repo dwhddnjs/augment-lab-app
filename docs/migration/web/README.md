@@ -73,11 +73,17 @@
 | `features/aram/{reveal,drawer}` 진입 컴포넌트 | W-26 · W-27 |
 | `seo/head.ts`(`headFor(routeId, ctx)`), `seo/prerender-pages.ts` | W-41 |
 | `infra/settings/boot-script.ts` | W-03 |
-| `app/nav.ts`(`useAppNav`·`AppLink`) | W-06 |
-| `core/data` 로더 시그니처 | W-02a |
-| `infra/kv.ts` | W-00이 완성 |
+| `app/nav.tsx`(`useAppNav`·`AppLink`·`useLocale`·`DraftItemsState`) — 동작하는 최소 구현 | W-06 |
+| `app/NotFound.tsx`(404 화면, `/404` 경로가 `404.html`로 구워진다) | W-06 |
+| `design/tokens.css`(바탕·글자·accent 최소값) | W-01 |
+| `core/data/load.ts`(`loadGameData`·`gameData`, 로케일 청크 `bundle.{ko,en}.ts`) — 원본 JSON 그대로, 모델은 W-02a | W-02a |
+| `core/data/locale.ts`(`Locale`·`toLocale`·`localeParam`), `infra/kv.ts` | W-00이 완성 |
 
 시그니처를 바꿔야 하면 바꾸지 말고 승격 후보로 적는다.
+
+**W-00이 확인한 것**: Vite 8.4·TanStack Start 1.170·React 19.3·TypeScript 7.0·Vitest 5·Playwright 1.65 조합으로 build·프리렌더·타입 검사·E2E가 통과한다(Vite 7 고정 불필요).
+프리렌더는 `autoSubfolderIndex: false` → `/tierlist.html`. Cloudflare Pages가 `/tierlist/`·`/tierlist.html`을 `/tierlist`로 옮기고, 없는 주소엔 `404.html`을 404로 준다(E2E로 확인).
+Start에 **사이트맵 생성이 내장**돼 있다(`tanstackStart({ sitemap: { enabled, host } })` + 페이지별 `sitemap.alternateRefs`) — W-41은 `gen-sitemap.ts`를 직접 쓰기 전에 이것부터 본다.
 
 ## 작업 표
 
