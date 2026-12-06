@@ -1,13 +1,13 @@
 ---
 name: augment-check
-description: "증강 데이터(src/features/augments/data/augments.{ko,en}.json)를 수정·추가·삭제할 때마다 검수 페이지(docs/index.html)를 재생성하는 절차. 증강 아이콘 경로(CDragon Kiwi 폴더) 원칙 포함. 증강 데이터를 건드릴 때 반드시 읽고 따를 것."
+description: "증강 데이터(data/augments.{ko,en}.json)를 수정·추가·삭제할 때마다 검수 페이지(docs/index.html)를 재생성하는 절차. 증강 아이콘 경로(CDragon Kiwi 폴더) 원칙 포함. 증강 데이터를 건드릴 때 반드시 읽고 따를 것."
 version: 1.0.0
 license: MIT
 ---
 
 # 증강 데이터 변경 → 검수 페이지 갱신
 
-`src/features/augments/data/augments.{ko,en}.json`을 **수정·추가·삭제할 때마다** 검수 페이지를 반드시 재생성한다:
+`data/augments.{ko,en}.json`을 **수정·추가·삭제할 때마다** 검수 페이지를 반드시 재생성한다:
 
 ```bash
 node scripts/gen-data-check.mjs   # → docs/index.html
@@ -26,14 +26,14 @@ node scripts/gen-data-check.mjs   # → docs/index.html
   항목의 id 목록이고, 데이터셋별로 키가 나뉜다(지금은 `aram` 하나). 설명을 손볼 때마다 여기에
   id를 추가할 것.
 - 데이터 변경 후 `docs/index.html`도 **함께 커밋**할 것.
-- 새 패치를 반영하면 `src/lib/version.json` 의 `patch`(마이페이지 "패치 버전")도 올릴 것.
+- 새 패치를 반영하면 `data/version.json` 의 `patch`(마이페이지 "패치 버전")도 올릴 것.
 
 ## 네이티브 앱(`native/ios`·`native/android`)도 같은 JSON을 쓴다
 
-RN과 네이티브는 데이터 파일을 **하나만** 둔다. iOS는 빌드 단계 "Copy Data JSON"
-(`native/ios/Scripts/copy-data.sh`)이 `src/features/*/data/*.json`·`src/lib/version.json`을 번들
-`Data/`로, Android는 빌드 태스크 `copyDataJson`(`native/android/app/build.gradle.kts`)이 같은 파일을
-`assets/data/`로 복사한다. 그래서 데이터를 고친 뒤에는 RN 확인과 함께 다음 넷을 돌린다:
+두 앱은 데이터 파일을 **하나만**(저장소 `data/`) 둔다. iOS는 빌드 단계 "Copy Data JSON"
+(`native/ios/Scripts/copy-data.sh`)이 `data/*.json`을 번들 `Data/`로, Android는 빌드 태스크
+`copyDataJson`(`native/android/app/build.gradle.kts`)이 같은 파일을 `assets/data/`로 복사한다.
+그래서 데이터를 고친 뒤에는 다음 넷을 돌린다:
 
 ```bash
 make -C native/ios build       # JSON만 바뀌어도 다시 복사된다(입력 목록 data-files.xcfilelist)
@@ -43,7 +43,7 @@ make -C native/android test    # core JVM 테스트가 저장소 JSON을 그대�
 ```
 
 - **JSON 파일을 새로 만들면** `native/ios/Scripts/data-files.xcfilelist`와 `data-outputs.xcfilelist`에
-  한 줄씩 넣는다. 빠뜨리면 iOS 번들에 안 들어간다. Android는 glob(`features/*/data/*.json`)이라 따로 할 일 없다.
+  한 줄씩 넣는다. 빠뜨리면 iOS 번들에 안 들어간다. Android는 glob(`data/*.json`)이라 따로 할 일 없다.
 - **테스트가 데이터 검사 역할을 한다.** `GameDataTests.itemPoolKeepsItemOrder`(Android `GameDataTest`도 같은 이름)는
   `aram-item-ids.json`의 id가 전부 `items.*.json`에 있어야 통과한다 — DDragon이 아이템을 지우거나
   **id를 바꾸면** 여기서 걸린다.

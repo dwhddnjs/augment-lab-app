@@ -8,7 +8,7 @@ let root = CommandLine.arguments[1]
 let sizes: [CGFloat] = [9, 7.5] // RarityCardFrame 설명(NormalText·CompactText)
 let amount = try! NSRegularExpression(pattern: #"\d[\d,]*\s*(?:골드|gold|원)"#, options: .caseInsensitive)
 
-let raw = try! JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: root + "/src/features/augments/data/augments.en.json"))) as! [[String: Any]]
+let raw = try! JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: root + "/data/augments.en.json"))) as! [[String: Any]]
 let texts = Array(Set(raw.compactMap { $0["description"] as? String }.map(cleanAugmentDescription).filter { !$0.isEmpty })).sorted()
 
 func font(_ size: CGFloat, _ bold: Bool) -> CTFont { NSFont.systemFont(ofSize: size, weight: bold ? .bold : .medium) as CTFont }

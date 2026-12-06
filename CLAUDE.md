@@ -15,7 +15,7 @@
 
 - **UI 작업**(컴포넌트·리스트·폼·컨트롤·시트·메뉴·헤더·라우팅) → `.agents/skills/expo-ui/SKILL.md`. 진짜 네이티브가 hero. universal `@expo/ui` 1순위, 안 될 때만 RN으로 내려간다.
 - **디자인**(색·타이포·간격/반경·리퀴드글라스·이미지/아이콘) → `.agents/skills/design-system/SKILL.md`. 모든 값은 `src/constants/theme.ts` 토큰만. hex·숫자 리터럴 하드코딩 금지.
-- **데이터 변경**(`src/features/augments/data/`·`src/features/items/data/` 의 JSON 수정·추가·삭제) → `.agents/skills/augment-check/SKILL.md`. 변경 때마다 검수 페이지(`docs/index.html`)를 재생성하고 함께 커밋.
+- **데이터 변경**(`data/` 의 증강·아이템 JSON 수정·추가·삭제) → `.agents/skills/augment-check/SKILL.md`. 변경 때마다 검수 페이지(`docs/index.html`)를 재생성하고 함께 커밋.
 
 ## 플랜 문서 저장
 
@@ -121,7 +121,7 @@ native/ios/
 └── Config/           # Info.plist
 ```
 
-- **데이터는 RN과 공용이다.** 앱은 `src/features/*/data/*.json`·`src/lib/version.json`을 복사해 번들 `Data/`에 넣는다(빌드 단계 "Copy Data JSON" → `Scripts/copy-data.sh`). 목록은 `Scripts/data-files.xcfilelist`, 결과는 `data-outputs.xcfilelist` — JSON 파일을 새로 만들면 둘 다 고친다. 입력 목록에 있으니 JSON만 바뀌어도 다음 빌드에 다시 복사된다.
+- **데이터는 Android와 공용이다.** 앱은 저장소 `data/*.json`을 복사해 번들 `Data/`에 넣는다(빌드 단계 "Copy Data JSON" → `Scripts/copy-data.sh`). 목록은 `Scripts/data-files.xcfilelist`, 결과는 `data-outputs.xcfilelist` — JSON 파일을 새로 만들면 둘 다 고친다. 입력 목록에 있으니 JSON만 바뀌어도 다음 빌드에 다시 복사된다.
 - 번역은 파일 상단 `L10n(ko:en:)` → `L.t(settings.locale)("키")`. 키 누락 시 en 폴백(위 i18n 원칙과 같다).
 - 경계 규칙은 RN과 같다: 화면(`Features/`)끼리 참조 금지, 공유는 `UI/`·`AugmentCore`로 올린다. 앱은 모듈이 하나라 `private` 타입도 같은 이름의 `internal` 타입과 부딪힌다 — 새 internal 타입 이름엔 기능 접두어를 붙인다.
 - 새 의존성(SPM 패키지)을 함부로 추가하지 않는다.
@@ -139,7 +139,7 @@ native/android/app/src/main/java/com/augmentlab/
 └── infra/     # 이미지(Coil)·분석(PostHog·Sentry)·설정(SharedPreferences) 연결
 ```
 
-- **데이터는 RN·iOS와 공용이다.** 빌드 태스크 `copyDataJson`(`app/build.gradle.kts`)이 `src/features/*/data/*.json`·`src/lib/version.json`을 glob으로 골라 `assets/data/`에 넣는다 — 새 JSON 파일도 목록 수정 없이 들어간다.
+- **데이터는 iOS와 공용이다.** 빌드 태스크 `copyDataJson`(`app/build.gradle.kts`)이 저장소 `data/*.json`을 glob으로 골라 `assets/data/`에 넣는다 — 새 JSON 파일도 목록 수정 없이 들어간다.
 - 앱에 넣는 이미지는 `res/drawable-nodpi/`(리소스 이름 규칙 때문에 `<폴더>_<파일>` 밑줄, 예: `augments_bees.png`).
 - 번역은 파일 상단 `L10n(ko = mapOf(…), en = mapOf(…))` → 컴포저블 안 `L.t()("키")`. 키 누락 시 en 폴백.
 - 경계 규칙은 iOS와 같다: `feature/`끼리 참조 금지, 공유는 `ui/`·`core/`로 올린다. 새 의존성(Gradle)을 함부로 추가하지 않는다(`gradle/libs.versions.toml`).
