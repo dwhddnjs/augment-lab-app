@@ -21,7 +21,7 @@ if [ "${1:-}" = diff ]; then
   # 스텁 최초 생성은 허용한다 (stubs: "<경로> (→ ID), …")
   stubs=$(field "$f" stubs | sed 's/ ([^)]*)//g')
   [ -n "$stubs" ] && owns="$owns, $stubs"
-  base=$(git merge-base dev HEAD)
+  base=$(git merge-base origin/dev HEAD)   # 로컬 dev는 사용자 메인 체크아웃이라 뒤처질 수 있다
   bad=0
   while IFS= read -r p; do
     [ -z "$p" ] || [ "$p" = "$f" ] && continue
