@@ -12,7 +12,7 @@ test('정렬: 로케일 localeCompare, 원본 배열은 그대로', () => {
   expect(names).toHaveLength(ko.champions.length)
   expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'ko')))
   expect(names[0]).toBe('가렌')
-  expect(filterChampions(en.champions, null, '', 'en')[0].name).toBe('Aatrox')
+  expect(filterChampions(en.champions, null, '', 'en')[0]!.name).toBe('Aatrox')
 })
 
 test('필터: 초성 검색·역할·둘 다', () => {
