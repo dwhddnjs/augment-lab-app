@@ -4,7 +4,7 @@
  *
  * 파일명은 챔피언마다 제각각이라(ApheliosQ_ClientTooltipWrapper.png) 규칙으로 만들 수 없다.
  * version.json 의 버전을 그대로 따라야 앱이 그리는 img/spell 경로와 어긋나지 않는다 —
- * fetch-ddragon.ts 가 버전을 올린 뒤에 돌도록 `make data-refresh` 에 이어 붙였다.
+ * fetch-ddragon.ts 가 버전을 올린 뒤 이어서 이 스크립트를 실행한다.
  *
  * Run: node scripts/fetch-data/fetch-champion-spells.ts
  */
