@@ -18,7 +18,7 @@ app: I-02c, I-02d
 아이템 합산 스탯·필터와 티어리스트 계산을 옮긴다.
 
 ## 체크리스트
-- [ ] `computeStats`·`formatItemStats` + 골든(data.md §8)
+- [x] `computeStats`·`formatItemStats` + 골든(data.md §8)
 - [ ] 역할 필터 8종(item-filters.ts 그대로)
 - [ ] 티어 그룹·`jsToFixed`·`pct(0.1225)="12.3%"` + 골든
 - [ ] `tierlist-items.{ko,en}.json` 이름 사전
