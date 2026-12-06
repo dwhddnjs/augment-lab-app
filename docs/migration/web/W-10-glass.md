@@ -18,8 +18,8 @@ app: I-10
 유리 표면과 버튼을 만든다(Android의 iOS 26 근사 → backdrop-filter).
 
 ## 체크리스트
-- [ ] GlassSurface — fill·rim·0.75 테두리, `backdrop-filter` 미지원 시 불투명 폴백
-- [ ] GlassButton 44 원형·accent 변형·눌림 0.7·`:focus-visible`
+- [x] GlassSurface — fill·rim·0.75 테두리, `backdrop-filter` 미지원 시 불투명 폴백
+- [x] GlassButton 44 원형·accent 변형·눌림 0.7·`:focus-visible`
 - [ ] RerollButton
 
 ## 완료 기준
