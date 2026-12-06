@@ -36,4 +36,5 @@ iOS·Android 네이티브 앱이 출시됐으므로 RN 코드를 걷어낸다. �
 ## 진행 기록
 - 2026-12-06: PR 1(#208) 완료.
 - 2026-12-06: PR 2 완료. 확인: iOS `make test`·`make build`, Android `make test`·`make build`, `npm run typecheck`, 검수 페이지 재생성 결과 변화 없음.
-  - 손대지 않은 것: `.claude/settings.json`의 `expo@claude-plugins-official` 플러그인(사용자의 로컬 미커밋 변경과 겹쳐서), `LICENSE`(Expo 템플릿 저작권 문구 — 사용자 판단), 사용자 전역 `~/.claude/commands/prebuild.md`.
+- 2026-12-06: 마무리 정리. 이 저장소의 `.claude/settings.json`에서 expo 플러그인 활성화를 뺐고(사용자의 미커밋 SessionStart 훅 변경은 건드리지 않음), `LICENSE` 저작권자를 Expo 템플릿 문구에서 `dwhddnjs`로 고쳤다.
+  - **다른 프로젝트는 여전히 Expo RN을 쓴다** → 전역은 그대로 둔다: `~/.claude/commands/prebuild.md`, expo 플러그인 설치본, Expo CLI·`~/.expo`, Metro·CocoaPods·npm 캐시, Xcode DerivedData, 시뮬레이터 앱. 지운 것은 이 저장소 폴더 안의 RN 생성물(`ios/`·`.expo/`·`expo-env.d.ts`·RN `node_modules`)뿐이다.
