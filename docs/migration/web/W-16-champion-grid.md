@@ -18,10 +18,10 @@ app: I-23, I-29c
 챔피언 선택 그리드를 공용으로 만든다(런치·커스텀 변경이 함께 쓴다).
 
 ## 체크리스트
-- [ ] 초성 검색
-- [ ] 역할 칩(전체 + 6, 재탭 해제)
-- [ ] 4열(모바일)·8열(데스크톱), `localeCompare(locale)` 정렬
-- [ ] 선택 토글 accent 테두리
+- [x] 초성 검색
+- [x] 역할 칩(전체 + 6, 재탭 해제)
+- [x] 4열(모바일)·8열(데스크톱), `localeCompare(locale)` 정렬
+- [x] 선택 토글 accent 테두리
 
 ## 완료 기준
 - [ ] `npm --prefix web run build && npm --prefix web test` 통과
