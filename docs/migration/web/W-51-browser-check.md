@@ -18,7 +18,7 @@ app: I-41
 모든 화면을 직접 돌고 보고서를 쓴다.
 
 ## 체크리스트
-- [ ] Herdr 안 cockpit 브라우저(기본)·Claude in Chrome(조작)·iOS 시뮬레이터 Safari로 전 화면
+- [ ] Claude in Chrome(데스크톱·390 폭, 조작·콘솔)·iOS 시뮬레이터 Safari로 전 화면
 - [ ] `docs/readme/*.png`·시안과 비교, 작은 결함은 바로 고침, 큰 결함은 W-51-0x로
 - [ ] 보고서 `docs/verification/<날짜>-web-parity.md` + Artifact — 테스트한 범위(흐름·뷰포트·브라우저 표)와 사용자가 직접 볼 목록
 
