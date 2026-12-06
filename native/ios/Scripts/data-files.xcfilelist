@@ -1,0 +1,16 @@
+# 앱 번들 Data/로 복사할 JSON (저장소 data/, Android와 공용). 추가하면 data-outputs.xcfilelist도 함께 고친다.
+$(SRCROOT)/../../data/augments.ko.json
+$(SRCROOT)/../../data/augments.en.json
+$(SRCROOT)/../../data/champions.ko.json
+$(SRCROOT)/../../data/champions.en.json
+$(SRCROOT)/../../data/champion-spells.ko.json
+$(SRCROOT)/../../data/champion-spells.en.json
+$(SRCROOT)/../../data/headliners.ko.json
+$(SRCROOT)/../../data/headliners.en.json
+$(SRCROOT)/../../data/items.ko.json
+$(SRCROOT)/../../data/items.en.json
+$(SRCROOT)/../../data/aram-item-ids.json
+$(SRCROOT)/../../data/tierlist.json
+$(SRCROOT)/../../data/tierlist-items.ko.json
+$(SRCROOT)/../../data/tierlist-items.en.json
+$(SRCROOT)/../../data/version.json

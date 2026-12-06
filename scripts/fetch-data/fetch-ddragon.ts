@@ -1,6 +1,6 @@
 /**
  * Fetches champion and item data from Riot Data Dragon for ko_KR and en_US,
- * then writes them to each feature's data/ folder and bumps src/lib/version.json.
+ * then writes them to data/ and bumps data/version.json.
  *
  * Run via: npm run data:refresh — it chains parse-item-stats.mjs and gen-data-check.mjs.
  * DDragon의 raw `stats`(FlatHPPoolMod 등)는 앱이 읽지 않는 키라, 단독 실행하면 반드시 이어서 파싱해야 한다.
@@ -8,12 +8,8 @@
 
 import fs from 'fs';
 import path from 'path';
-import type { Champion } from '../../src/features/champions/types';
-import type { Item } from '../../src/features/items/types';
 
-const SRC = path.resolve(__dirname, '../../src');
-const CHAMPION_DIR = path.join(SRC, 'features/champions/data');
-const ITEM_DIR = path.join(SRC, 'features/items/data');
+const DATA = path.resolve(__dirname, '../../data');
 const LOCALES = ['ko_KR', 'en_US'] as const;
 const LOCALE_SUFFIX: Record<string, string> = { ko_KR: 'ko', en_US: 'en' };
 
@@ -28,7 +24,7 @@ async function getLatestVersion(): Promise<string> {
   return versions[0];
 }
 
-async function fetchChampions(version: string, locale: string): Promise<Champion[]> {
+async function fetchChampions(version: string, locale: string) {
   const data = await fetchJson(
     `https://ddragon.leagueoflegends.com/cdn/${version}/data/${locale}/champion.json`
   );
@@ -44,7 +40,7 @@ async function fetchChampions(version: string, locale: string): Promise<Champion
   }));
 }
 
-async function fetchItems(version: string, locale: string): Promise<Item[]> {
+async function fetchItems(version: string, locale: string) {
   const data = await fetchJson(
     `https://ddragon.leagueoflegends.com/cdn/${version}/data/${locale}/item.json`
   );
@@ -72,7 +68,7 @@ async function main() {
     console.log(`\nFetching champions [${locale}]...`);
     const champions = await fetchChampions(version, locale);
     fs.writeFileSync(
-      path.join(CHAMPION_DIR, `champions.${suffix}.json`),
+      path.join(DATA, `champions.${suffix}.json`),
       JSON.stringify(champions, null, 2)
     );
     console.log(`  → ${champions.length} champions written`);
@@ -80,14 +76,14 @@ async function main() {
     console.log(`Fetching items [${locale}]...`);
     const items = await fetchItems(version, locale);
     fs.writeFileSync(
-      path.join(ITEM_DIR, `items.${suffix}.json`),
+      path.join(DATA, `items.${suffix}.json`),
       JSON.stringify(items, null, 2)
     );
     console.log(`  → ${items.length} items written`);
   }
 
   // patch(게임 패치, 마이페이지 표시)는 손으로 올리는 값이라 덮어쓰지 않고 남긴다.
-  const versionPath = path.join(SRC, 'lib/version.json');
+  const versionPath = path.join(DATA, 'version.json');
   const prev = JSON.parse(fs.readFileSync(versionPath, 'utf8'));
   fs.writeFileSync(
     versionPath,

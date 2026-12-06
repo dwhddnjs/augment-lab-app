@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DATA_DIR = path.resolve(__dirname, '../src/features/items/data');
+const DATA_DIR = path.resolve(__dirname, '../data');
 
 /** description 라벨 → 정규화 키. percent는 비율(40% → 0.4)로 저장. */
 const LABEL_MAP = {

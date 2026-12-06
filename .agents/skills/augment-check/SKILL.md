@@ -1,13 +1,13 @@
 ---
 name: augment-check
-description: "증강 데이터(src/features/augments/data/augments.{ko,en}.json)를 수정·추가·삭제할 때마다 검수 페이지(docs/index.html)를 재생성하는 절차. 증강 아이콘 경로(CDragon Kiwi 폴더) 원칙 포함. 증강 데이터를 건드릴 때 반드시 읽고 따를 것."
+description: "증강 데이터(data/augments.{ko,en}.json)를 수정·추가·삭제할 때마다 검수 페이지(docs/index.html)를 재생성하는 절차. 증강 아이콘 경로(CDragon Kiwi 폴더) 원칙 포함. 증강 데이터를 건드릴 때 반드시 읽고 따를 것."
 version: 1.0.0
 license: MIT
 ---
 
 # 증강 데이터 변경 → 검수 페이지 갱신
 
-`src/features/augments/data/augments.{ko,en}.json`을 **수정·추가·삭제할 때마다** 검수 페이지를 반드시 재생성한다:
+`data/augments.{ko,en}.json`을 **수정·추가·삭제할 때마다** 검수 페이지를 반드시 재생성한다:
 
 ```bash
 node scripts/gen-data-check.mjs   # → docs/index.html
@@ -26,7 +26,37 @@ node scripts/gen-data-check.mjs   # → docs/index.html
   항목의 id 목록이고, 데이터셋별로 키가 나뉜다(지금은 `aram` 하나). 설명을 손볼 때마다 여기에
   id를 추가할 것.
 - 데이터 변경 후 `docs/index.html`도 **함께 커밋**할 것.
-- 새 패치를 반영하면 `src/lib/version.json` 의 `patch`(마이페이지 "패치 버전")도 올릴 것.
+- 새 패치를 반영하면 `data/version.json` 의 `patch`(마이페이지 "패치 버전")도 올릴 것.
+
+## 네이티브 앱(`native/ios`·`native/android`)도 같은 JSON을 쓴다
+
+두 앱은 데이터 파일을 **하나만**(저장소 `data/`) 둔다. iOS는 빌드 단계 "Copy Data JSON"
+(`native/ios/Scripts/copy-data.sh`)이 `data/*.json`을 번들 `Data/`로, Android는 빌드 태스크
+`copyDataJson`(`native/android/app/build.gradle.kts`)이 같은 파일을 `assets/data/`로 복사한다.
+그래서 데이터를 고친 뒤에는 다음 넷을 돌린다:
+
+```bash
+make -C native/ios build       # JSON만 바뀌어도 다시 복사된다(입력 목록 data-files.xcfilelist)
+make -C native/ios test        # AugmentCore 테스트가 저장소 JSON을 그대로 읽어 정합성을 본다
+make -C native/android build   # copyDataJson이 glob 입력이라 JSON만 바뀌어도 다시 복사된다
+make -C native/android test    # core JVM 테스트가 저장소 JSON을 그대로 읽는다(iOS 테스트와 같은 검사)
+```
+
+- **JSON 파일을 새로 만들면** `native/ios/Scripts/data-files.xcfilelist`와 `data-outputs.xcfilelist`에
+  한 줄씩 넣는다. 빠뜨리면 iOS 번들에 안 들어간다. Android는 glob(`data/*.json`)이라 따로 할 일 없다.
+- **테스트가 데이터 검사 역할을 한다.** `GameDataTests.itemPoolKeepsItemOrder`(Android `GameDataTest`도 같은 이름)는
+  `aram-item-ids.json`의 id가 전부 `items.*.json`에 있어야 통과한다 — DDragon이 아이템을 지우거나
+  **id를 바꾸면** 여기서 걸린다.
+- **걸리면 "삭제"로 단정하지 말고 이전·새 DDragon `item.json`을 이름으로 대조한다.** 라이엇은 같은
+  아이템의 id를 바꾸기도 한다(16.16.1 → 16.23.1: 폭풍갈퀴 `3097` → `3095`, 이름·가격·스탯 동일 —
+  16.16.1의 `3095`는 맵 비활성 "과거 아이템"이라 필터에서 빠져 있었다). id가 바뀐 것이면
+  `aram-item-ids.json`의 id를 바꾸고, 저장된 빌드의 옛 id(`itemIds`)도 새 id로 읽히게 해야 한다
+  (안 하면 옛 빌드에서 그 아이템이 사라진다).
+- `CustomDraftTests` 등의 **개수·해시**(`count`·`hash`)는 RN 결과를 박아 둔 스냅샷이다.
+  패치로 풀이 정말 바뀌었으면 `check-augment-data.mjs`의 `EXPECTED`처럼 지우지 말고 갱신하고,
+  바뀐 내용을 검증 기록에 남긴다.
+- 설명 길이 기준이 되는 네이티브 카드는 `native/ios/AugmentLab/UI/Cards/RarityCardFrame.swift`
+  (`TextSpec` — 글자 크기 고정, 글 칸을 넘으면 잘린다)와 Android `ui/cards/RarityCardFrame.kt`다. RN `rarity-card-frame.tsx`는 R-01까지 함께 본다.
 
 ## 모드 구분이 먼저다 — 여기서 틀리면 전부 틀린다
 
@@ -117,10 +147,14 @@ UI 가 아니라 데이터에서 맞춘다 — `rarity-card-frame.tsx` 가 `numb
 - **CDragon 에 컬러 원본이 없으면(흰 `_small` 실루엣뿐) 위키 원본을 앱에 넣는다.**
   - `_small` 은 그레이스케일 흰 실루엣이라 컬러 아이콘들 사이에서 튄다.
   - `tintColor` 로 칠하면 안 된다. iOS 템플릿 렌더링이라 테두리·문양 구분이 사라진다(26.21 에서 시도·폐기).
-  - 위키 `<이름>_mayhem_augment.png`(CDragon `_large` 와 픽셀 동일)를
-    `assets/augments/<CDragon 파일명에서 _small 뺀 것>.png` 로 넣는다.
-  - `src/lib/ddragon.ts` `LOCAL_AUGMENT_ICONS` 에 등록한다. 검수 페이지는 이 표를 읽어 그리므로, 등록을 빠뜨리면 검수 페이지에서도 흰 실루엣으로 보인다.
-  - CDragon 이 `_large` 를 내면 표와 파일을 지운다.
+  - 위키 `<이름>_mayhem_augment.png`(CDragon `_large` 와 픽셀 동일)를 받는다. `<이름>` = CDragon 파일명에서 `_small` 뺀 것(소문자).
+  - **iOS**: `native/ios/AugmentLab/Assets.xcassets/augments-<이름>.imageset/<이름>.png`로 넣고(`Contents.json`은 기존
+    imageset 복사), `AugmentCore/Sources/AugmentCore/Data/CDN.swift`의 `localAugmentNames`에 이름을 추가한다.
+    `CDNTests`가 imageset 목록과 이 표가 같은지 본다. 검수 페이지도 이 표와 imageset을 읽어 그리므로,
+    등록을 빠뜨리면 검수 페이지에서도 흰 실루엣으로 보인다.
+  - **Android도 등록한다**: 같은 png를 `native/android/app/src/main/res/drawable-nodpi/augments_<이름>.png`로
+    넣고(리소스 이름은 소문자·밑줄만), `core/data/Cdn.kt`의 `LOCAL_AUGMENT_NAMES`에 이름을 추가한다(`CdnTest`).
+  - CDragon 이 `_large` 를 내면 표와 파일을 지운다(네이티브 imageset·`localAugmentNames`, Android drawable·`LOCAL_AUGMENT_NAMES` 포함).
 
 - **ARAM Mayhem 증강은 `.../UX/Kiwi/Augments/Icons/...` 폴더 사용**. `Cherry`/`Strawberry`(Arena) 폴더를 쓰지 말 것.
 - CDragon `cherry-augments.json`에서 rarity(`kSilver`/`kGold`/`kPrismatic`)가 데이터와 일치하는 `Kiwi` 항목을 정답으로 삼는다.

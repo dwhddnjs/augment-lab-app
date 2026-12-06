@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AugmentLab">
+
+        <!-- Sentry는 Analytics.start()에서 수동 초기화한다. 자동 초기화는 DSN 없이 돌아 IllegalArgumentException을 던진다(A-07). -->
+        <meta-data android:name="io.sentry.auto-init" android:value="false" />
+
+        <!-- 회전은 코드에서(requestedOrientation): 기본 세로, 드래프트만 가로. configChanges로 Activity 재생성을 막는다.
+             singleTask: 딥링크가 Activity를 새로 쌓지 않고 onNewIntent로 들어온다(A-06a). -->
+        <activity
+            android:name=".app.shell.MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|locale|layoutDirection|density"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="augmentlab" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

@@ -23,7 +23,7 @@ const WRITE = process.argv.includes('--write');
 const SELFTEST = process.argv.includes('--selftest');
 const FILES = ['ko', 'en'].map((l) => ({
   locale: l,
-  file: path.join(root, `src/features/augments/data/augments.${l}.json`),
+  file: path.join(root, `data/augments.${l}.json`),
 }));
 
 function tidy(desc) {

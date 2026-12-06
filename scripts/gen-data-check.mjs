@@ -24,7 +24,7 @@ const readIf = (p) => (fs.existsSync(path.join(root, p)) ? readJson(p) : null);
 
 // ─────────────────────────── 텍스트 정리 ───────────────────────────
 
-/** src/lib/augment-text.ts 의 cleanAugmentDescription 과 같은 규칙. */
+/** 앱의 RichText(AugmentCore/Text/RichText.swift) cleanAugmentDescription 과 같은 규칙. */
 const cleanAugmentDesc = (raw) =>
   String(raw ?? '')
     .replace(/<br\s*\/?>/gi, '\n')
@@ -145,15 +145,17 @@ function mergeAugments(koList, enList, editedIds, extra = () => ({})) {
   });
 }
 
-// 앱의 localAugmentIcon(src/lib/ddragon.ts)과 같은 이미지 — CDN 에 컬러 원본이 없어 앱에 넣어 둔 것.
-// 폴더가 아니라 앱의 LOCAL_AUGMENT_ICONS 표를 읽는다. 폴더만 보면 표 등록 누락·키 오타가 있어도
+// 앱의 CDN.localAugmentIcon 과 같은 이미지 — CDN 에 컬러 원본이 없어 앱에 넣어 둔 것.
+// 폴더가 아니라 앱의 localAugmentNames 표(CDN.swift)를 읽는다. 폴더만 보면 표 등록 누락·키 오타가 있어도
 // 여기선 컬러로 떠서, 앱이 흰 실루엣을 그리는 걸 못 잡는다. 페이지가 파일 하나로 열리도록 data URI 로 심는다.
+const CDN_SWIFT = 'native/ios/AugmentCore/Sources/AugmentCore/Data/CDN.swift';
+const XCASSETS = 'native/ios/AugmentLab/Assets.xcassets';
 const LOCAL_ICONS = new Map(
-  [...fs.readFileSync(path.join(root, 'src/lib/ddragon.ts'), 'utf8')
-    .matchAll(/'([^']+)':\s*require\('@\/assets\/augments\/([^']+)'\)/g)]
-    .map(([, key, file]) => [key, path.join(root, 'assets/augments', file)]),
+  [...(fs.readFileSync(path.join(root, CDN_SWIFT), 'utf8').match(/localAugmentNames[^\[]*\[([^\]]*)\]/)?.[1] ?? '')
+    .matchAll(/"([^"]+)"/g)]
+    .map(([, name]) => [`${name}_small.png`, path.join(root, XCASSETS, `augments-${name}.imageset`, `${name}.png`)]),
 );
-if (LOCAL_ICONS.size === 0) throw new Error('ddragon.ts 에서 LOCAL_AUGMENT_ICONS 표를 못 읽었다');
+if (LOCAL_ICONS.size === 0) throw new Error(`${CDN_SWIFT} 에서 localAugmentNames 표를 못 읽었다`);
 const localIcon = (iconPath) => {
   const f = LOCAL_ICONS.get(iconPath.replace(/.*\//, '').toLowerCase());
   return f ? 'data:image/png;base64,' + fs.readFileSync(f).toString('base64') : null;
@@ -161,8 +163,8 @@ const localIcon = (iconPath) => {
 
 // --- 칼바람 증강 (풀 밖 = 비공개 포함) ---
 const aug = mergeAugments(
-  readJson('src/features/augments/data/augments.ko.json'),
-  readJson('src/features/augments/data/augments.en.json'),
+  readJson('data/augments.ko.json'),
+  readJson('data/augments.en.json'),
   editedSet('aram'),
   (a) => ({
     modes: a.modes ?? [],
@@ -176,9 +178,9 @@ const aug = mergeAugments(
 
 // --- 아이템 (앱 진열 풀만) ---
 // 전체 254개 중 진열 풀 밖 143개는 저장된 빌드를 되살릴 때만 쓰여 카드로 뜨지 않는다.
-const aramIds = new Set(readJson('src/features/items/data/aram-item-ids.json'));
-const itemEn = byId(readJson('src/features/items/data/items.en.json'));
-const items = readJson('src/features/items/data/items.ko.json')
+const aramIds = new Set(readJson('data/aram-item-ids.json'));
+const itemEn = byId(readJson('data/items.en.json'));
+const items = readJson('data/items.ko.json')
   .filter((it) => aramIds.has(it.id))
   .map((it) => {
     const boots = it.tags.includes('Boots');
@@ -223,7 +225,7 @@ const stat = {
 // JSON 파서에게 < 와 < 는 같은 문자라 데이터 의미는 그대로다.
 const embed = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
 
-const DDRAGON_VERSION = readJson('src/lib/version.json').ddragonVersion;
+const DDRAGON_VERSION = readJson('data/version.json').ddragonVersion;
 
 const html = `<!doctype html>
 <html lang="ko">

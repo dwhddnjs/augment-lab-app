@@ -2,13 +2,16 @@
 
 이 파일은 Claude Code(claude.ai/code)가 이 저장소에서 작업할 때 참고하는 가이드입니다.
 
-@AGENTS.md
+네이티브 앱 두 개 — **iOS = SwiftUI(`native/ios`)**, **Android = Kotlin + Jetpack Compose(`native/android`)**. 두 앱은 같은 데이터(`data/`)를 읽고 동작을 똑같이 맞춘다. RN(Expo) 앱은 R-01에서 지웠다(마지막 RN 코드는 태그 `rn-final`).
 
-## 작업별 skill — 시작 전 반드시 읽을 것
+## 작업 ID(`I-xx`·`A-xx`·`R-xx`)
 
-- **UI 작업**(컴포넌트·리스트·폼·컨트롤·시트·메뉴·헤더·라우팅) → `.agents/skills/expo-ui/SKILL.md`. 진짜 네이티브가 hero. universal `@expo/ui` 1순위, 안 될 때만 RN으로 내려간다.
-- **디자인**(색·타이포·간격/반경·리퀴드글라스·이미지/아이콘) → `.agents/skills/design-system/SKILL.md`. 모든 값은 `src/constants/theme.ts` 토큰만. hex·숫자 리터럴 하드코딩 금지.
-- **데이터 변경**(`src/features/augments/data/`·`src/features/items/data/` 의 JSON 수정·추가·삭제) → `.agents/skills/augment-check/SKILL.md`. 변경 때마다 검수 페이지(`docs/index.html`)를 재생성하고 함께 커밋.
+- 사용자가 작업 ID를 말하면 **먼저 `docs/migration/README.md`의 "세션 규칙"만 읽고** 지정된 작업 파일로 시작한다. 진행 상황: `bash docs/migration/status.sh`.
+- 5시간 한도 95% 경고(`.claude/hooks/usage-guard.sh`)를 받으면 새 단계를 시작하지 않는다. 진행 기록 → 커밋 → push 후 멈춘다.
+
+## 데이터 변경 — 시작 전 반드시 읽을 것
+
+`data/`의 JSON을 수정·추가·삭제하면 → `.agents/skills/augment-check/SKILL.md`. 변경 때마다 검수 페이지(`docs/index.html`)를 재생성하고 함께 커밋.
 
 ## 플랜 문서 저장
 
@@ -16,66 +19,77 @@
 
 ## 검증 기록
 
-런타임 동작이 바뀌는 변경(화면·라우팅·플랫폼 분기·네이티브 모듈)은 iOS 시뮬레이터에서 직접 굴려 확인하고, 결과를 `docs/verification/<YYYY-MM-DD>-<주제>.md`에 남길 것. 절차·규칙은 `.agents/skills/verify/SKILL.md`와 `docs/verification/README.md` 참고(`/verify` 로도 실행). 타입체크·lint 통과는 검증이 아니다 — 앱을 띄워 관찰한 것만 기록한다. 스크린샷은 커밋하지 않는다(글로 적고, 보여줄 땐 Artifact).
+런타임 동작이 바뀌는 변경은 시뮬레이터에서 직접 굴려 확인하고, 결과를 `docs/verification/<YYYY-MM-DD>-<주제>.md`에 남길 것. 절차·규칙은 `.agents/skills/verify/SKILL.md`와 `docs/verification/README.md` 참고(`/verify` 로도 실행). 컴파일·테스트 통과는 검증이 아니다 — 앱을 띄워 관찰한 것만 기록한다. 스크린샷은 커밋하지 않는다(글로 적고, 보여줄 땐 Artifact).
 
-## i18n / 로케일 원칙
+## 공통 원칙
 
-글로벌 서비스이므로 **모든 사용자 노출 텍스트는 로케일 분기**. 하드코딩 금지:
-
-- 파일 상단에 `const t = { ko: {...}, en: {...} }` dictionary 정의 → 컴포넌트 안 `const translate = useTranslation(t)` → `translate('key')`. 키 누락 시 `en` 폴백.
-- 데이터(챔피언/아이템/증강 이름)는 `useChampions()` 등 훅이 이미 로케일 분기.
-- `useLocale()`(`src/hooks/use-locale.ts`)이 현재 로케일 반환(`'ko' | 'en'`).
+- **i18n**: 글로벌 서비스이므로 모든 사용자 노출 텍스트는 로케일 분기(`ko`·`en`). 파일 상단 사전에 두고 키 누락 시 en 폴백. 데이터(챔피언·아이템·증강 이름)는 로케일별 JSON에서 이미 분기된다.
+- **디자인 토큰만**: 색·간격·반경·타이포는 토큰(iOS `AugmentLab/Design/`, Android `ui/design/`)만 쓴다. 색·숫자 리터럴 하드코딩 금지.
+- **경계**: 화면(feature)끼리 참조 금지. 공유가 필요하면 공용 UI나 순수 로직(core)으로 올린다.
+- **새 의존성(SPM·Gradle)을 함부로 추가하지 않는다.**
 
 ## 명령어
 
 ```bash
-npm install            # 의존성 설치
-npm start              # Expo 개발 서버 시작
-npm run ios            # iOS 시뮬레이터
-npm run lint           # ESLint
+make -C native/ios build         # 시뮬레이터용 빌드(derivedData = 저장소 루트 .build/ios)
+make -C native/ios test          # AugmentCore 단위 테스트(swift test, Swift Testing)
+make -C native/ios clean         # 빌드 캐시 삭제(워크트리마다 5~7GB)
+
+make -C native/android build     # debug APK
+make -C native/android test      # JVM 단위 테스트(core 로직이 저장소 JSON을 그대로 읽는다)
+make -C native/android release   # 서명 AAB — keystore.properties 필요, 절차는 native/android/RELEASE.md
+
+npm install                      # 데이터 스크립트용(tsx·typescript)만
+npm run data:refresh             # 패치 데이터 갱신 — data/*.json을 고친다
+npm run typecheck                # scripts/ 타입 검사
 ```
 
-테스트 러너 미설정.
+출시 절차: `native/ios/RELEASE.md`, `native/android/RELEASE.md`.
 
-## 아키텍처
+## 데이터 (`data/`)
 
-**Expo SDK 56 / React 19 / React Native 0.85** 기반 **iOS 전용** 앱(Android·웹 미지원). 파일 기반 라우팅(Expo Router v56), `experiments.typedRoutes` + `reactCompiler` 활성.
+두 앱이 함께 읽는 JSON 15개(증강·챔피언·챔피언 스킬·헤드라이너·아이템·티어리스트, `version.json`). `scripts/`가 DDragon·CDragon·통계 API에서 받아 만든다.
 
-Android 지원 코드는 제거했다. `.android.tsx` 파일이나 `Platform.OS === 'android'` 분기를 새로 만들지 말 것. 남아 있는 플랫폼 폴백(`custom-tabs.tsx`, `glass-button-fallback.tsx`)은 Android가 아니라 **iOS 26 미만** 대응이다.
+- iOS: 빌드 단계 "Copy Data JSON"(`Scripts/copy-data.sh`)이 번들 `Data/`로 복사한다. 목록은 `Scripts/data-files.xcfilelist`, 결과는 `data-outputs.xcfilelist` — **JSON 파일을 새로 만들면 둘 다 고친다.** 입력 목록에 있으니 JSON만 바뀌어도 다음 빌드에 다시 복사된다.
+- Android: 빌드 태스크 `copyDataJson`(`app/build.gradle.kts`)이 `data/*.json`을 glob으로 골라 `assets/data/`에 넣는다 — 새 파일도 목록 수정 없이 들어간다.
+- 두 앱의 단위 테스트가 저장소 JSON을 그대로 읽어 정합성을 본다.
 
-### 폴더 구조 — 필수 규칙
+## iOS 아키텍처 (`native/ios`)
 
 ```
-src/
-├── app/                        # Expo Router 라우트만 (얇게 — screens에서 import)
-├── features/                   # 도메인별 응집 모듈
-│   └── <도메인>/
-│       ├── screens/            # 라우트가 렌더하는 화면 단위 (*-screen.tsx)
-│       ├── components/         # 화면을 구성하는 작은 조각 (카드/타일/슬롯/메뉴)
-│       ├── hooks/              # 도메인 훅
-│       ├── data/               # *.ko.json / *.en.json
-│       └── types.ts
-├── components/                 # 도메인 무관 공용 UI (themed/, navigation/, ui/)
-├── hooks/                      # 여러 feature 공유 글로벌 훅 (테마/로케일/색상스킴)
-├── lib/                        # 외부 클라이언트 + 순수 유틸 (ddragon/i18n/hangul/orientation)
-├── constants/theme.ts
-└── styles/global.css
+native/ios/
+├── AugmentCore/      # Swift 패키지 — UI 없는 순수 로직(데이터 모델·칼바람/커스텀 규칙·저장소·백업·이관). 테스트는 Tests/
+├── AugmentLab/       # 앱 타깃(SwiftUI)
+│   ├── App/          # 셸(탭·라우터)·부팅·드래프트 표시
+│   ├── Features/     # 화면 단위
+│   ├── UI/           # 두 개 이상 화면이 쓰는 공용 UI
+│   ├── Design/       # 토큰(Palette·Spacing·Radius 등). 숫자·색 리터럴 대신 이것만 쓴다
+│   ├── Infra/        # 이미지 로딩·분석·설정 저장 연결
+│   ├── Resources/    # 폰트·InfoPlist 번역
+│   └── Assets.xcassets # 앱에 넣는 이미지(증강 로컬 아이콘 augments-*, 헤드라이너 등)
+├── Scripts/          # 빌드 단계 스크립트(copy-data.sh 등)
+└── Config/           # Info.plist
 ```
 
-feature 는 두 종류다 — 이 구분이 아래 경계 규칙의 전제다:
-- **데이터 도메인**(`augments`·`champions`·`headliners`·`items`): 로케일별 JSON + 조회 훅 + 타입. 누구나 읽는다.
-- **화면 도메인**(`aram`·`custom`·`builds`·`tierlist`·`mypage`): 실제 화면. 데이터 도메인을 읽어 쓴다.
+- 최소 iOS 17. iOS 26 미만은 Liquid Glass 대신 폴백 디자인.
+- 번역은 파일 상단 `L10n(ko:en:)` → `L.t(settings.locale)("키")`.
+- 앱은 모듈이 하나라 `private` 타입도 같은 이름의 `internal` 타입과 부딪힌다 — 새 internal 타입 이름엔 기능 접두어를 붙인다.
+- `AugmentCore/Migration/AsyncStorageImport.swift`는 RN 버전 사용자의 데이터를 옮긴다. 아직 업데이트하지 않은 사용자를 위해 남겨 둔다.
 
-경계 규칙:
-1. `src/app/` — 라우트 파일만. UI는 `features/*/screens`에서 import.
-2. `features/<도메인>/` — **screens(화면)와 components(조각)를 분리**. 화면 도메인이 데이터 도메인을 import 하는 건 정상이다(그게 데이터 도메인의 용도). 금지되는 건 **화면 도메인끼리의 참조** — 공유가 필요하면 `components/ui`·`hooks/`·`lib/`로 승격한다.
-3. `src/components/` — 두 개 이상 feature가 쓰는 공용 UI. 데이터 도메인의 **타입**은 import 해도 된다(`RarityCardFrame`이 `Augment`를 그린다). 화면 도메인은 import 하지 않는다.
-4. `src/hooks/` — 여러 feature 공유 글로벌 훅만.
-5. `src/lib/` — 외부 클라이언트 + 순수 유틸(React 훅 아님. `i18n.ts`의 `useTranslation`만 예외).
-6. 공용 UI는 2개 이상 feature에서 쓰일 때 `components/ui`로 승격 — 단 그 UI가 특정 도메인 데이터에 매여 있으면(`ItemFilterBar`가 `FILTERS`를, `ItemStatPanel`이 `ItemStats`를 안다) 원래 feature에 두고 가져다 쓴다.
-7. `src/types/` 폴더 만들지 말 것 — 타입은 사용처(feature)와 동거.
+## Android 아키텍처 (`native/android`)
 
-## 경로 별칭 / React Compiler
+모듈 하나(`:app`). `applicationId = com.porcana`(영구 고정 — 바꾸면 새 앱), 코드 패키지 `namespace = com.augmentlab`. 구조는 iOS와 같은 경계다.
 
-- `@/`→`src/`, `@/assets/`→`assets/`(`tsconfig.json`)
-- React Compiler 자동 실행 — 프로파일링 없이 `useMemo`/`useCallback` 수동 추가 금지. **예외**: `useFocusEffect`(Expo Router)는 `useCallback` 필수.
+```
+native/android/app/src/main/java/com/augmentlab/
+├── core/      # UI 없는 순수 로직(iOS AugmentCore 대응) — 데이터 모델·칼바람/커스텀 규칙·저장소·백업. JVM 테스트는 src/test/
+├── app/       # 셸(탭·라우터)·부팅·드래프트 표시·porcana 잔여 정리(cleanup/)
+├── feature/   # 화면 단위 (iOS Features/ 대응)
+├── ui/        # 공용 UI·디자인 토큰(ui/design — Palette·Spacing·Radius 등, 리터럴 대신 이것만)
+└── infra/     # 이미지(Coil)·분석(PostHog·Sentry)·설정(SharedPreferences) 연결
+```
+
+- 디자인은 iOS 26 미만 폴백 디자인을 기준으로 삼는다.
+- 앱에 넣는 이미지는 `res/drawable-nodpi/`(리소스 이름 규칙 때문에 `<폴더>_<파일>` 밑줄, 예: `augments_bees.png`).
+- 번역은 파일 상단 `L10n(ko = mapOf(…), en = mapOf(…))` → 컴포저블 안 `L.t()("키")`.
+- 의존성 목록은 `gradle/libs.versions.toml`.
