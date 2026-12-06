@@ -19,7 +19,7 @@ app: I-12b
 
 ## 체크리스트
 - [x] 로고 메타(크기 박스)
-- [ ] DetailCardRow(왼쪽 강조선)
+- [x] DetailCardRow(왼쪽 강조선)
 - [ ] Summary·MarkedText·SkillIcon
 
 ## 완료 기준
