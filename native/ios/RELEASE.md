@@ -44,7 +44,7 @@ App Store Connect → 앱 → TestFlight. 처리(보통 10~30분)가 끝나면 �
 ## 6. dSYM을 나중에 올리기
 
 ```sh
-SENTRY_AUTH_TOKEN=<토큰> npx sentry-cli debug-files upload --org aram-augment-lab --project augment-lab-app --include-sources \
+SENTRY_AUTH_TOKEN=<토큰> npx -y @sentry/cli debug-files upload --org aram-augment-lab --project augment-lab-app --include-sources \
   ~/Library/Developer/Xcode/Archives/<날짜>/<아카이브>.xcarchive/dSYMs
 ```
 

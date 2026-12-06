@@ -16,13 +16,13 @@
  * dtodo 는 비공식 내부 API다. 문서·SLA 없고 예고 없이 바뀐다. 그래서 런타임이 아니라
  * 빌드타임에만 때리고, 하단 sanity 가드로 반쯤 죽은 응답이 좋은 JSON을 덮어쓰는 걸 막는다.
  *
- * Run: npx tsx scripts/fetch-data/fetch-tierlist.ts        (전량, 3~5분)
- *      npx tsx scripts/fetch-data/fetch-tierlist.ts 5      (5챔피언 스모크)
+ * Run: node scripts/fetch-data/fetch-tierlist.ts        (전량, 3~5분)
+ *      node scripts/fetch-data/fetch-tierlist.ts 5      (5챔피언 스모크)
  */
 import fs from 'fs';
 import path from 'path';
 
-const OUT_DIR = path.resolve(__dirname, '../../data');
+const OUT_DIR = path.resolve(import.meta.dirname, '../../data');
 
 const DTODO = 'https://data.dtodo.cn/api/client/v1';
 const CDRAGON = 'https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global';
