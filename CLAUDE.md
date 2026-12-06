@@ -2,11 +2,12 @@
 
 이 파일은 Claude Code(claude.ai/code)가 이 저장소에서 작업할 때 참고하는 가이드입니다.
 
-네이티브 앱 두 개 — **iOS = SwiftUI(`native/ios`)**, **Android = Kotlin + Jetpack Compose(`native/android`)**. 두 앱은 같은 데이터(`data/`)를 읽고 동작을 똑같이 맞춘다. RN(Expo) 앱은 R-01에서 지웠다(마지막 RN 코드는 태그 `rn-final`).
+네이티브 앱 두 개 — **iOS = SwiftUI(`native/ios`)**, **Android = Kotlin + Jetpack Compose(`native/android`)** — 와 **웹 = TanStack Start 정적 사이트(`web/`, 제작 중)**. 셋은 같은 데이터(`data/`)를 읽고 동작을 똑같이 맞춘다. RN(Expo) 앱은 R-01에서 지웠다(마지막 RN 코드는 태그 `rn-final`).
 
-## 작업 ID(`I-xx`·`A-xx`·`R-xx`)
+## 작업 ID(`I-xx`·`A-xx`·`R-xx`·`W-xx`)
 
 - 사용자가 작업 ID를 말하면 **먼저 `docs/migration/README.md`의 "세션 규칙"만 읽고** 지정된 작업 파일로 시작한다. 진행 상황: `bash docs/migration/status.sh`.
+- `W-xx`(웹)는 `docs/migration/web/README.md`의 "웹에서 다른 점"도 읽는다(브랜치 `web/<ID>`, npm 명령).
 - 5시간 한도 95% 경고(`.claude/hooks/usage-guard.sh`)를 받으면 새 단계를 시작하지 않는다. 진행 기록 → 커밋 → push 후 멈춘다.
 
 ## 데이터 변경 — 시작 전 반드시 읽을 것
@@ -39,6 +40,12 @@ make -C native/android build     # debug APK
 make -C native/android test      # JVM 단위 테스트(core 로직이 저장소 JSON을 그대로 읽는다)
 make -C native/android release   # 서명 AAB — keystore.properties 필요, 절차는 native/android/RELEASE.md
 
+npm --prefix web ci              # 웹 의존성(처음 한 번). 새 npm 패키지는 W-00에서만 추가
+npm --prefix web run dev         # 웹 개발 서버(:5173)
+npm --prefix web test            # Vitest — core 로직이 저장소 JSON을 그대로 읽는다
+npm --prefix web run build       # 정적 프리렌더 → web/dist/client (Android 에셋을 public/으로 먼저 복사)
+npm --prefix web run e2e         # Playwright — build 뒤, wrangler pages dev(:8788)로 띄워 검사
+
 node scripts/fetch-data/fetch-ddragon.ts    # 패치 데이터 갱신 — data/*.json·검수 페이지를 고친다(Node 22.18+, 설치할 패키지 없음)
 node scripts/fetch-data/fetch-tierlist.ts   # 칼바람 티어리스트 갱신
 ```
@@ -47,11 +54,12 @@ node scripts/fetch-data/fetch-tierlist.ts   # 칼바람 티어리스트 갱신
 
 ## 데이터 (`data/`)
 
-두 앱이 함께 읽는 JSON 15개(증강·챔피언·챔피언 스킬·헤드라이너·아이템·티어리스트, `version.json`). `scripts/`가 DDragon·CDragon·통계 API에서 받아 만든다.
+세 플랫폼이 함께 읽는 JSON 15개(증강·챔피언·챔피언 스킬·헤드라이너·아이템·티어리스트, `version.json`). `scripts/`가 DDragon·CDragon·통계 API에서 받아 만든다.
 
 - iOS: 빌드 단계 "Copy Data JSON"(`Scripts/copy-data.sh`)이 번들 `Data/`로 복사한다. 목록은 `Scripts/data-files.xcfilelist`, 결과는 `data-outputs.xcfilelist` — **JSON 파일을 새로 만들면 둘 다 고친다.** 입력 목록에 있으니 JSON만 바뀌어도 다음 빌드에 다시 복사된다.
 - Android: 빌드 태스크 `copyDataJson`(`app/build.gradle.kts`)이 `data/*.json`을 glob으로 골라 `assets/data/`에 넣는다 — 새 파일도 목록 수정 없이 들어간다.
-- 두 앱의 단위 테스트가 저장소 JSON을 그대로 읽어 정합성을 본다.
+- Web: 빌드 때 별칭 `@data`로 직접 import 한다(로케일별 청크). 복사 없음.
+- 세 플랫폼의 단위 테스트가 저장소 JSON을 그대로 읽어 정합성을 본다.
 
 ## iOS 아키텍처 (`native/ios`)
 
@@ -92,3 +100,24 @@ native/android/app/src/main/java/com/augmentlab/
 - 앱에 넣는 이미지는 `res/drawable-nodpi/`(리소스 이름 규칙 때문에 `<폴더>_<파일>` 밑줄, 예: `augments_bees.png`).
 - 번역은 파일 상단 `L10n(ko = mapOf(…), en = mapOf(…))` → 컴포저블 안 `L.t()("키")`.
 - 의존성 목록은 `gradle/libs.versions.toml`.
+
+## 웹 아키텍처 (`web/`)
+
+TanStack Start(React 19 + Vite) 정적 프리렌더, Cloudflare Pages 배포. 작업 체계·웹 적응·라우트·스텁 계약은 `docs/migration/web/README.md`.
+
+```
+web/src/
+├── routes/    # 파일 라우트 — {-$locale}(/ = ko, /en) 아래. W-00 이후 고정
+├── core/      # UI 없는 순수 로직(AugmentCore 대응) + *.test.ts
+├── app/       # 셸(탭바·상단 바·드래프트 레이아웃)·화면 이동(nav.tsx: useAppNav·AppLink)
+├── features/  # 화면 단위. 피처끼리 import 금지(예외: tierlist/top-tier)
+├── ui/        # 공용 UI
+├── design/    # tokens.css(앱 토큰 1:1)·타이포·Icon. 색·숫자 리터럴 대신 CSS 변수만
+├── infra/     # kv(localStorage 안전 래퍼)·설정·저장·이미지
+└── seo/       # head·JSON-LD·프리렌더 경로
+```
+
+- 공개 페이지(랜딩·홈·티어리스트·증강 도감)는 프리렌더·색인, 앱 화면(드래프트·빌드·마이페이지)은 `ssr:false`·noindex.
+- 데이터는 렌더 전에 `loadGameData(locale)`를 await(로케일 레이아웃·클라이언트 엔트리)하고, 렌더 중엔 `gameData(locale)`로 동기로 읽는다.
+- 저장 키·`.alab` 형식은 앱과 바이트 단위로 같다.
+- 디자인은 iOS 26 근사(Android와 같은 유리 값)를 `backdrop-filter`로 낸다. 시안: Design 아티팩트 "증강연구소 웹 디자인".

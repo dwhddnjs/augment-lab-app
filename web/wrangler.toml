@@ -1,0 +1,4 @@
+# Cloudflare Pages — `npm run preview`(로컬)와 `wrangler pages deploy`가 읽는다
+name = "augmentlab"
+pages_build_output_dir = "dist/client"
+compatibility_date = "2026-12-01"
