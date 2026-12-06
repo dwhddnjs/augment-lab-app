@@ -19,7 +19,7 @@ app: I-25a
 
 ## 체크리스트
 - [ ] AramCard·SkillCard
-- [ ] CardMarks(스티커·마크 문구)
+- [x] CardMarks(스티커·마크 문구)
 - [ ] RerollButton 연결
 
 ## 완료 기준

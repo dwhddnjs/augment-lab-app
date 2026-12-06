@@ -1,0 +1,168 @@
+/* 칼바람 카드 (spec aram.md §4). 카드 폭에 비례하는 크기는 TSX가 인라인으로 준다 */
+
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* 누르는 카드 — 버튼 모양을 지우고 글자는 부모를 따른다 */
+.pick {
+  all: unset;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pick:disabled {
+  cursor: default;
+}
+.pick:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: var(--space-one);
+  border-radius: var(--radius-lg);
+}
+
+/* 카드 + 표식(카드 상자에 겹친다) */
+.frame {
+  position: relative;
+  display: block;
+}
+
+/* ── CardMarks ── */
+.badge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* HEARTSTEEL 얼굴·펜타킬 챔피언 얼굴 — 좌상단 꼭짓점에서 --space-one 밖으로 걸친다 */
+.sticker,
+.portrait {
+  position: absolute;
+  left: calc(-1 * var(--space-one));
+  top: calc(-1 * var(--space-one));
+  border-radius: var(--radius-full);
+  pointer-events: none;
+}
+.sticker {
+  box-sizing: border-box;
+  border: 1px solid;
+  background: var(--hero-card-base) var(--portrait) center / cover no-repeat; /* 256×128 → 높이에 맞추고 가로 가운데 */
+  rotate: 10deg;
+}
+.portrait {
+  outline: 1.5px solid var(--skill-portrait-ring);
+  outline-offset: -1.5px;
+}
+
+.stickerSlot {
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.stickerText {
+  flex-shrink: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.stickerName {
+  font-weight: 700;
+  color: var(--stat-k);
+}
+
+/* ── SkillCard ── */
+.skillCard {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  user-select: none;
+}
+.skillBody {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-four) calc(var(--space-three) + var(--space-half)) 0;
+  text-align: center;
+}
+.emblem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.swirl {
+  position: absolute;
+  inset: 0;
+  background: var(--skill-swirl);
+  mask: var(--swirl) center / contain no-repeat;
+}
+.emblemInner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-half);
+}
+.iconBox {
+  position: relative;
+  display: block;
+  margin-top: var(--space-one);
+}
+.iconFrame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.skillKey {
+  font-size: 9px;
+  line-height: 11px;
+  font-weight: 500;
+  color: var(--skill-key);
+  white-space: nowrap;
+}
+.skillName {
+  max-width: 100%;
+  margin-top: var(--space-one);
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 700;
+  color: var(--hero-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.skillDesc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  margin-top: var(--space-one);
+}
+.skillText {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 8px;
+  line-height: 12px;
+  font-weight: 500;
+  color: var(--skill-body);
+  word-break: keep-all; /* 한글 단어 단위 줄바꿈(RN hangul-word) */
+}
+.pentaLogo {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+}
