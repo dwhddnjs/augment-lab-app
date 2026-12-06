@@ -41,10 +41,10 @@ make -C native/android test      # JVM 단위 테스트(core 로직이 저장소
 make -C native/android release   # 서명 AAB — keystore.properties 필요, 절차는 native/android/RELEASE.md
 
 npm --prefix web ci              # 웹 의존성(처음 한 번). 새 npm 패키지는 W-00에서만 추가
-npm --prefix web run dev         # 웹 개발 서버(:5173)
+npm --prefix web run dev         # 웹 개발 서버 — 포트는 워크트리마다 다름(출력에 주소, web/aliases.ts ports)
 npm --prefix web test            # Vitest — core 로직이 저장소 JSON을 그대로 읽는다
 npm --prefix web run build       # 정적 프리렌더 → web/dist/client (Android 에셋을 public/으로 먼저 복사)
-npm --prefix web run e2e         # Playwright — build 뒤, wrangler pages dev(:8788)로 띄워 검사
+npm --prefix web run e2e         # Playwright — build 뒤, wrangler pages dev(워크트리별 포트)로 띄워 검사
 
 node scripts/fetch-data/fetch-ddragon.ts    # 패치 데이터 갱신 — data/*.json·검수 페이지를 고친다(Node 22.18+, 설치할 패키지 없음)
 node scripts/fetch-data/fetch-tierlist.ts   # 칼바람 티어리스트 갱신

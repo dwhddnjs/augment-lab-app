@@ -197,7 +197,7 @@ make -C native/android build   # Android debug APK (Android Studio로는 native/
 make -C native/android test    # JVM 단위 테스트
 
 npm --prefix web ci            # 웹 의존성 (처음 한 번)
-npm --prefix web run dev       # 웹 개발 서버 http://localhost:5173
+npm --prefix web run dev       # 웹 개발 서버 — 포트는 워크트리마다 다름(출력에 주소)
 npm --prefix web test          # 웹 단위 테스트 (Vitest)
 npm --prefix web run build     # 정적 프리렌더 → web/dist/client
 npm --prefix web run e2e       # Playwright (build 뒤, Cloudflare Pages 로컬 서버로)

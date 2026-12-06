@@ -8,3 +8,7 @@ export const aliases = {
   '@glyphmaps': at('../native/android/app/src/main/assets/glyphmaps'),
 }
 export const repoRoot = at('..')
+
+// 워크트리마다 다른 포트 — 병렬 세션이 남의 dev·preview 서버에 붙지 않게(같은 폴더면 늘 같은 포트)
+const slot = [...repoRoot].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 97, 0)
+export const ports = { dev: 5173 + slot, e2e: 8788 + slot }
