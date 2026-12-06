@@ -21,7 +21,7 @@ app: I-03
 - [x] `theme:v1`(기본 dark)·`locale:v1` 읽기·쓰기 + 외부 스토어 훅(`useSyncExternalStore`)
 - [x] 부트 스크립트(스텁 채움) — 첫 페인트 전에 `data-theme` 결정, 시스템 테마 따라가기
 - [x] 로케일은 경로가 이긴다. 저장값으로 자동 리다이렉트하지 않는다. 언어를 바꾸면 경로를 옮긴다
-- [ ] `L10n({ko, en})` → `L.t(locale)("키")`, 키 누락 시 en 폴백 + 테스트
+- [x] `L10n({ko, en})` → `L.t(locale)("키")`, 키 누락 시 en 폴백 + 테스트
 
 ## 완료 기준
 - [ ] `npm --prefix web run build && npm --prefix web test` 통과
