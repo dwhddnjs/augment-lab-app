@@ -1,7 +1,7 @@
 #!/bin/sh
 # Release 빌드(아카이브)의 dSYM을 Sentry에 올린다 — 크래시가 심볼과 함께 찍히게 (spec app-shell §7).
-# 토큰: SENTRY_AUTH_TOKEN 환경변수(EAS production 환경과 같은 값). 없으면 경고만 내고 빌드는 통과시킨다.
-# 끄기: SENTRY_DISABLE_AUTO_UPLOAD=true (RN eas.json preview와 같은 스위치)
+# 토큰: SENTRY_AUTH_TOKEN 환경변수. 없으면 경고만 내고 빌드는 통과시킨다.
+# 끄기: SENTRY_DISABLE_AUTO_UPLOAD=true
 set -eu
 [ "${CONFIGURATION}" = "Release" ] || exit 0
 if [ "${SENTRY_DISABLE_AUTO_UPLOAD:-false}" = "true" ]; then

@@ -23,9 +23,10 @@ struct CDNTests {
     }
 
     @Test func localIconsCoverBundledAssets() throws {
-        let dir = RepoData.root.appendingPathComponent("assets/augments")
+        let dir = RepoData.root.appendingPathComponent("native/ios/AugmentLab/Assets.xcassets")
         let bundled = try FileManager.default.contentsOfDirectory(atPath: dir.path)
-            .filter { $0.hasSuffix(".png") }.map { String($0.dropLast(4)) }
+            .filter { $0.hasPrefix("augments-") && $0.hasSuffix(".imageset") }
+            .map { String($0.dropFirst("augments-".count).dropLast(".imageset".count)) }
         #expect(Set(bundled) == CDN.localAugmentNames)
     }
 

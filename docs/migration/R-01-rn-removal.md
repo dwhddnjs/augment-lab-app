@@ -2,7 +2,7 @@
 id: R-01
 title: RN(Expo) 제거
 wave: 마무리
-status: todo
+status: done
 depends: I-44, A-44, A-45
 owns: (직렬 — 저장소 전체)
 spec: -
@@ -24,14 +24,16 @@ iOS·Android 네이티브 앱이 출시됐으므로 RN 코드를 걷어낸다. �
 - [x] 확인: iOS `make test`(95개)·`make build` 후 번들 `Data/` 15개가 `data/`와 바이트 동일, Android 테스트 122개·APK `assets/data/` 15개, 검수 페이지 재생성 결과 변화 없음
 
 ### PR 2 — RN 삭제
-- [ ] 삭제 직전 커밋에 태그 `rn-final`
-- [ ] `src/`, RN 전용 `assets/`, Expo·Metro·ESLint·EAS 설정, RN 의존성, RN 로직을 import 하던 `scripts/check-*`
-- [ ] RN에 기대던 남은 연결 끊기: 검수 페이지·`CDNTests`의 로컬 증강 아이콘 표, `fetch-*`의 타입 import
-- [ ] 스킬·문서: expo-ui·design-system 스킬 삭제, verify 스킬 네이티브 빌드로, AGENTS.md 삭제, CLAUDE.md·README 네이티브 기준으로
+- [x] 삭제 직전 커밋에 태그 `rn-final` (794ea9a — RN이 그대로 빌드되는 마지막 dev)
+- [x] `src/`, RN 전용 `assets/`(store만 남김), Expo·Metro·ESLint·EAS 설정, RN 의존성, RN 로직을 import 하던 `scripts/check-*`(네이티브 단위 테스트가 대신한다)
+- [x] RN에 기대던 남은 연결 끊기: 검수 페이지·`CDNTests`가 로컬 증강 아이콘을 iOS `CDN.swift`·`Assets.xcassets`에서 읽는다, `fetch-*`의 타입 import 제거, `package.json`은 데이터 스크립트용(tsx·typescript)만
+- [x] 스킬·문서: expo-ui·design-system 스킬 삭제, verify 스킬 네이티브 빌드로, AGENTS.md 삭제, CLAUDE.md·README 네이티브 기준으로
 
 ## 남기는 것
 - **네이티브 앱 안의 RN → 네이티브 데이터 이관 코드**(iOS `AsyncStorageImport`, Android porcana 정리). 아직 업데이트하지 않은 사용자를 위한 것이라 RN 소스 제거와 무관하다.
 - `docs/migration/spec/`·네이티브 코드 주석의 "RN `src/…`" 출처 표기 — 태그 `rn-final`에서 찾는다.
 
 ## 진행 기록
-- 2026-12-06: PR 1 완료.
+- 2026-12-06: PR 1(#208) 완료.
+- 2026-12-06: PR 2 완료. 확인: iOS `make test`·`make build`, Android `make test`·`make build`, `npm run typecheck`, 검수 페이지 재생성 결과 변화 없음.
+  - 손대지 않은 것: `.claude/settings.json`의 `expo@claude-plugins-official` 플러그인(사용자의 로컬 미커밋 변경과 겹쳐서), `LICENSE`(Expo 템플릿 저작권 문구 — 사용자 판단), 사용자 전역 `~/.claude/commands/prebuild.md`.

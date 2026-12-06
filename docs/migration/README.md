@@ -1,6 +1,9 @@
 # 네이티브 마이그레이션 — 큰 틀과 세션 규칙
 
 RN(Expo)을 걷어내고 **iOS = SwiftUI → Android = Kotlin + Jetpack Compose** 순서로 다시 만든다.
+
+> **RN은 R-01에서 지웠다.** 작업 파일의 `rn:`·`spec/`·네이티브 주석에 적힌 RN 경로(`src/…`)는 태그 `rn-final`에서 본다:
+> `git show rn-final:src/lib/ddragon.ts`. RN 함수를 실행해야 하면 `git worktree add <임시 폴더> rn-final` 후 그 안에서 `npm install`.
 Android는 Google Play의 기존 앱 porcana(`com.porcana`) 리스팅을 바꿔치기해서 낸다(`porcana-to-augmentlab.md`).
 결정 배경 전체: `docs/plans/2026-11-26-네이티브-마이그레이션-작업체계.md`
 
