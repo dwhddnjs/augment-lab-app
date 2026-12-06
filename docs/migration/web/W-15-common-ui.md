@@ -19,8 +19,8 @@ app: I-15
 
 ## 체크리스트
 - [x] MoreLink·SettingsRow·TierMark·Segmented·SearchField·Pill
-- [ ] Drawer·Sheet(`<dialog>`, Esc 닫기, 포커스 가두기)·EmptyState
-- [ ] ConfirmDialog·Toast(알림) — `alert/confirm` 금지
+- [x] Drawer·Sheet(`<dialog>`, Esc 닫기, 포커스 가두기)·EmptyState
+- [x] ConfirmDialog·Toast(알림) — `alert/confirm` 금지
 
 ## 완료 기준
 - [ ] `npm --prefix web run build && npm --prefix web test` 통과

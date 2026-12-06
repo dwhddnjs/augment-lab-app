@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { renderToString } from 'react-dom/server'
 import { expect, test } from 'vitest'
 import { EmptyState, MoreLink, Pill, SearchField, Segmented, SettingsRow, SettingsSection, TierMark } from './Common.tsx'
+import { ConfirmDialog, Drawer, Sheet } from './Modal.tsx'
 import { DRAWER_SPRING, springEasing } from './spring.ts'
 
 const css = readFileSync(new URL('./common.module.css', import.meta.url), 'utf8')
@@ -76,4 +77,14 @@ test('springEasing: 0에서 1로 끝나고, 과감쇠 서랍은 넘치지 않는
   // 부족 감쇠는 살짝 넘친다
   const bouncy = springEasing({ stiffness: 400, damping: 10 })
   expect(Math.max(...[...bouncy.easing.matchAll(/([\d.]+) [\d.]+%/g)].map((m) => Number(m[1])))).toBeGreaterThan(1)
+})
+
+test('Drawer·Sheet·ConfirmDialog: 서버 렌더엔 아무것도 없다(클라이언트에서 body로 옮겨 연다)', () => {
+  expect(renderToString(<Drawer open onClose={() => {}} aria-label="픽 현황">x</Drawer>)).toBe('')
+  expect(renderToString(<Sheet open onClose={() => {}}>x</Sheet>)).toBe('')
+  expect(renderToString(<ConfirmDialog open title="나갈까요?" confirmLabel="나가기" onConfirm={() => {}} />)).toBe('')
+  const modal = readFileSync(new URL('./modal.module.css', import.meta.url), 'utf8')
+  expect(modal).toMatch(/\.drawerPanel \{[^}]*width: min\(340px, 38vw\)/)
+  expect(modal).toMatch(/\.alertPanel \{[^}]*width: min\(320px/)
+  expect(modal).toMatch(/:global\(html\):has\(\.dialog\[open\]\) \{\s*overflow: hidden/)
 })
