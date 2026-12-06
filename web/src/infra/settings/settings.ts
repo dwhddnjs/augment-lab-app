@@ -1,7 +1,8 @@
 // 테마·로케일 설정 저장(storage.md §5). kv 위의 외부 스토어 + useSyncExternalStore.
 // 로케일은 경로가 정한다(app/nav의 useLocale). 여기 locale:v1은 앱과 맞춘 저장값일 뿐 리다이렉트에 쓰지 않는다.
 import { useSyncExternalStore } from 'react'
-import { toLocale, type Locale } from '../../core/data/locale.ts'
+import { useNavigate } from '@tanstack/react-router'
+import { localeParam, toLocale, type Locale } from '../../core/data/locale.ts'
 import { LOCALE_KEY, THEME_KEY, parseTheme, resolveTheme, type ThemePreference } from '../../core/settings/theme.ts'
 import { kv as defaultKv, type Kv, type KvResult } from '../kv.ts'
 
@@ -69,4 +70,20 @@ const serverTheme = (): ThemePreference => 'dark'
 export function useThemePreference() {
   const preference = useSyncExternalStore(themeSetting.subscribe, themeSetting.get, serverTheme)
   return { preference, setPreference: setThemePreference }
+}
+
+/** 같은 화면의 다른 로케일 경로(/x ↔ /en/x, 검색·해시 유지) — navigate()·buildLocation()에 그대로 넘긴다 */
+export const localeSwitch = (next: Locale) =>
+  ({ to: '.', params: (prev: { locale?: string }) => ({ ...prev, locale: localeParam(next) }), search: true, hash: true, replace: true }) as const
+
+/**
+ * 언어 바꾸기 — locale:v1에 저장하고 경로를 옮긴다.
+ * 로케일은 경로가 이긴다: 저장값으로 자동 리다이렉트하지 않는다. 지금 로케일은 app/nav의 useLocale()로 읽는다.
+ */
+export function useSetLocale() {
+  const navigate = useNavigate()
+  return (next: Locale) => {
+    localeSetting.set(next)
+    return navigate(localeSwitch(next))
+  }
 }
