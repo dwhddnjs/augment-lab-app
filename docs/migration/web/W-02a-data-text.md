@@ -23,7 +23,7 @@ app: I-02a, I-02b
 - [x] DDragon·CDragon URL과 폴백 체인(data.md §3)
 - [x] `cleanAugmentDescription`·헤드라이너 마크업·치환자(data.md §4) + 골든 테스트
 - [x] 초성 검색 `matchName`(data.md §5) + 골든 테스트
-- [ ] 저장소 `data/` JSON 정합성 테스트(네이티브 테스트와 같은 검사)
+- [x] 저장소 `data/` JSON 정합성 테스트(네이티브 테스트와 같은 검사)
 
 ## 완료 기준
 - [ ] `npm --prefix web run build && npm --prefix web test` 통과
