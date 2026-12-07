@@ -13,6 +13,8 @@
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: none;
+  box-sizing: border-box;
+  padding: var(--space-two);
   border: 1px solid var(--border-subtle);
 }
 .scroll::-webkit-scrollbar {
@@ -24,7 +26,7 @@
 }
 .empty {
   margin: 0;
-  padding-top: var(--space-six);
+  padding-top: calc(var(--space-six) - var(--space-two));
   color: var(--text-tertiary);
   text-align: center;
 }
@@ -33,14 +35,12 @@
   display: grid;
   gap: var(--space-two);
   align-items: start;
-  padding: var(--space-two);
 }
 /* 아이템 칸 48 이상(앱 8열 ≈ 50) */
 .items {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
   gap: var(--space-one);
-  padding: var(--space-two);
 }
 
 /* 셀 = 클릭 담기 + 180ms 누름 드래그 손잡이. 길게 눌러도 글자 선택·이미지 끌기·iOS 콜아웃이 끼지 않게 */
@@ -193,7 +193,9 @@
     font-size: 13px;
     line-height: 16px;
   }
+  /* 칩 줄과 그리드 왼쪽 끝을 맞춘다 — 좌우 여백은 화면(W-29d)이 준다 */
   .scroll {
+    padding-inline: 0;
     border: 0;
   }
 }

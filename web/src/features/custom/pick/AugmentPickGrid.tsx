@@ -16,16 +16,15 @@ const L = L10n({
   en: { all: 'All', silver: 'Silver', gold: 'Gold', prismatic: 'Prism', empty: 'No results', tiers: 'Augment tiers', add: 'Add' },
 })
 
-/** 그리드 안쪽 여백·카드 간격 = --space-two */
-const PAD = 8
+/** 카드 간격 = --space-two. 그리드 안쪽 여백(같은 8, 폰 세로는 좌우 0)은 CSS가 주고 여기는 내용 폭만 받는다 */
 const GAP = 8
 /** 이 폭보다 좁으면 2열(폰 세로) */
 const TWO_COLUMNS_BELOW = 400
 
 /** 카드 한 장 폭 — 내리지 않는다(버린 소수가 열 수만큼 쌓여 오른쪽 여백만 넓어진다) */
-export function pickCardWidth(gridWidth: number): { columns: number; width: number } {
-  const columns = gridWidth < TWO_COLUMNS_BELOW ? 2 : 3
-  return { columns, width: Math.max(72, (gridWidth - PAD * 2 - GAP * (columns - 1)) / columns) }
+export function pickCardWidth(contentWidth: number): { columns: number; width: number } {
+  const columns = contentWidth < TWO_COLUMNS_BELOW ? 2 : 3
+  return { columns, width: Math.max(72, (contentWidth - GAP * (columns - 1)) / columns) }
 }
 
 export type AugmentPickGridProps = {
@@ -44,7 +43,8 @@ export function AugmentPickGrid({ draft, drag, onChange }: AugmentPickGridProps)
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
-    const ro = new ResizeObserver(() => setGridWidth(el.clientWidth))
+    // contentRect = 안쪽 여백을 뺀 폭
+    const ro = new ResizeObserver(([e]) => setGridWidth(e!.contentRect.width))
     ro.observe(el)
     return () => ro.disconnect()
   }, [])

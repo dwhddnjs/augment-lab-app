@@ -65,7 +65,7 @@ test('pointercancel = 놓은 위치 없음, 다음 누름은 삼킬 click을 지
 })
 
 test('카드 폭: 폰 세로 2열, 그 외 3열, 소수 그대로', () => {
-  expect(pickCardWidth(358)).toEqual({ columns: 2, width: (358 - 16 - 8) / 2 })
-  expect(pickCardWidth(454)).toEqual({ columns: 3, width: (454 - 16 - 16) / 3 })
+  expect(pickCardWidth(358)).toEqual({ columns: 2, width: (358 - 8) / 2 })
+  expect(pickCardWidth(438)).toEqual({ columns: 3, width: (438 - 16) / 3 })
   expect(pickCardWidth(100).width).toBe(72)
 })
