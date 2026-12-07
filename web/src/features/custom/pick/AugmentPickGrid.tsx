@@ -1,6 +1,6 @@
 // 커스텀 왼쪽 — 티어 레일 + 증강 카드 그리드 (앱 Features/Custom/Pick/AugmentPickGrid, RN augment-pick-grid.tsx). spec custom.md §2.
 // 카드를 클릭하면 담기고, 180ms 눌러 패널로 끌어도 담긴다(PickDrag). 담긴 카드는 눌러 앉히고 ✓, 다시 담기지 않는다.
-// 열: 가로·데스크톱 = 168 이상으로 폭을 채우는 만큼(최소 3열), 폰 세로(그리드 폭 < 400) 2열(시안 m-Custom). 레일은 폰 세로에서 가로 칩(ItemFilterBar와 같은 규칙).
+// 열: 가로·데스크톱 = 148 이상으로 폭을 채우는 만큼(최소 3열), 폰 세로(그리드 폭 < 400) 2열(시안 m-Custom). 레일은 폰 세로에서 가로 칩(ItemFilterBar와 같은 규칙).
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useLocale } from '../../../app/nav.tsx'
 import type { CustomDraft } from '../../../core/custom/draft.ts'
@@ -20,8 +20,9 @@ const L = L10n({
 const GAP = 8
 /** 이 폭보다 좁으면 2열(폰 세로) */
 const TWO_COLUMNS_BELOW = 400
-/** 넓은 화면에서 카드 한 장의 최소 폭 — 폭이 늘면 카드를 키우지 않고 열을 늘린다(웹 그리드 auto-fill) */
-const MIN_CARD = 168
+/** 넓은 화면에서 카드 한 장의 최소 폭 — 폭이 늘면 카드를 키우지 않고 열을 늘린다(웹 그리드 auto-fill).
+ *  168이면 데스크톱에서 카드 4장이 그리드를 꽉 채워 한 장이 너무 컸다 → 148(5열, 한 장 ≈ 160) */
+const MIN_CARD = 148
 
 /** 카드 한 장 폭 — 내리지 않는다(버린 소수가 열 수만큼 쌓여 오른쪽 여백만 넓어진다) */
 export function pickCardWidth(contentWidth: number): { columns: number; width: number } {

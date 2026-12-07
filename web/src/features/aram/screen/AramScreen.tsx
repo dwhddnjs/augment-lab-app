@@ -40,8 +40,8 @@ const WIDE_MIN = { w: 1100, h: 600 }
 const ASIDE_WIDTH = 340
 /** 데스크톱 카드 폭 상한 — 더 키우면 한 번에 훑어보기 어렵고 화면이 카드로만 찬다 */
 const CARD_MAX_WIDTH = 272
-/** 데스크톱 카드 사이(CSS .wideRow gap과 같은 값) — 넓은 화면에선 장마다 떨어져 보이게 앱(24)보다 넓게 */
-const WIDE_CARD_GAP = 48
+/** 데스크톱 카드 사이(CSS .wideRow gap과 같은 값) — 넓은 화면에선 장마다 떨어져 보이게 앱(24)보다 넓게(48도 붙어 보였다) */
+const WIDE_CARD_GAP = 64
 
 /** 주소의 챔피언(id 또는 소문자 slug) → 데이터의 id. 모르면 undefined */
 export function resolveChampionId(ids: Iterable<string>, raw: string | undefined): string | undefined {

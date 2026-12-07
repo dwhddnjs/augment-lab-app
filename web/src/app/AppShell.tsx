@@ -3,7 +3,7 @@
 // - 드래프트 3화면: 풀스크린·스크롤 잠금, 드래프트 밖으로 가는 이동은 나가기 확인(useBlocker). 드래프트 사이·저장 뒤 빌드 상세는 그냥 보낸다.
 // - 랜딩(/)·빌드 상세(/build)는 탭바 없음(랜딩은 자체 모바일 머리, 앱의 빌드 상세는 탭바를 덮는다). /404·없는 주소는 아무것도 없음(404.html과 notFound 화면이 같게).
 import { Outlet, useBlocker, useLocation, useMatch, useRouter } from '@tanstack/react-router'
-import type { CSSProperties, MouseEvent, ReactNode } from 'react'
+import { type CSSProperties, type MouseEvent, type ReactNode, useEffect } from 'react'
 import type { Locale } from '../core/data/locale.ts'
 import { L10n } from '../core/settings/l10n.ts'
 import { Icon } from '../design/Icon.tsx'
@@ -102,8 +102,7 @@ export function AppShell() {
   if (kind === 'bare') return <Outlet />
   return (
     <div className={s.shell} data-tabs={kind === 'tabs' ? '' : undefined}>
-      {/* 랜딩은 아래로 읽는 긴 페이지 — 내려가면 상단 바를 치우고 올리면 다시 내린다 */}
-      <TopBar hideOnScroll={route === '/'} />
+      <TopBar />
       <Outlet />
       {kind === 'tabs' && <TabBar tab={tabOf(route)} />}
     </div>
@@ -141,8 +140,14 @@ function DraftLayout({ route }: { route: string }) {
 
 const LOCALE_LABEL: Record<Locale, string> = { ko: 'KO', en: 'EN' }
 
-function TopBar({ hideOnScroll }: { hideOnScroll: boolean }) {
-  const hidden = useHideOnScroll(hideOnScroll)
+function TopBar() {
+  // 모든 페이지 — 내려가면 상단 바를 치워 본문을 넓히고, 조금이라도 올리면 다시 내린다
+  const hidden = useHideOnScroll()
+  // 바 밑에 붙어 다니는 sticky 요소(도감 상세 카드)가 바를 따라 올라가도록 <html>에 알린다
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-topbar-hidden', hidden)
+    return () => document.documentElement.removeAttribute('data-topbar-hidden')
+  }, [hidden])
   const locale = useLocale()
   const t = L.t(locale)
   const setLocale = useSetLocale()

@@ -68,6 +68,6 @@ test('카드 폭: 폰 세로 2열, 그 외 3열, 소수 그대로', () => {
   expect(pickCardWidth(358)).toEqual({ columns: 2, width: (358 - 8) / 2 })
   expect(pickCardWidth(438)).toEqual({ columns: 3, width: (438 - 16) / 3 })
   expect(pickCardWidth(100).width).toBe(72)
-  expect(pickCardWidth(800).columns).toBe(4) // 넓으면 카드를 키우지 않고 열을 늘린다
-  expect(pickCardWidth(1100).columns).toBe(6)
+  expect(pickCardWidth(800).columns).toBe(5) // 넓으면 카드를 키우지 않고 열을 늘린다
+  expect(pickCardWidth(1100).columns).toBe(7)
 })

@@ -276,7 +276,7 @@
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  gap: calc(var(--space-five) + var(--space-three)); /* WIDE_CARD_GAP */
+  gap: var(--space-six); /* WIDE_CARD_GAP */
 }
 .keyHint {
   margin: 0;
@@ -288,6 +288,6 @@
   box-sizing: border-box;
   overflow-y: auto;
   scrollbar-width: none;
+  /* 바탕은 화면과 같은 색 — raised로 칠하면 패널이 튀고 안의 raised 칸(스탯·헤드라이너)이 바탕에 묻힌다. 경계는 선 하나 */
   border-left: 1px solid var(--border-subtle);
-  background: var(--surface-raised);
 }

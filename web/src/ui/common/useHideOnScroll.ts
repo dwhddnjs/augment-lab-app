@@ -5,7 +5,7 @@ const TOP_ZONE = 80
 /** 이만큼 넘게 움직여야 방향으로 본다(트랙패드 떨림·관성 끝 무시) */
 const JITTER = 6
 
-/** 아래로 스크롤하면 true(숨김), 위로 스크롤하거나 맨 위 근처면 false — 랜딩 머리에 쓴다. enabled가 false면 늘 false */
+/** 아래로 스크롤하면 true(숨김), 위로 스크롤하거나 맨 위 근처면 false — 데스크톱 상단 바·랜딩 모바일 머리에 쓴다. enabled가 false면 늘 false */
 export function useHideOnScroll(enabled = true): boolean {
   const [hidden, setHidden] = useState(false)
   useEffect(() => {

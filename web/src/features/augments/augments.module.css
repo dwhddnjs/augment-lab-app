@@ -174,10 +174,19 @@
     align-items: flex-start;
     gap: var(--space-five);
   }
-  /* 카드는 스크롤해도 왼쪽에 남는다(상단 바 밑 24) */
+  /* 카드는 스크롤해도 왼쪽에 남는다(상단 바 밑 24). 바가 숨으면 화면 위 24로 — 바와 같은 시간·곡선으로 따라 올라간다 */
   .detailCard {
     position: sticky;
     top: calc(var(--space-three) + 64px + var(--space-four));
+    transition: top 280ms cubic-bezier(0.215, 0.61, 0.355, 1);
+  }
+  :global(html[data-topbar-hidden]) .detailCard {
+    top: var(--space-four);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .detailCard {
+      transition: none;
+    }
   }
   .detailText {
     flex: 1;

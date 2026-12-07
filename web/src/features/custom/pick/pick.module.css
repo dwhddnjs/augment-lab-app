@@ -200,6 +200,53 @@
   }
 }
 
+/* ── 데스크톱(≥1100×600): 티어 레일도 아이콘 + 이름 168 사이드바(ItemFilterBar와 같은 모양, 헤더 토글로 맞바뀐다) ── */
+@media (min-width: 1100px) and (min-height: 600px) {
+  .rail {
+    width: 168px;
+    align-items: stretch;
+    gap: var(--space-half);
+    padding: var(--space-two) var(--space-two) var(--space-three);
+  }
+  .tier {
+    flex-direction: row;
+    gap: var(--space-double);
+    height: 40px;
+    padding: 0 var(--space-double);
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+  .tier::before {
+    content: none;
+  }
+  .tier:hover {
+    background: var(--surface-raised);
+    color: var(--text-primary);
+  }
+  /* 활성: 채움 — 글자색은 등급 고유색(인라인), 전체만 accent */
+  .tier[aria-pressed='true'] {
+    background: var(--surface-raised);
+  }
+  .tier[aria-pressed='true']:not([style]) {
+    background: var(--accent-subtle);
+    color: var(--accent);
+  }
+  .tierLabel {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .dot {
+    display: none;
+  }
+  /* 그리드를 상자로 두르지 않는다 — 레일과의 경계선만 */
+  .scroll {
+    padding: var(--space-two) var(--space-three);
+    border: 0;
+    border-left: 1px solid var(--border-subtle);
+  }
+}
+
 /* ── 고스트: 64 정사각, 손가락 − 32, 0.9·1.05배. 표시/숨김 즉시. body 포털이라 fixed 0,0 기준 ── */
 .ghost {
   position: fixed;
