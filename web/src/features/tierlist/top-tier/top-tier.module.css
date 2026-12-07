@@ -1,0 +1,51 @@
+/* 제목(heading 크기·heavy) + MoreLink, 아래 12 · 아바타 56 원(S티어색 테두리 2) · 칸 폭 56+8 · 칸 사이 4 */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-double);
+}
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.title {
+  margin: 0;
+  color: var(--text-primary);
+  font-weight: 800;
+}
+.row {
+  display: flex;
+  gap: var(--space-one);
+  margin: 0 calc(-1 * var(--space-three));
+  padding: 0 var(--space-three);
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--space-one) + var(--space-half));
+  width: calc(56px + var(--space-two));
+  color: inherit;
+  text-decoration: none;
+}
+.item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+}
+.avatar {
+  box-sizing: border-box;
+  border: 2px solid var(--tier-s);
+  border-radius: var(--radius-full);
+}
+.name {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-secondary);
+}
