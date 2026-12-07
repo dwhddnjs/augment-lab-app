@@ -9,8 +9,8 @@ function watchErrors(page: Page): string[] {
 }
 
 const PAGES: Array<[path: string, lang: string, h1: string]> = [
-  ['/', 'ko', '증강 연구소'],
-  ['/en', 'en', '증강 연구소'],
+  ['/', 'ko', '증강 4번, 아이템 6칸.게임 전에 미리 굴려 보세요.'], // W-40: 스텁 h1 → 랜딩 헤드라인(<br>은 textContent에 안 남는다)
+  ['/en', 'en', '4 augments, 6 item slots.Roll your build before the game.'],
   ['/home', 'ko', '메인'],
   ['/tierlist', 'ko', '티어리스트'],
   ['/en/tierlist', 'en', 'Tier List'], // W-30: 스텁 시절 한국어 고정이던 기대값을 로케일 제목으로
