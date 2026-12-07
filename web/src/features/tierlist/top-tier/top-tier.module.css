@@ -12,7 +12,7 @@
 .title {
   margin: 0;
   color: var(--text-primary);
-  font: 800 20px/28px var(--font-sans);
+  font-weight: 800;
 }
 .row {
   display: flex;

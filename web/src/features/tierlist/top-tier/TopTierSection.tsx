@@ -25,7 +25,7 @@ export function TopTierSection() {
   return (
     <section className={s.section} aria-labelledby="top-tier-title">
       <div className={s.head}>
-        <h2 id="top-tier-title" className={s.title}>
+        <h2 id="top-tier-title" className={`t-heading ${s.title}`}>
           {t('title')}
         </h2>
         <MoreLink label={t('more')} onClick={() => void nav.go('/tierlist')} />
