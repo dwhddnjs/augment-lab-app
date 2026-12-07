@@ -2,6 +2,7 @@
 .page {
   --bar-h: 56px;
   position: relative;
+  display: flow-root; /* 시트의 margin-top이 페이지 밖으로 새지 않게 */
   min-height: 100dvh;
   background: var(--surface-base);
 }
@@ -116,6 +117,7 @@
   gap: var(--space-three);
 }
 .championIcon {
+  --icon: 64px;
   flex: none;
   box-sizing: border-box;
   border: 1.5px solid var(--accent);
@@ -226,7 +228,7 @@
   color: var(--text-secondary);
 }
 
-/* ── 데스크톱 ── 셸 상단 바 아래 배너 360(접힘 없음), 머리가 배너에 96 겹치고 본문 2열(1.25 : 1, 간격 40) */
+/* ── 데스크톱 ── 셸 상단 바 아래 배너 380(접힘 없음), 머리가 배너 아래쪽에 겹치고 본문 2열(1.25 : 1, 간격 40) */
 @media (min-width: 768px) and (not ((orientation: landscape) and (max-height: 500px))) {
   .page {
     min-height: 0;
@@ -234,7 +236,7 @@
   }
   .banner {
     position: absolute;
-    height: 360px;
+    height: 380px;
   }
   .bar {
     position: absolute;
@@ -254,15 +256,14 @@
   .sheet {
     max-width: 1200px;
     min-height: 0;
-    margin: 264px auto 0;
+    margin: 320px auto 0; /* 머리(104)가 배너 아래 60에 걸친다 — 그라데이션 짙은 구간 */
     padding: 0 var(--space-five);
     border: 0;
     border-radius: 0;
     background: none;
   }
   .championIcon {
-    width: 104px;
-    height: 104px;
+    --icon: 104px;
     border-width: 2px;
     border-radius: var(--radius-xl);
   }

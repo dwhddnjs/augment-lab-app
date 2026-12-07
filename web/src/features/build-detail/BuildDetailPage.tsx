@@ -157,7 +157,7 @@ function Detail({ build, t, locale, onBack }: { build: SavedBuild; t: ReturnType
 function ChampionHeader({ champion, date, locale }: { champion: Champion; date: string; locale: Locale }) {
   return (
     <header className={s.champion}>
-      <GameImage src={championSquareUrl(champion.imageKey)} width={64} height={64} alt="" className={s.championIcon} />
+      <GameImage src={championSquareUrl(champion.imageKey)} width={104} height={104} alt="" className={s.championIcon} style={{ width: 'var(--icon)', height: 'var(--icon)' }} />
       <div className={s.championText}>
         <h1 className={cx('t-heading', s.championName)}>{champion.name}</h1>
         <span className={cx('t-caption', s.muted)}>{champion.title}</span>
