@@ -138,3 +138,9 @@
   color: var(--c);
   font: 600 11px/14px var(--font-sans);
 }
+/* 데스크톱: 본문 가장자리를 상단 바와 맞춘다(빌드 목록과 같은 여백) */
+@media (min-width: 768px) and (not ((orientation: landscape) and (max-height: 500px))) {
+  .page {
+    padding: var(--space-four) var(--space-five) var(--space-five);
+  }
+}
