@@ -1,0 +1,264 @@
+/* 아이템 선택 (spec item-select.md §3, 앱 ItemSelectScreen·ItemSelectParts). 기본 = 앱 가로(데스크톱·폰 가로), 아래 미디어쿼리 = 폰 세로(시안 m-Items) */
+
+.page {
+  /* 트레이 칸 한 변 — 아이콘 원본이 64px라 작을수록 선명하다(앱 ItemSlotTray.box) */
+  --tray-box: 40px;
+  --tray-height: calc(var(--tray-box) + 2 * var(--space-two));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  color: var(--text-primary);
+}
+
+/* ── 머리: X · 제목 + n/6 · ✓ ── */
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-three);
+  flex: none;
+  padding: calc(env(safe-area-inset-top) + var(--space-double)) var(--space-three) var(--space-two) var(--space-two);
+}
+.title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-two);
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: inherit;
+  white-space: nowrap;
+}
+.count {
+  color: var(--text-secondary);
+}
+
+/* ── 본문: 왼쪽 7 : 오른쪽 3 ── */
+.body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.left {
+  position: relative;
+  display: flex;
+  flex: 7 1 0;
+  min-width: 0;
+}
+.detail {
+  flex: 3 1 0;
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+/* 그리드 영역: 위·좌·우 테두리 1 subtle(아래 없음), 안쪽 8 */
+.gridArea {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: none;
+  padding: var(--space-two) var(--space-two) calc(var(--tray-height) + 2 * var(--space-two));
+  border: 1px solid var(--border-subtle);
+  border-bottom: 0;
+}
+/* 8열. 칸이 96을 넘으면 64px 원본이 흐려져 폭을 막는다(시안 d-Items 96) */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: var(--space-one);
+  max-width: calc(8 * 96px + 7 * var(--space-one));
+  margin: 0 auto;
+}
+
+/* 아래: 트레이(그리드 영역 가운데, 아래에서 8). 스탯 버튼은 폰 세로에서만 */
+.bottom {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom) + var(--space-two));
+  left: 44px; /* ITEM_FILTER_BAR_WIDTH */
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-two);
+  pointer-events: none;
+}
+.bottom > * {
+  pointer-events: auto;
+}
+.statsButton {
+  display: none;
+}
+.tray {
+  display: flex;
+  gap: var(--space-one);
+  padding: var(--space-two);
+  border-radius: var(--radius-lg);
+}
+.slot {
+  display: block;
+  width: var(--tray-box);
+  height: var(--tray-box);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.slot:active {
+  opacity: 0.7;
+}
+.slot:focus-visible {
+  outline: var(--space-half) solid var(--accent);
+  outline-offset: var(--space-half);
+}
+.empty {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tray-box);
+  height: var(--tray-box);
+  border: 1px dashed var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface-base);
+  color: var(--text-disabled);
+  font-size: 20px;
+  line-height: 24px;
+}
+
+/* ── 상세 패널 ── */
+.detailContent {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--space-two) var(--space-five) var(--space-double);
+}
+.champion {
+  display: flex;
+  align-items: center;
+  gap: var(--space-two);
+  padding-bottom: var(--space-two);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.championIcon {
+  flex: none;
+  box-sizing: border-box;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+.championText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.championText > * {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tertiary {
+  color: var(--text-tertiary);
+}
+.disabled {
+  color: var(--text-disabled);
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-two);
+  padding-top: var(--space-three);
+}
+.champion + .section {
+  padding-top: var(--space-two);
+}
+.headliner {
+  padding-top: var(--space-three);
+}
+/* 폰 세로 시트 안 */
+.sheet {
+  padding: var(--space-four) var(--space-two) 0;
+}
+.augments {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  align-items: start;
+  gap: var(--space-two);
+}
+.augment {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-one);
+}
+/* 다크는 희귀도 색, 라이트는 11pt 대비가 모자라 보조색(앱 ItemAugmentCard) */
+.augmentName {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--rarity);
+  font-size: 11px;
+  line-height: 14px;
+  text-align: center;
+}
+:global(html[data-theme='light']) .augmentName {
+  color: var(--text-secondary);
+}
+
+/* ── 폰 세로(<768, 폰 가로 제외 — ItemFilterBar와 같은 조건): 시안 m-Items ── */
+@media (max-width: 767px) and (orientation: portrait), (max-width: 767px) and (min-height: 501px) {
+  .page {
+    --tray-box: 48px;
+  }
+  .header {
+    padding: calc(env(safe-area-inset-top) + var(--space-three)) var(--space-three) 0;
+  }
+  .left {
+    flex-direction: column;
+  }
+  .left .filters {
+    flex: none;
+    padding: 14px var(--space-three) 10px;
+  }
+  .detail {
+    display: none;
+  }
+  .gridArea {
+    padding: 0 var(--space-three) calc(var(--tray-height) + 32px + 2 * var(--space-two) + var(--space-three) + env(safe-area-inset-bottom));
+    border: 0;
+  }
+  .grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-two);
+    max-width: none;
+  }
+  .bottom {
+    left: var(--space-double);
+    right: var(--space-double);
+    bottom: calc(env(safe-area-inset-bottom) + var(--space-three));
+  }
+  .statsButton {
+    display: flex;
+    align-items: center;
+    max-width: 100%;
+    height: 32px;
+    padding: 0 14px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-full);
+    background: var(--surface-raised);
+    color: var(--text-secondary);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  .tray {
+    align-self: stretch;
+    justify-content: space-between;
+    padding: var(--space-two) var(--space-double);
+    border-radius: 20px;
+  }
+}
