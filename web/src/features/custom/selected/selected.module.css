@@ -205,6 +205,11 @@
   color: var(--text-secondary);
   cursor: pointer;
 }
+.changeSheet,
+.statSheet {
+  box-sizing: border-box;
+  padding: var(--space-four) var(--space-three) 0;
+}
 .changeSheet {
   display: flex;
   flex-direction: column;
@@ -214,6 +219,7 @@
 .changeGrid {
   flex: 1;
   min-height: 0;
+  padding-bottom: var(--space-three);
 }
 .statSheet {
   display: flex;
@@ -221,9 +227,11 @@
   gap: var(--space-two);
   max-height: 90dvh;
 }
+/* 스탯 표는 한 열이라 좁게, 높이는 내용만큼(공용 시트의 데스크톱 고정 높이를 이긴다) */
 @media (min-width: 768px) {
-  .statSheet {
+  .statSheet.statSheet {
     width: min(420px, 90vw);
+    height: auto;
   }
 }
 .statChampion {
