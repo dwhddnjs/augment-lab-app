@@ -1,0 +1,28 @@
+/* 좌우 16, 위 8, 요소 사이 12(Spacing.double) — iOS BuildListScreen. 데스크톱은 상단 바와 같은 1200 폭 안 */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-double);
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-two) var(--space-three) var(--space-three);
+  box-sizing: border-box;
+}
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-double);
+}
+.empty {
+  text-align: center;
+  padding-top: var(--space-four);
+}
+/* 모바일엔 상단 바가 없다 → iOS 큰 제목처럼 화면 제목을 단다 */
+.title {
+  margin: 0;
+}
+@media (min-width: 768px) and (not ((orientation: landscape) and (max-height: 500px))) {
+  .title {
+    display: none;
+  }
+}
