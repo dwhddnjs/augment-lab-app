@@ -64,7 +64,8 @@ export function PickDrawerContent({ picked = [], championId, headliner }: Omit<P
 
   return (
     <div ref={ref} className={s.content}>
-      <h2 className={`t-heading ${s.title}`}>{t('title')}</h2>
+      {/* 처음 포커스를 제목에 — 없으면 브라우저가 dialog·스크롤 패널에 포커스 링을 그린다 */}
+      <h2 tabIndex={-1} data-autofocus className={`t-heading ${s.title}`}>{t('title')}</h2>
       {champion && <ChampionSummary champion={champion} t={t} />}
       <HeadlinerSummary headliner={headliner} championId={championId} compact />
       <section className={s.augments}>
