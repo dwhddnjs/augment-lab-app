@@ -4,13 +4,13 @@ import { useSearch } from '@tanstack/react-router'
 import { useAppNav, useLocale } from '../../app/nav.tsx'
 import { gameData } from '../../core/data/load.ts'
 import type { SavedBuild } from '../../core/storage/builds.ts'
-import { DRAFT_EVENT_IDS, HEADLINER_IDS, type HeadlinerId } from '../../core/headliners/rules.ts'
+import type { HeadlinerId } from '../../core/headliners/rules.ts'
 import { L10n } from '../../core/settings/l10n.ts'
 import { Icon } from '../../design/Icon.tsx'
 import { useBuilds } from '../../infra/storage/build-store.ts'
 import { BUILD_CARD_ASPECT, BuildCard, ConfirmDeleteBuild } from '../../ui/builds/BuildCard.tsx'
 import { MoreLink } from '../../ui/common/Common.tsx'
-import { HEADLINER_LOGOS, logoBoxHeight } from '../../ui/headliner/assets.ts'
+import { HEADLINER_LOGOS, LINEUP, logoBoxHeight, STAGE_LIGHTS } from '../../ui/headliner/assets.ts'
 import { HeadlinerLogo } from '../../ui/headliner/HeadlinerLogo.tsx'
 import { TopTierSection } from '../tierlist/top-tier/TopTierSection.tsx'
 import s from './home.module.css'
@@ -26,11 +26,6 @@ const L = L10n({
   },
 })
 
-/** 드래프트 이벤트가 있는 헤드라이너 먼저, 나머지는 뒤로. 각 묶음 안은 등장 순서 */
-export const LINEUP: readonly HeadlinerId[] = [
-  ...HEADLINER_IDS.filter((id) => DRAFT_EVENT_IDS.includes(id)),
-  ...HEADLINER_IDS.filter((id) => !DRAFT_EVENT_IDS.includes(id)),
-]
 /** 세 번째 카드가 화면 끝에 걸쳐 옆으로 넘길 수 있다는 게 보이는 폭 */
 const RECENT_CARD = 148
 const RECENT_COUNT = 8
@@ -101,15 +96,8 @@ export function HomePage() {
 function StartCard({ t, onStart }: { t: ReturnType<typeof L.t>; onStart: (id: HeadlinerId) => void }) {
   const locale = useLocale()
   const names = gameData(locale).headliners.headliners
-  // 4겹 radial(34% 70% at x% −14%, C73 → C00), x = 13·38·63·88 (JS Math.round)
-  const lights = LINEUP.slice(0, 4)
-    .map((id, i, a) => {
-      const x = Math.round(((i + 0.5) / a.length) * 100)
-      return `radial-gradient(34% 70% at ${x}% -14%, color-mix(in srgb, var(--headliner-${id}) var(--stage-alpha-light), transparent), transparent)`
-    })
-    .join(', ')
   return (
-    <section data-theme="dark" className={s.start} style={{ backgroundImage: lights }} aria-labelledby="home-start">
+    <section data-theme="dark" className={s.start} style={{ backgroundImage: STAGE_LIGHTS }} aria-labelledby="home-start">
       <h2 id="home-start" className={`t-body ${s.startTitle}`}>
         {t('startTitle')}
       </h2>

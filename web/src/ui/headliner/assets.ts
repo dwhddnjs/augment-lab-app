@@ -1,7 +1,7 @@
 // 헤드라이너 그림 메타 (RN headliners/assets.ts, iOS HeadlinerAssets, Android HeadlinerArt.kt).
 // 로고별 예외는 여기에만 둔다 — 그리는 쪽(헤더·등장 연출·판 위 로고)은 이 표만 읽는다.
 // 그림은 copy-assets가 Android res/drawable-nodpi/headliners_*.png를 public/img/로 복사한 것.
-import type { HeadlinerId, StickerId } from '../../core/headliners/rules.ts'
+import { DRAFT_EVENT_IDS, HEADLINER_IDS, type HeadlinerId, type StickerId } from '../../core/headliners/rules.ts'
 
 const img = (name: string) => `/img/headliners_${name.replaceAll('-', '_')}.png`
 
@@ -83,3 +83,17 @@ export const SKILL_CARD_ART = { swirl: img('skill-card-swirl'), iconFrame: img('
 
 /** HEARTSTEEL 스티커 초상(256×128) */
 export const stickerPortrait = (id: StickerId): string => img(`sticker-${id}`)
+
+/** 헤드라이너 타일 순서(홈 시작 카드·랜딩) — 드래프트 이벤트가 있는 것 먼저, 각 묶음 안은 등장 순서 */
+export const LINEUP: readonly HeadlinerId[] = [
+  ...HEADLINER_IDS.filter((id) => DRAFT_EVENT_IDS.includes(id)),
+  ...HEADLINER_IDS.filter((id) => !DRAFT_EVENT_IDS.includes(id)),
+]
+
+/** 앞 타일 넷의 색이 위에서 내리꽂는 4겹 무대 조명 — background-image 값. radial(34% 70% at x% −14%), x = 13·38·63·88 */
+export const STAGE_LIGHTS = LINEUP.slice(0, 4)
+  .map((id, i, a) => {
+    const x = Math.round(((i + 0.5) / a.length) * 100)
+    return `radial-gradient(34% 70% at ${x}% -14%, color-mix(in srgb, var(--headliner-${id}) var(--stage-alpha-light), transparent), transparent)`
+  })
+  .join(', ')

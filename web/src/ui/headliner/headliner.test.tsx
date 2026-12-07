@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs'
 import { renderToString } from 'react-dom/server'
 import { beforeAll, expect, test, vi } from 'vitest'
 import { loadGameData } from '../../core/data/load.ts'
-import { HEADLINER_IDS, STICKER_IDS } from '../../core/headliners/rules.ts'
-import { HEADLINER_LOGOS, logoBoxHeight, logoInkLeft, stickerPortrait } from './assets.ts'
+import { DRAFT_EVENT_IDS, HEADLINER_IDS, STICKER_IDS } from '../../core/headliners/rules.ts'
+import { HEADLINER_LOGOS, LINEUP, logoBoxHeight, logoInkLeft, stickerPortrait } from './assets.ts'
 import { DetailCardRow } from './DetailCardRow.tsx'
 import { HeadlinerLogo } from './HeadlinerLogo.tsx'
 import { HeadlinerSummary } from './HeadlinerSummary.tsx'
@@ -94,4 +94,10 @@ test('HeadlinerSummary: 펜타킬 스킬·하트스틸 스티커(모루 개수),
   expect(heart).toContain('220000_statanvil.png')
   expect(heart).toContain('능력치 모루 4개')
   expect(heart).not.toMatch(/\[\w+\]/) // 스티커 설명은 표시를 걷어낸다
+})
+
+test('LINEUP: 드래프트 이벤트 헤드라이너가 앞, 나머지가 뒤, 빠짐·중복 없음', () => {
+  expect(LINEUP.slice(0, DRAFT_EVENT_IDS.length)).toEqual(HEADLINER_IDS.filter((id) => DRAFT_EVENT_IDS.includes(id)))
+  expect(new Set(LINEUP).size).toBe(HEADLINER_IDS.length)
+  expect(LINEUP.slice(DRAFT_EVENT_IDS.length).some((id) => DRAFT_EVENT_IDS.includes(id))).toBe(false)
 })
