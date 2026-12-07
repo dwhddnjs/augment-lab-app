@@ -75,7 +75,7 @@ export function BuildListPage() {
       <h1 className={`t-title ${s.title}`}>{t('title')}</h1>
       {/* 빌드가 하나라도 있을 때만 */}
       {all.length > 0 && (
-        <Segmented aria-label={t('filter')} options={FILTERS.map((f) => ({ value: f, label: t(f) }))} value={filter} onChange={setFilter} />
+        <Segmented aria-label={t('filter')} options={FILTERS.map((f) => ({ value: f, label: t(f) }))} value={filter} onChange={setFilter} className={s.filter} />
       )}
       {shown.length === 0 ? (
         // 로딩 중(null)엔 깜빡임 없이 비워 둔다

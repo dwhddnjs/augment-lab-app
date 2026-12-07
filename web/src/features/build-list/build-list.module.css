@@ -26,3 +26,13 @@
     display: none;
   }
 }
+/* 데스크톱: 상단 바(셸 topWrap — 폭 1200·좌우 32)와 같은 단에 맞추고, 세그먼트는 앱 폭 정도로 */
+@media (min-width: 768px) and (not ((orientation: landscape) and (max-height: 500px))) {
+  .page {
+    padding: var(--space-four) var(--space-five) var(--space-five);
+  }
+  .filter {
+    width: 100%;
+    max-width: 480px;
+  }
+}
