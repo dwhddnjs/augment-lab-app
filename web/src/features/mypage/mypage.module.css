@@ -24,3 +24,25 @@
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
+/* 구분선 — 공용 `.row + .row::before`와 같은 값. 감싼 div 때문에 형제 선택자가 끊겨 여기서 다시 그린다 */
+.picker + .picker::before,
+.picker + *::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -0.67px;
+  left: 54px;
+  right: var(--space-three);
+  height: 0.67px;
+  background: var(--ios-separator);
+  pointer-events: none;
+}
+/* 모바일엔 상단 바가 없다 → iOS 큰 제목처럼 화면 제목을 단다. 데스크톱은 상단 바의 프로필 아이콘이 위치를 보여 준다 */
+.title {
+  margin: 0 0 0 var(--space-three);
+}
+@media (min-width: 768px) and (not ((orientation: landscape) and (max-height: 500px))) {
+  .title {
+    display: none;
+  }
+}
