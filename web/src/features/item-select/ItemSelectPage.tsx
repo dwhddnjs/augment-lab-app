@@ -159,6 +159,8 @@ function SlotTray({ items, label, removeLabel, onRemove }: { items: Item[]; labe
 }
 
 const AUGMENT_COLUMNS = 3
+/** 그리드 칸·증강 카드 상한(CSS .grid max-width와 같은 값) */
+const MAX_CELL = 96
 /** 증강 칸 사이 = --space-two */
 const AUGMENT_GAP = 8
 
@@ -183,7 +185,8 @@ function DetailPanel({ champion, items, augments, headliner, statsLabel, augment
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
-  const cardSize = Math.floor((gridWidth - AUGMENT_GAP * (AUGMENT_COLUMNS - 1)) / AUGMENT_COLUMNS)
+  // 넓은 데스크톱에선 96에서 멈춘다(아이콘 원본 해상도·그리드 칸과 같은 상한)
+  const cardSize = Math.min(MAX_CELL, Math.floor((gridWidth - AUGMENT_GAP * (AUGMENT_COLUMNS - 1)) / AUGMENT_COLUMNS))
 
   return (
     <div className={s.detailContent}>

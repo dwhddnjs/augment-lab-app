@@ -69,6 +69,7 @@
   grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: var(--space-one);
   max-width: calc(8 * 96px + 7 * var(--space-one));
+  margin: 0 auto;
 }
 
 /* 아래: 트레이(그리드 영역 가운데, 아래에서 8). 스탯 버튼은 폰 세로에서만 */
@@ -181,9 +182,9 @@
   padding: var(--space-four) var(--space-two) 0;
 }
 .augments {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  align-items: start;
   gap: var(--space-two);
 }
 .augment {
