@@ -44,6 +44,11 @@ export function useLocale(): Locale {
   return toLocale(useParams({ strict: false }).locale)
 }
 
+/** 링크에 넘길 로케일 param — 'en'만. 404(/nope 처럼 첫 조각이 locale로 잡힌 주소)에서 /nope/home 링크가 생기지 않게 */
+function useLocaleParam(): 'en' | undefined {
+  return useLocale() === 'en' ? 'en' : undefined
+}
+
 /** 티어리스트 챔피언 주소의 slug — 정의는 seo/site.ts 하나(프리렌더 경로와 같아야 한다) */
 import { championSlug } from '../seo/site.ts'
 export { championSlug }
@@ -56,7 +61,7 @@ type AnchorProps = Omit<ComponentProps<'a'>, 'href'> & { exact?: boolean }
  * 챔피언·증강 상세: <AppLink to="/tierlist/$champion" champion="Ahri"> · <AppLink to="/augments/$id" id="…">
  */
 export function AppLink(props: ({ to: AppPath } | { to: '/tierlist/$champion'; champion: string } | { to: '/augments/$id'; id: string }) & AnchorProps) {
-  const { locale } = useParams({ strict: false })
+  const locale = useLocaleParam()
   const active = props.exact ? { activeOptions: { exact: true } } : {}
   if (props.to === '/tierlist/$champion') {
     const { to: _, champion, exact: __, ...rest } = props
@@ -73,7 +78,7 @@ export function AppLink(props: ({ to: AppPath } | { to: '/tierlist/$champion'; c
 export function useAppNav() {
   const navigate = useNavigate()
   const router = useRouter()
-  const { locale } = useParams({ strict: false })
+  const locale = useLocaleParam()
   return {
     go: (to: AppPath) => navigate({ to: PATHS[to], params: { locale } }),
     /** 챔피언 id(Ahri)든 slug(ahri)든 받는다 */
