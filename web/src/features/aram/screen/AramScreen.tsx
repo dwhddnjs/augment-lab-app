@@ -24,8 +24,8 @@ import { PortraitAugmentRow, PortraitSkillRow } from './PortraitRows.tsx'
 import { type CardEntryMode, type CardExitMode, useCardPickAnim } from './useCardPickAnim.ts'
 
 const L = L10n({
-  ko: { round: '라운드', skillRound: '스킬 강화', exit: '나가기', picks: '픽 현황' },
-  en: { round: 'Round', skillRound: 'Empower', exit: 'Exit', picks: 'Picks' },
+  ko: { title: '칼바람 드래프트', round: '라운드', skillRound: '스킬 강화', exit: '나가기', picks: '픽 현황' },
+  en: { title: 'ARAM draft', round: 'Round', skillRound: 'Empower', exit: 'Exit', picks: 'Picks' },
 })
 
 /** 헤더 로고 잉크 긴 변 — 정사각 로고는 40이면 라운드 pill과 키가 같아 무겁다 */
@@ -181,6 +181,7 @@ function AramDraftView({ championId, search }: { championId: string; search: Ara
 
   return (
     <div ref={rootRef} className={s.screen}>
+      <h1 className={s.srOnly}>{t('title')}</h1>
       <header className={s.header}>
         <GlassButton icon={{ kind: 'sf', name: 'xmark' }} aria-label={t('exit')} onClick={() => nav.back()} />
         <div className={s.center} role="group" aria-label={data.headliners.headliners[id]?.name ?? id}>
