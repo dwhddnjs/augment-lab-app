@@ -19,6 +19,7 @@ import { Icon } from '../../design/Icon.tsx'
 import { removeBuild, useBuilds } from '../../infra/storage/build-store.ts'
 import { AugmentTile } from '../../ui/cards/AugmentTile.tsx'
 import { ConfirmDialog } from '../../ui/common/Modal.tsx'
+import { toast } from '../../ui/common/toast.ts'
 import { DetailCardRow } from '../../ui/headliner/DetailCardRow.tsx'
 import { HeadlinerSummary } from '../../ui/headliner/HeadlinerSummary.tsx'
 import { GameImage } from '../../ui/image/GameImage.tsx'
@@ -29,11 +30,11 @@ import s from './build-detail.module.css'
 const L = L10n({
   ko: {
     title: '빌드', back: '뒤로', augments: '증강', items: '아이템', stats: '합산 스탯', delete: '빌드 삭제',
-    deleteConfirm: '빌드를 삭제할까요?', deleteOk: '삭제', cancel: '취소', notFound: '빌드를 찾을 수 없어요',
+    deleteConfirm: '빌드를 삭제할까요?', deleteOk: '삭제', cancel: '취소', notFound: '빌드를 찾을 수 없어요', deleteFailed: '빌드를 삭제하지 못했어요',
   },
   en: {
     title: 'Build', back: 'Back', augments: 'Augments', items: 'Items', stats: 'Total Stats', delete: 'Delete Build',
-    deleteConfirm: 'Delete this build?', deleteOk: 'Delete', cancel: 'Cancel', notFound: 'Build not found',
+    deleteConfirm: 'Delete this build?', deleteOk: 'Delete', cancel: 'Cancel', notFound: 'Build not found', deleteFailed: "Couldn't delete the build",
   },
 })
 
@@ -103,7 +104,8 @@ function Detail({ build, t, locale, onBack }: { build: SavedBuild; t: ReturnType
     try {
       removeBuild(build.id)
     } catch {
-      return
+      // 쓰기 실패(용량 초과 등) — 저장소가 목록을 되돌렸다. 머무르고 알린다(홈·내 빌드의 ConfirmDeleteBuild와 같은 문구)
+      return toast(t('deleteFailed'))
     }
     onBack()
   }
