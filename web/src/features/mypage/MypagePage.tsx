@@ -12,7 +12,7 @@ import type { IconRef } from '../../ui/surface/Glass.tsx'
 import s from './mypage.module.css'
 
 const FEEDBACK_URL = 'mailto:syd1215no@gmail.com' // RN mypage-screen.tsx FEEDBACK_EMAIL 그대로(iOS·Android와 같음)
-// 빌드 때 VITE_COMMIT(짧은 해시)을 넣는다. 없으면(로컬 dev) 'dev'
+// 빌드 때 VITE_COMMIT(짧은 해시)을 넣는다(package.json build). 없으면(로컬 dev) 'dev'
 const COMMIT = (import.meta.env.VITE_COMMIT as string | undefined)?.slice(0, 7) || 'dev'
 
 const L = L10n({
