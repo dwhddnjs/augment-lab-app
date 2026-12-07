@@ -36,10 +36,8 @@
   border-spacing: 0;
   font-variant-numeric: tabular-nums;
 }
+/* 머리 줄은 붙이지 않는다 — 상단 바가 스크롤로 숨으면서 화면 중간에 머리 줄만 떠 있어 어색했다 */
 .table th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
   padding: var(--space-two);
   border-bottom: 1px solid var(--border-subtle);
   background: var(--surface-base);
