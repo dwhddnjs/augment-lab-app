@@ -44,6 +44,7 @@
   }
   .back {
     position: static;
+    margin: -2px 0; /* 버튼 44가 줄 높이 40을 2씩 넘쳐 제목이 y106에 서던 것 — 다른 페이지처럼 y104 */
   }
   .title {
     font-size: 32px; /* .t-title */
