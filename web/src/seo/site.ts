@@ -9,6 +9,11 @@ export const STORE = {
 
 type Locale = 'ko' | 'en'
 
+/** 앱 저장소·개인정보 처리방침(마이페이지·랜딩 푸터) */
+export const GITHUB_URL = 'https://github.com/dwhddnjs/aram-augment-lab-app'
+export const privacyUrl = (locale: Locale): string =>
+  `https://dwhddnjs.github.io/augment-lab-app/privacy/${locale === 'ko' ? '' : 'en/'}`
+
 /** 로케일 없는 경로('/tierlist') → 그 로케일의 경로. 한국어는 접두어 없음, 트레일링 슬래시 없음 */
 export const localePath = (locale: Locale, path: string): string =>
   locale === 'ko' ? path : path === '/' ? '/en' : `/en${path}`

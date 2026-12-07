@@ -6,15 +6,12 @@ import type { Locale } from '../../core/data/locale.ts'
 import { L10n } from '../../core/settings/l10n.ts'
 import type { ThemePreference } from '../../core/settings/theme.ts'
 import { useSetLocale, useThemePreference } from '../../infra/settings/settings.ts'
+import { GITHUB_URL, privacyUrl, STORE } from '../../seo/site.ts'
 import { SettingsRow, SettingsSection } from '../../ui/common/Common.tsx'
 import type { IconRef } from '../../ui/surface/Glass.tsx'
 import s from './mypage.module.css'
 
-const GITHUB_URL = 'https://github.com/dwhddnjs/aram-augment-lab-app'
-const PRIVACY_URL = 'https://dwhddnjs.github.io/augment-lab-app/privacy/'
 const FEEDBACK_URL = 'mailto:syd1215no@gmail.com' // RN mypage-screen.tsx FEEDBACK_EMAIL 그대로(iOS·Android와 같음)
-const APP_STORE_URL = 'https://apps.apple.com/kr/app/id6783073993'
-const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.porcana'
 // 빌드 때 VITE_COMMIT(짧은 해시)을 넣는다. 없으면(로컬 dev) 'dev'
 const COMMIT = (import.meta.env.VITE_COMMIT as string | undefined)?.slice(0, 7) || 'dev'
 
@@ -75,12 +72,12 @@ export function MypagePage() {
       </SettingsSection>
       <SettingsSection header={t('info')} footer={t('disclaimer')}>
         <SettingsRow label={t('version')} icon={sf('info.circle')} iconColor={ICON} value={`web · ${COMMIT}`} />
-        <SettingsRow label={t('appStore')} icon={{ kind: 'mci', name: 'arrow-down-circle-outline' }} iconColor={ICON} href={APP_STORE_URL} />
-        <SettingsRow label={t('play')} icon={{ kind: 'mci', name: 'arrow-down-circle-outline' }} iconColor={ICON} href={PLAY_URL} />
+        <SettingsRow label={t('appStore')} icon={{ kind: 'mci', name: 'arrow-down-circle-outline' }} iconColor={ICON} href={STORE.ios} />
+        <SettingsRow label={t('play')} icon={{ kind: 'mci', name: 'arrow-down-circle-outline' }} iconColor={ICON} href={STORE.android} />
         <SettingsRow label={t('patch')} icon={sf('gamecontroller')} iconColor={ICON} value={gameData(locale).version.patch} />
         <SettingsRow label={t('github')} icon={sf('chevron.left.forwardslash.chevron.right')} iconColor={ICON} href={GITHUB_URL} />
         <SettingsRow label={t('feedback')} icon={sf('envelope')} iconColor={ICON} href={FEEDBACK_URL} />
-        <SettingsRow label={t('privacy')} icon={sf('hand.raised')} iconColor={ICON} href={locale === 'ko' ? PRIVACY_URL : `${PRIVACY_URL}en/`} />
+        <SettingsRow label={t('privacy')} icon={sf('hand.raised')} iconColor={ICON} href={privacyUrl(locale)} />
       </SettingsSection>
     </main>
   )

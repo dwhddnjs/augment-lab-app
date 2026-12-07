@@ -4,21 +4,17 @@ import type { CSSProperties, MouseEvent, ReactNode } from 'react'
 import { AppLink, useAppNav, useLocale } from '../../app/nav.tsx'
 import type { Locale } from '../../core/data/locale.ts'
 import { gameData } from '../../core/data/load.ts'
-import { DRAFT_EVENT_IDS, HEADLINER_IDS, type HeadlinerId } from '../../core/headliners/rules.ts'
+import { HEADLINER_IDS, type HeadlinerId } from '../../core/headliners/rules.ts'
 import { L10n } from '../../core/settings/l10n.ts'
 import { Icon } from '../../design/Icon.tsx'
 import { useSetLocale } from '../../infra/settings/settings.ts'
 import { JsonLd } from '../../seo/JsonLd.tsx'
-import { localePath, STORE } from '../../seo/site.ts'
+import { GITHUB_URL, localePath, privacyUrl, STORE } from '../../seo/site.ts'
 import { RarityCardFrame } from '../../ui/cards/RarityCardFrame.tsx'
-import { HEADLINER_LOGOS, logoBoxHeight } from '../../ui/headliner/assets.ts'
+import { HEADLINER_LOGOS, LINEUP, logoBoxHeight, STAGE_LIGHTS } from '../../ui/headliner/assets.ts'
 import { HeadlinerLogo } from '../../ui/headliner/HeadlinerLogo.tsx'
 import { TopTierSection } from '../tierlist/top-tier/TopTierSection.tsx'
 import s from './landing.module.css'
-
-// ponytail: 마이페이지(MypagePage)와 같은 값 두 벌 — 피처끼리 import 금지라 복사. seo/site.ts로 올릴 후보
-const GITHUB_URL = 'https://github.com/dwhddnjs/aram-augment-lab-app'
-const PRIVACY_URL = 'https://dwhddnjs.github.io/augment-lab-app/privacy/'
 
 const L = L10n({
   ko: {
@@ -102,19 +98,7 @@ const HERO = [
   { id: 'blade-waltz', w: 160 },
 ] as const
 
-/** 드래프트 이벤트가 있는 헤드라이너 먼저(홈 시작 카드와 같은 순서) */
-const LINEUP: readonly HeadlinerId[] = [
-  ...HEADLINER_IDS.filter((id) => DRAFT_EVENT_IDS.includes(id)),
-  ...HEADLINER_IDS.filter((id) => !DRAFT_EVENT_IDS.includes(id)),
-]
 const TILE_W = 120
-/** 4겹 무대 조명(홈 시작 카드와 같은 식) — 앞 타일 넷의 색 */
-const LIGHTS = LINEUP.slice(0, 4)
-  .map((id, i, a) => {
-    const x = Math.round(((i + 0.5) / a.length) * 100)
-    return `radial-gradient(34% 70% at ${x}% -14%, color-mix(in srgb, var(--headliner-${id}) var(--stage-alpha-light), transparent), transparent)`
-  })
-  .join(', ')
 const LOGO = 44
 
 export function LandingPage() {
@@ -183,7 +167,7 @@ export function LandingPage() {
         <h2 id="landing-headliners" className={`t-heading ${s.h2}`}>
           {t('headliners')}
         </h2>
-        <div className={s.lineup} data-theme="dark" style={{ backgroundImage: LIGHTS }}>
+        <div className={s.lineup} data-theme="dark" style={{ backgroundImage: STAGE_LIGHTS }}>
           <ul className={s.tiles}>
             {LINEUP.map((id) => {
               const name = data.headliners.headliners[id]?.name ?? id
@@ -239,7 +223,7 @@ export function LandingPage() {
           <a href={GITHUB_URL} target="_blank" rel="noopener">
             GitHub
           </a>
-          <a href={locale === 'ko' ? PRIVACY_URL : `${PRIVACY_URL}en/`} target="_blank" rel="noopener">
+          <a href={privacyUrl(locale)} target="_blank" rel="noopener">
             {t('privacy')}
           </a>
           <LocaleLink locale={locale}>
