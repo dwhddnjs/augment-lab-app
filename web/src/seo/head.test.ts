@@ -49,10 +49,10 @@ describe('headFor', () => {
 })
 
 describe('prerenderPages', () => {
-  it('챔피언 172×2·증강 233×2·정적 4×2 색인 + 앱 7×2·404', () => {
+  it('챔피언 172×2·증강 233×2·정적 4×2 색인 + 앱 7×2·404×2', () => {
     const pages = prerenderPages()
     expect(pages.filter((p) => !p.sitemap?.exclude)).toHaveLength((4 + 172 + 233) * 2)
-    expect(pages.filter((p) => p.sitemap?.exclude)).toHaveLength(7 * 2 + 1)
+    expect(pages.filter((p) => p.sitemap?.exclude)).toHaveLength(7 * 2 + 2)
     expect(new Set(pages.map((p) => p.path)).size).toBe(pages.length)
   })
 })

@@ -32,6 +32,8 @@ export function prerenderPages(): PrerenderPage[] {
     LOCALES.map((l) => ({ path: localePath(l, p), sitemap: { lastmod, alternateRefs: alternates(p) } })),
   )
   const app = APP.flatMap((p) => LOCALES.map((l) => ({ path: localePath(l, p), sitemap: { exclude: true } })))
-  // /404 → 404.html: Cloudflare Pages가 없는 주소에 이 파일을 404로 내준다
-  return [...indexed, ...app, { path: '/404', sitemap: { exclude: true } }]
+  // /404 → 404.html: Cloudflare Pages가 없는 주소에 가장 가까운 404.html을 404로 내준다.
+  // /en/* 은 en/404.html — 없으면 ko 404.html이 en으로 hydrate 되며 텍스트 불일치(React 오류 418)가 난다
+  const notFound = LOCALES.map((l) => ({ path: localePath(l, '/404'), sitemap: { exclude: true } }))
+  return [...indexed, ...app, ...notFound]
 }

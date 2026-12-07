@@ -1,7 +1,7 @@
 // 데이터 백업·복원·초기화 (spec mypage.md §2, storage.md §3, iOS DataManageScreen).
 // 웹: 공유 시트 대신 .alab 다운로드, 파일 선택기는 <input type="file">(형식 필터 없음), 알림은 <dialog>.
 import { useEffect, useRef, useState } from 'react'
-import { useLocale } from '../../app/nav.tsx'
+import { useAppNav, useLocale } from '../../app/nav.tsx'
 import type { BackupFile } from '../../core/backup/backup.ts'
 import { toLocale, type Locale } from '../../core/data/locale.ts'
 import { L10n } from '../../core/settings/l10n.ts'
@@ -11,11 +11,13 @@ import { useSetLocale } from '../../infra/settings/settings.ts'
 import { applyBackup, downloadBackup, readBackupFile, resetAllData } from '../../infra/storage/backup.ts'
 import { SettingsRow, SettingsSection } from '../../ui/common/Common.tsx'
 import { ConfirmDialog } from '../../ui/common/Modal.tsx'
+import { GlassButton } from '../../ui/surface/Glass.tsx'
 import s from './data-manage.module.css'
 
 const L = L10n({
   ko: {
     title: '데이터 관리',
+    back: '뒤로',
     backupSection: '백업 · 복원',
     backupFooter: '백업 파일(.alab)에는 저장된 빌드와 테마·언어 설정이 담깁니다. 앱을 지우기 전에 백업해 두면 재설치 후 그대로 되돌릴 수 있어요.',
     backup: '백업',
@@ -43,6 +45,7 @@ const L = L10n({
   },
   en: {
     title: 'Manage Data',
+    back: 'Back',
     backupSection: 'Backup & Restore',
     backupFooter:
       'A backup file (.alab) holds your saved builds and theme/language settings. Back up before deleting the app to restore everything after reinstalling.',
@@ -84,6 +87,7 @@ export function restoredLocale(file: BackupFile, current: Locale): Locale | null
 export function DataManagePage() {
   const locale = useLocale()
   const t = L.t(locale)
+  const nav = useAppNav()
   const setLocale = useSetLocale()
   const input = useRef<HTMLInputElement>(null)
   // 파일 창·복원 확인이 떠 있는 동안 다른 행을 막는다. RN과 달리 복원은 적용이 끝날 때까지 막는다
@@ -153,7 +157,11 @@ export function DataManagePage() {
 
   return (
     <main className={s.page} aria-busy={busy}>
-      <h1 className={`t-heading ${s.title}`}>{t('title')}</h1>
+      {/* 앱 내비게이션 바: 뒤로(마이페이지) + 가운데 제목 */}
+      <header className={s.head}>
+        <GlassButton icon={{ kind: 'sf', name: 'chevron.left' }} aria-label={t('back')} className={s.back} onClick={() => nav.back('/mypage')} />
+        <h1 className={`t-heading ${s.title}`}>{t('title')}</h1>
+      </header>
       <SettingsSection header={t('backupSection')} footer={t('backupFooter')}>
         <SettingsRow
           label={t('backup')}
