@@ -18,9 +18,9 @@ app: I-29b
 카드 그리드에서 담는다. 클릭과 드래그를 항상 둘 다 지원한다.
 
 ## 체크리스트
-- [ ] 티어 레일
-- [ ] 클릭 담기
-- [ ] pointer 드래그(180ms 누름, `touch-action:none`, 드래그 중 선택 막기)
+- [x] 티어 레일
+- [x] 클릭 담기
+- [x] pointer 드래그(180ms 누름, `touch-action:none`, 드래그 중 선택 막기)
 
 ## 완료 기준
 - [ ] `npm --prefix web run build && npm --prefix web test` 통과
