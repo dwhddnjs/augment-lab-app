@@ -11,15 +11,6 @@
 .dragging {
   user-select: none;
 }
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* ── 헤더: X | 검색 · 토글(정중앙) | ✓ ⚙ ── 좌우 8, 위 8 · 아래 4 */
 .header {
   flex: none;

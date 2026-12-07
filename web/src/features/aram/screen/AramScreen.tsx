@@ -181,7 +181,7 @@ function AramDraftView({ championId, search }: { championId: string; search: Ara
 
   return (
     <div ref={rootRef} className={s.screen}>
-      <h1 className={s.srOnly}>{t('title')}</h1>
+      <h1 className="sr-only">{t('title')}</h1>
       <header className={s.header}>
         <GlassButton icon={{ kind: 'sf', name: 'xmark' }} aria-label={t('exit')} onClick={() => nav.back()} />
         <div className={s.center} role="group" aria-label={data.headliners.headliners[id]?.name ?? id}>

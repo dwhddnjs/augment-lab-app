@@ -95,7 +95,7 @@ function CustomDraftView({ championId }: { championId: string }) {
   const item = draft.target === 'item'
   return (
     <div className={cx(s.screen, drag.dragged && s.dragging)}>
-      <h1 className={s.srOnly}>{t('title')}</h1>
+      <h1 className="sr-only">{t('title')}</h1>
       <header className={s.header}>
         <GlassButton className={s.exit} icon={{ kind: 'sf', name: 'xmark' }} aria-label={t('exit')} onClick={() => void nav.back()} />
         <SearchField
