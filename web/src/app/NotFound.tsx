@@ -12,8 +12,8 @@ export function NotFound() {
   const t = L.t(useLocale())
   return (
     <main className={s.page}>
-      <p className={`t-display ${s.code}`}>404</p>
-      <h1 className="t-heading">{t('title')}</h1>
+      <h1 className={`t-display ${s.code}`}>404</h1>
+      <p className="t-heading">{t('title')}</p>
       <p className={`t-body ${s.body}`}>{t('body')}</p>
       <AppLink to="/home" className={`t-label ${s.home}`}>
         {t('home')}
