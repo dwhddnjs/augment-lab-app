@@ -1,0 +1,101 @@
+/* 티어표 — 좌우 16, 배너 위 16·아래 8, 셀 간격 8, 셀 안쪽 8·모서리 lg (iOS TierlistScreen) */
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-two) var(--space-three) var(--space-five);
+  box-sizing: border-box;
+}
+.title {
+  margin: 0 0 var(--space-double);
+}
+.search {
+  margin-bottom: var(--space-one);
+}
+.empty {
+  text-align: center;
+  padding-top: var(--space-five);
+}
+.section {
+  padding-top: var(--space-three);
+}
+/* 배너 = 높이 32 캡슐, 바탕 surface.raised 위에 TierMark 그라데이션 */
+.banner {
+  display: flex;
+  height: var(--space-five);
+  margin: 0 0 var(--space-two);
+  border-radius: var(--radius-full);
+  background: var(--surface-raised);
+  overflow: hidden;
+}
+.banner > * {
+  flex: 1;
+  border-radius: var(--radius-full);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-two);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-two);
+  padding: var(--space-two);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  color: inherit;
+  text-decoration: none;
+}
+.cell:hover {
+  background: var(--surface-sunken);
+}
+.cell:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.icon {
+  flex: none;
+  box-sizing: border-box;
+  border: 1.5px solid;
+  border-radius: var(--radius-md);
+}
+.cellText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  min-width: 0;
+}
+.name,
+.rates {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.name {
+  color: var(--text-primary);
+}
+.rates {
+  color: var(--text-tertiary);
+}
+.win {
+  color: var(--accent);
+}
+.source {
+  margin: var(--space-three) 0 0;
+  color: var(--text-tertiary);
+  white-space: pre-line;
+}
+@media (min-width: 768px) and (not ((orientation: landscape) and (max-height: 500px))) {
+  .page {
+    padding: var(--space-four) var(--space-five) var(--space-five);
+  }
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .search {
+    max-width: 420px;
+  }
+}
