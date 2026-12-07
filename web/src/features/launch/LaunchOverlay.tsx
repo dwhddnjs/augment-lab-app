@@ -70,6 +70,8 @@ function ModeSelect({ onClose }: { onClose: () => void }) {
           >
             <span data-theme="dark" className={s.modeIcon}>
               <Icon kind="mci" name={icon} size={24} />
+              {/* 모바일 원 안 라벨(앱처럼 아이콘 아래, 다크 민트). 데스크톱은 옆 이름·설명을 쓴다 */}
+              <b className={cx('t-caption', s.circleName)}>{t(mode)}</b>
             </span>
             <span className={s.modeText}>
               <b className={cx('t-caption', s.modeName)}>{t(mode)}</b>
