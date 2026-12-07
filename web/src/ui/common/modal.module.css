@@ -131,8 +131,6 @@
   border-radius: 34px;
   background: var(--ios-alert-fill);
   box-shadow: 0 4.4px 32px color-mix(in srgb, black var(--ios-alert-shadow-alpha), transparent);
-  /* UIAlertController는 한글을 음절 단위로 끊는다 */
-  word-break: normal;
   opacity: 0;
   transform: translate(-50%, -50%) scale(1.1);
   transition:

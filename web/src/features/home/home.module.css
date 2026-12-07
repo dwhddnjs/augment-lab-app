@@ -149,7 +149,7 @@
 @media (min-width: 768px) and (not ((orientation: landscape) and (max-height: 500px))) {
   .tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); /* 1440 폭에서 13개가 한 줄 — 둘째 줄에 3개만 남지 않게 */
     overflow: visible;
   }
   .page {
@@ -157,6 +157,7 @@
   }
   .tile {
     width: 100%;
+    padding: 0 var(--space-half); /* 칸 77에서도 HEARTSTEEL·True Damage가 잘리지 않게 */
   }
   .carousel {
     flex-wrap: wrap;

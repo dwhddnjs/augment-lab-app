@@ -15,7 +15,7 @@
 }
 .empty {
   text-align: center;
-  padding-top: var(--space-four);
+  padding-top: var(--space-five); /* 도감·티어리스트 빈 결과와 같은 크기·위치 */
 }
 /* 화면 제목 — 데스크톱도 다른 공개 페이지(티어리스트·도감)처럼 단다 */
 .title {

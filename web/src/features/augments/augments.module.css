@@ -156,13 +156,16 @@
     padding: var(--space-four) var(--space-five) var(--space-five);
     gap: var(--space-four);
   }
-  /* 데스크톱 툴바 — 필터·검색 높이 40(티어리스트와 같다) */
+  /* 데스크톱 툴바 — 필터 왼쪽·검색 오른쪽 끝, 높이 40·검색 폭 320(티어리스트와 같다) */
+  .controls {
+    justify-content: space-between;
+  }
   .filter {
     flex: 0 1 480px;
     height: 40px;
   }
   .search {
-    flex: 0 1 360px;
+    flex: 0 1 320px;
     height: 40px;
   }
 
@@ -185,5 +188,16 @@
   }
   .fitGrid {
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+}
+
+/* 마우스 올림 — 터치 기기는 hover가 눌린 채 남지 않게 (hover: hover)에서만 */
+@media (hover: hover) {
+  .back:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .fit:hover {
+    box-shadow: inset 0 0 0 1px var(--border-strong); /* 아이템·챔피언 칸 hover와 같은 테두리 */
   }
 }

@@ -49,8 +49,6 @@
   padding: 8.5px var(--space-three) 0;
   color: var(--ios-secondary-label);
   font: 400 13px/15.5px var(--font-sans);
-  /* iOS 목록 각주(UIKit)는 한글을 음절 단위로 끊는다 */
-  word-break: normal;
 }
 .hangul {
   padding-top: 7.65px;
@@ -344,4 +342,16 @@
   font-size: 16px;
   line-height: 24px;
   font-weight: 500;
+}
+
+/* 마우스 올림 — 터치 기기는 hover가 눌린 채 남지 않게 (hover: hover)에서만 */
+@media (hover: hover) {
+  .more:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  a.row:hover,
+  button.row:hover {
+    background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  }
 }

@@ -87,3 +87,10 @@
 .destructive {
   color: var(--status-danger);
 }
+
+/* 마우스 올림 — 터치 기기는 hover가 눌린 채 남지 않게 (hover: hover)에서만 */
+@media (hover: hover) {
+  .button:hover:not(:disabled) {
+    border-color: var(--border-strong);
+  }
+}

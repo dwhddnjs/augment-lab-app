@@ -39,6 +39,7 @@
 }
 .avatar {
   box-sizing: border-box;
+  transition: transform 150ms ease-out; /* 도감 카드 hover와 같다 */
   border: 2px solid var(--tier-s);
   border-radius: var(--radius-full);
 }
@@ -60,5 +61,15 @@
     margin: 0;
     padding: 0;
     overflow: visible;
+  }
+}
+
+/* 마우스 올림 — 터치 기기는 hover가 눌린 채 남지 않게 (hover: hover)에서만 */
+@media (hover: hover) {
+  .item:hover .avatar {
+    transform: translateY(-2px);
+  }
+  .item:hover .name {
+    color: var(--text-primary);
   }
 }
