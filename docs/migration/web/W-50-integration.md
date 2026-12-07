@@ -21,7 +21,7 @@ app: I-40
 - [x] 프로필: 데스크톱 Chromium·iPhone WebKit·Pixel Chromium·iPhone 가로 844×390
 - [x] `pageerror`·console error면 실패(hydration 포함)
 - [x] 흐름: 랜딩 → 홈 → + → 칼바람(`?seed`) → 아이템 → 저장 → 상세 → 내 빌드
-- [ ] 커스텀 담기·저장, 티어리스트 검색 → 챔피언, 언어·테마, 백업 왕복
+- [x] 커스텀 담기·저장, 티어리스트 검색 → 챔피언, 언어·테마, 백업 왕복
 - [ ] 히스토리: 드래프트 중 뒤로·새로고침, 저장 후 뒤로, state 없는 `/draft/items`
 - [ ] 실패 주입: QuotaExceeded 롤백·알림, 두 탭 동시 저장
 

@@ -46,3 +46,11 @@ export async function playAramToItems(page: Page) {
   }
   await expect(page).toHaveURL(/\/draft\/items/)
 }
+
+/** 저장소에 빌드를 직접 넣는다(지금 페이지 출처). 화면은 storage 이벤트를 못 받으니 필요하면 다시 연다 */
+export async function seedBuilds(page: Page, builds: Array<{ id: string; championId: string; augmentIds?: string[]; itemIds?: string[] }>) {
+  await page.evaluate((list) => {
+    const full = list.map((b, i) => ({ mode: 'aram', augmentIds: [], itemIds: [], createdAt: new Date(Date.UTC(2026, 11, 1 + i)).toISOString(), ...b }))
+    localStorage.setItem('builds:v1', JSON.stringify(full))
+  }, builds)
+}
