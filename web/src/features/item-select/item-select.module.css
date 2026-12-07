@@ -43,11 +43,12 @@
 .left {
   position: relative;
   display: flex;
-  flex: 7 1 0;
+  flex: 1 1 0;
   min-width: 0;
 }
+/* 오른쪽 상세는 고정 폭 — 넓은 화면의 남는 폭은 그리드가 열을 늘려 쓴다 */
 .detail {
-  flex: 3 1 0;
+  flex: 0 0 clamp(300px, 26vw, 400px);
   min-width: 0;
   overflow: auto;
   scrollbar-width: none;
@@ -63,13 +64,26 @@
   border: 1px solid var(--border-subtle);
   border-bottom: 0;
 }
-/* 8열. 칸이 96을 넘으면 64px 원본이 흐려져 폭을 막는다(시안 d-Items 96) */
+/* 칸 = 아이콘 원본 64px 그대로(키우면 흐려진다) — 폭이 늘면 열을 늘린다. 칸 아래 가격(게임 상점처럼) */
 .grid {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: var(--space-one);
-  max-width: calc(8 * 96px + 7 * var(--space-one));
-  margin: 0 auto;
+  grid-template-columns: repeat(auto-fill, 64px);
+  justify-content: center;
+  gap: var(--space-two) var(--space-two);
+}
+.cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-half);
+  min-width: 0;
+}
+.price {
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--rarity-gold); /* 모드별 금색 */
 }
 
 /* 아래: 트레이(그리드 영역 가운데, 아래에서 8). 스탯 버튼은 폰 세로에서만 */
@@ -233,7 +247,9 @@
   .grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: var(--space-two);
-    max-width: none;
+  }
+  .cell {
+    gap: 0;
   }
   .bottom {
     left: var(--space-double);

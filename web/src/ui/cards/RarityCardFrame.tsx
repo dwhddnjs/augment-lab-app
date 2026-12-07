@@ -53,10 +53,19 @@ export function CardArt({ rarity, width }: { rarity: AugmentRarity; width: numbe
   )
 }
 
-/** 글자 크기는 인게임 비율이 아니다(그대로 줄이면 6.6pt). 설명 줄 간격은 글자의 1.4배 안팎. gap = --space-one */
-const TEXT = {
-  normal: { name: 12, desc: 9, descLine: 12.5, gap: 4 },
-  compact: { name: 10, desc: 7.5, descLine: 10.5, gap: 4 },
+/**
+ * 글자 크기 — 카드 폭에 비례한다(인게임 카드: 이름 ≈ 폭 6%, 설명 ≈ 폭 4.5%). 작은 카드(폰)에선 그대로 줄이면 6.6pt라
+ * 바닥값을 둔다. 설명 줄 간격은 글자의 1.4배. gap = --space-one
+ */
+const TEXT_BASE = {
+  normal: { name: 12, desc: 9, nameK: 0.06, descK: 0.045 },
+  compact: { name: 10, desc: 7.5, nameK: 0.066, descK: 0.054 }, // 그리드 카드는 가까이서 훑는다 — 설명을 조금 더 크게
+}
+export function cardText(width: number, compact: boolean) {
+  const b = compact ? TEXT_BASE.compact : TEXT_BASE.normal
+  const name = Math.max(b.name, Math.round(width * b.nameK * 2) / 2)
+  const desc = Math.max(b.desc, Math.round(width * b.descK * 2) / 2)
+  return { name, desc, descLine: Math.round(desc * 1.4 * 2) / 2, gap: 4 }
 }
 /** 이름 줄 상자 윗선 → 한글 글자 윗선(글자 크기 대비) */
 const NAME_INK_TOP = 0.18
@@ -68,7 +77,7 @@ export const splitAmounts = (text: string): string[] => text.split(new RegExp(AM
 
 /** 이름 줄 수(최대 2)에 따라 설명이 들어갈 줄 수 — 고정 높이 상자라 넘치면 마지막 줄이 잘리므로 미리 센다 */
 export function descLineCount(width: number, compact: boolean, nameLines: number): number {
-  const t = compact ? TEXT.compact : TEXT.normal
+  const t = cardText(width, compact)
   const h = cardHeight(width)
   const textTop = h * 0.459 - NAME_INK_TOP * t.name
   return Math.max(1, Math.floor((h * 0.9 - textTop - t.name * 1.2 * nameLines - t.gap) / t.descLine))
@@ -84,7 +93,7 @@ export type RarityCardFrameProps = {
 }
 
 export function RarityCardFrame({ augment, cardWidth: w, compact = false, className, style }: RarityCardFrameProps) {
-  const t = compact ? TEXT.compact : TEXT.normal
+  const t = cardText(w, compact)
   const h = cardHeight(w)
   const iconSize = Math.round(w * 0.5)
   const nameLine = t.name * 1.2

@@ -1,5 +1,5 @@
 // 아이템 선택 (spec item-select.md, 앱 Features/ItemSelect/ItemSelectScreen·ItemSelectParts, RN item-select-screen.tsx).
-// 데스크톱·폰 가로 = 앱 가로: 왼쪽 7(세로 필터 + 8열 그리드 + 떠 있는 트레이) : 오른쪽 3(챔피언·합산 스탯·헤드라이너·증강).
+// 데스크톱·폰 가로: 왼쪽(세로 필터 + 64px 칸을 폭만큼 채우는 그리드·칸 아래 가격 + 떠 있는 트레이) : 오른쪽 고정 폭(챔피언·합산 스탯·헤드라이너·증강).
 // 폰 세로(시안 m-Items) = 가로 필터 칩 + 5열 그리드 + 아래 "스탯 보기"(시트로 오른쪽 패널) + 트레이. 상태는 하나라 배치만 CSS가 바꾼다.
 // 진입 값은 history state(W-06 DraftItemsState) — 깨지면 []/없음. 나가기는 nav.back()(셸이 확인창), 저장 뒤엔 빌드 상세로 replace.
 import { useLayoutEffect, useRef, useState } from 'react'
@@ -106,7 +106,12 @@ export function ItemSelectPage(props: { state: DraftItemsState | undefined }) {
           <div className={s.gridArea}>
             <div className={s.grid}>
               {shown.map((item) => (
-                <ItemIcon key={item.id} item={item} selected={itemIds.includes(item.id)} onClick={() => toggle(item)} />
+                <div key={item.id} className={s.cell}>
+                  <ItemIcon item={item} selected={itemIds.includes(item.id)} onClick={() => toggle(item)} />
+                  <span aria-hidden className={s.price}>
+                    {item.gold.total}
+                  </span>
+                </div>
               ))}
             </div>
           </div>
@@ -159,8 +164,8 @@ function SlotTray({ items, label, removeLabel, onRemove }: { items: Item[]; labe
 }
 
 const AUGMENT_COLUMNS = 3
-/** 그리드 칸·증강 카드 상한(CSS .grid max-width와 같은 값) */
-const MAX_CELL = 96
+/** 증강 카드 상한 — 오른쪽 패널(최대 400) 3열 */
+const MAX_CELL = 80
 /** 증강 칸 사이 = --space-two */
 const AUGMENT_GAP = 8
 
@@ -185,7 +190,7 @@ function DetailPanel({ champion, items, augments, headliner, statsLabel, augment
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
-  // 넓은 데스크톱에선 96에서 멈춘다(아이콘 원본 해상도·그리드 칸과 같은 상한)
+  // 넓은 데스크톱에선 MAX_CELL에서 멈춘다
   const cardSize = Math.min(MAX_CELL, Math.floor((gridWidth - AUGMENT_GAP * (AUGMENT_COLUMNS - 1)) / AUGMENT_COLUMNS))
 
   return (
