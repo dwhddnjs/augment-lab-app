@@ -51,36 +51,37 @@ export function AugmentPage({ id }: { id: string }) {
           </span>
           <h1 className={`t-title ${s.title}`}>{name}</h1>
           <p className={`t-body ${s.desc}`}>{cleanAugmentDescription(augment.description)}</p>
+          {/* 잘 맞는 챔피언은 설명과 같은 오른쪽 열 — 데스크톱에서 카드 옆 빈 칸을 채운다(모바일은 순서 그대로 아래) */}
+          <section className={s.fits} aria-labelledby="aug-fits">
+            <div className={s.head}>
+              <h2 id="aug-fits" className={`t-heading ${s.fitsTitle}`}>
+                {t('fits')}
+              </h2>
+              <span className={`t-caption ${s.sub}`}>{t('fitsNote')}</span>
+            </div>
+            {fits.length === 0 ? (
+              <EmptyState size="body">{t('noFits')}</EmptyState>
+            ) : (
+              <ul className={s.fitGrid}>
+                {fits.map(({ champion, tier, winRate }) => (
+                  <li key={champion.id}>
+                    <AppLink to="/tierlist/$champion" champion={champion.id} className={s.fit}>
+                      <GameImage src={championSquareUrl(champion.imageKey)} width={46} height={46} alt="" className={s.fitIcon} />
+                      <span className={s.fitText}>
+                        <span className={`t-label ${s.fitName}`}>{champion.name}</span>
+                        <span className={`t-caption ${s.fitRate}`}>
+                          {t('win')} <span className={s.win}>{pct(winRate)}</span>
+                        </span>
+                      </span>
+                      <TierMark tier={tier} size="label" className={s.fitTier} />
+                    </AppLink>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </div>
       </div>
-      <section className={s.fits} aria-labelledby="aug-fits">
-        <div className={s.head}>
-          <h2 id="aug-fits" className={`t-heading ${s.fitsTitle}`}>
-            {t('fits')}
-          </h2>
-          <span className={`t-caption ${s.sub}`}>{t('fitsNote')}</span>
-        </div>
-        {fits.length === 0 ? (
-          <EmptyState size="body">{t('noFits')}</EmptyState>
-        ) : (
-          <ul className={s.fitGrid}>
-            {fits.map(({ champion, tier, winRate }) => (
-              <li key={champion.id}>
-                <AppLink to="/tierlist/$champion" champion={champion.id} className={s.fit}>
-                  <GameImage src={championSquareUrl(champion.imageKey)} width={46} height={46} alt="" className={s.fitIcon} />
-                  <span className={s.fitText}>
-                    <span className={`t-label ${s.fitName}`}>{champion.name}</span>
-                    <span className={`t-caption ${s.fitRate}`}>
-                      {t('win')} <span className={s.win}>{pct(winRate)}</span>
-                    </span>
-                  </span>
-                  <TierMark tier={tier} size="label" className={s.fitTier} />
-                </AppLink>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
     </main>
   )
 }

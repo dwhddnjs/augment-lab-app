@@ -152,6 +152,9 @@
     grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
     overflow: visible;
   }
+  .page {
+    gap: var(--space-four);
+  }
   .tile {
     width: 100%;
   }

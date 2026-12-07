@@ -19,15 +19,27 @@
 .body {
   color: var(--text-secondary);
 }
-.home {
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-two);
   margin-top: var(--space-three);
+}
+.home,
+.secondary {
   padding: var(--space-double) var(--space-four);
   border-radius: var(--radius-full);
   background: var(--accent);
   color: var(--text-on-accent);
   text-decoration: none;
 }
-.home:focus-visible {
+.secondary {
+  background: var(--surface-raised);
+  color: var(--text-primary);
+}
+.home:focus-visible,
+.secondary:focus-visible {
   outline: var(--space-half) solid var(--accent);
   outline-offset: var(--space-half);
 }

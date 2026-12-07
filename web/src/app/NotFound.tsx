@@ -5,8 +5,8 @@ import { AppLink, useLocale } from './nav.tsx'
 import s from './notfound.module.css'
 
 const L = L10n({
-  ko: { head: '404 — 증강 연구소', title: '페이지를 찾을 수 없어요', body: '주소가 바뀌었거나 없는 페이지예요.', home: '메인으로' },
-  en: { head: '404 — Augment Lab', title: 'Page not found', body: "This page moved or doesn't exist.", home: 'Go to Home' },
+  ko: { head: '404 — 증강 연구소', title: '페이지를 찾을 수 없어요', body: '주소가 바뀌었거나 없는 페이지예요.', home: '메인으로', tierlist: '티어리스트', augments: '증강 도감' },
+  en: { head: '404 — Augment Lab', title: 'Page not found', body: "This page moved or doesn't exist.", home: 'Go to Home', tierlist: 'Tier List', augments: 'Augments' },
 })
 
 /** 404 head — /404 라우트(404.html)와 클라이언트 notFound(로케일 레이아웃)가 같은 태그를 내야 hydrate가 맞는다 */
@@ -19,9 +19,18 @@ export function NotFound() {
       <h1 className={`t-display ${s.code}`}>404</h1>
       <p className="t-heading">{t('title')}</p>
       <p className={`t-body ${s.body}`}>{t('body')}</p>
-      <AppLink to="/home" className={`t-label ${s.home}`}>
-        {t('home')}
-      </AppLink>
+      {/* 셸 밖이라 상단 바가 없다 — 주요 페이지로 가는 길을 여기서 준다 */}
+      <nav className={s.links}>
+        <AppLink to="/home" className={`t-label ${s.home}`}>
+          {t('home')}
+        </AppLink>
+        <AppLink to="/tierlist" className={`t-label ${s.secondary}`}>
+          {t('tierlist')}
+        </AppLink>
+        <AppLink to="/augments" className={`t-label ${s.secondary}`}>
+          {t('augments')}
+        </AppLink>
+      </nav>
     </main>
   )
 }

@@ -1,4 +1,4 @@
-/* 설정 목록 한 열 — 데스크톱에선 읽기 좋은 폭으로 가운데.
+/* 설정 목록 한 열(데스크톱은 아래 미디어 쿼리에서 두 열).
    섹션 사이 14.45 = Android IosList.SectionGap(iOS 3x 캡처) — 공용 ui/common엔 아직 없다(승격 후보, W-33과 같은 값) */
 .page {
   display: flex;
@@ -6,7 +6,8 @@
   gap: 14.45px;
   max-width: 640px;
   margin: 0 auto;
-  padding: var(--space-four) var(--space-three) var(--space-six);
+  padding: var(--space-two) var(--space-three) var(--space-six);
+  box-sizing: border-box;
 }
 .picker {
   position: relative;
@@ -37,12 +38,24 @@
   background: var(--ios-separator);
   pointer-events: none;
 }
-/* 모바일엔 상단 바가 없다 → iOS 큰 제목처럼 화면 제목을 단다. 데스크톱은 상단 바의 프로필 아이콘이 위치를 보여 준다 */
+/* 화면 제목 — 다른 페이지와 같이 본문 왼쪽 끝(모바일 16)·위(모바일 8, 데스크톱 상단 바 밑 24)에 맞춘다 */
 .title {
-  margin: 0 0 0 var(--space-three);
+  margin: 0 0 calc(var(--space-three) - 14.45px);
 }
 @media (min-width: 768px) and (not ((orientation: landscape) and (max-height: 500px))) {
+  .page {
+    /* 데스크톱: 640 가운데 한 열 대신 본문 격자(152–1288)에 붙여 섹션을 두 열로 — 웹 설정 화면 관례 */
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 14.45px var(--space-four);
+    max-width: 1200px;
+    padding-left: var(--space-five);
+    padding-right: var(--space-five);
+    padding-top: var(--space-four);
+  }
   .title {
-    display: none;
+    grid-column: 1 / -1;
+    margin-bottom: calc(var(--space-four) - 14.45px);
   }
 }
