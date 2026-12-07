@@ -15,6 +15,6 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'iphone', use: { ...devices['iPhone 15'] } },
     { name: 'pixel', use: { ...devices['Pixel 7'] } },
-    { name: 'iphone-landscape', use: { ...devices['iPhone 15 landscape'] } },
+    { name: 'iphone-landscape', use: { ...devices['iPhone 15 landscape'], viewport: { width: 844, height: 390 } } },
   ],
 })

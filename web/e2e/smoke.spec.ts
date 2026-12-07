@@ -1,12 +1,6 @@
 // W-00 스모크: 정적 결과물이 Cloudflare Pages 규칙대로 열리고, hydrate 오류가 없다. W-50이 흐름 테스트를 더한다.
-import { expect, test, type Page } from '@playwright/test'
-
-function watchErrors(page: Page): string[] {
-  const errors: string[] = []
-  page.on('pageerror', (e) => errors.push(e.message))
-  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
-  return errors
-}
+// 페이지 오류·콘솔 오류 검사는 fixtures.ts의 test가 모든 테스트에 건다.
+import { expect, test } from './fixtures.ts'
 
 const PAGES: Array<[path: string, lang: string, h1: string]> = [
   ['/', 'ko', '증강 4번, 아이템 6칸.게임 전에 미리 굴려 보세요.'], // W-40: 스텁 h1 → 랜딩 헤드라인(<br>은 textContent에 안 남는다)
@@ -22,14 +16,12 @@ const PAGES: Array<[path: string, lang: string, h1: string]> = [
 
 for (const [path, lang, h1] of PAGES) {
   test(`열림 ${path}`, async ({ page }) => {
-    const errors = watchErrors(page)
     const res = await page.goto(path)
     expect(res?.status()).toBe(200)
     await expect(page.locator('h1')).toHaveText(h1)
     await expect(page.locator('html')).toHaveAttribute('lang', lang)
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
     await page.waitForLoadState('networkidle')
-    expect(errors).toEqual([])
   })
 }
 
@@ -40,19 +32,20 @@ test('트레일링 슬래시·/ko 접두어는 정규 주소로 옮긴다', asyn
   expect(new URL(page.url()).pathname).toBe('/tierlist')
 })
 
-test('없는 주소와 모르는 로케일은 404', async ({ page }) => {
+test('없는 주소와 모르는 로케일은 404', async ({ page, errors }) => {
   for (const path of ['/nope', '/fr/tierlist']) {
     const res = await page.goto(path)
     expect(res?.status()).toBe(404)
     await expect(page.locator('h1')).toHaveText('404')
   }
+  // 문서 자체의 404는 Chromium이 콘솔에 남긴다 — 그것만 있으면 통과
+  expect(errors.filter((e) => !/status of 404 .* @ http:\/\/localhost:\d+\/(nope|fr\/tierlist)$/.test(e))).toEqual([])
+  errors.length = 0
 })
 
 test('?launch= 오버레이는 hydrate 뒤에 뜬다', async ({ page }) => {
-  const errors = watchErrors(page)
   await page.goto('/home?launch=aram&headliner=bees')
   await expect(page.getByRole('dialog')).toContainText('챔피언 선택') // W-23: 스텁 시절 'aram' 기대값을 실제 제목으로
-  expect(errors).toEqual([])
 })
 
 test('저장된 라이트 테마가 첫 페인트 전에 적용된다', async ({ page }) => {
