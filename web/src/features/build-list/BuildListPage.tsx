@@ -79,7 +79,7 @@ export function BuildListPage() {
       )}
       {shown.length === 0 ? (
         // 로딩 중(null)엔 깜빡임 없이 비워 둔다
-        builds && <EmptyState className={s.empty}>{t(all.length === 0 ? 'emptyHint' : 'noMatch')}</EmptyState>
+        builds && <EmptyState size="body" className={s.empty}>{t(all.length === 0 ? 'emptyHint' : 'noMatch')}</EmptyState>
       ) : (
         <div ref={grid} className={s.grid}>
           {cardWidth > 0 &&

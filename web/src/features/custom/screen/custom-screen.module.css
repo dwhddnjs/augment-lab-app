@@ -128,6 +128,7 @@
   }
   .left {
     flex: 1 1 0;
+    padding-inline: var(--space-two); /* 칩·카드 왼쪽 끝을 헤더(검색)·아래 패널과 같은 8에 — 화면 끝에 붙지 않게 */
   }
   .right {
     flex: none;

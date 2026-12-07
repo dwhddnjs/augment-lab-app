@@ -335,3 +335,10 @@
   overflow: hidden;
   overscroll-behavior: none;
 }
+
+/* 마우스 올림 — 터치 기기는 hover가 눌린 채 남지 않게 (hover: hover)에서만 */
+@media (hover: hover) {
+  .start:hover {
+    filter: brightness(1.08); /* 랜딩 CTA와 같다 */
+  }
+}
