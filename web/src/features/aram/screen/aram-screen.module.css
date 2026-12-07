@@ -1,0 +1,257 @@
+/* 칼바람 드래프트 화면 (spec aram.md §3, design-system.md §3.5). 카드 폭·카드 위 여백은 TSX가 화면 크기로 준다 */
+
+.screen {
+  /* Reanimated Easing — inOut(quad)·out(cubic) */
+  --ease-io: cubic-bezier(0.455, 0.03, 0.515, 0.955);
+  --ease-out-cubic: cubic-bezier(0.215, 0.61, 0.355, 1);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  user-select: none;
+}
+
+/* 화면 제목 — 보이는 제목은 없고 스크린 리더·문서 구조용 */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── 헤더: 나가기 · 로고 + 라운드 pill · 픽 현황 ── */
+.header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-two) var(--space-five);
+}
+.center {
+  position: relative;
+  display: flex;
+}
+.logo {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + var(--space-double));
+  translate: 0 -50%;
+}
+.pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-half);
+  padding: var(--space-one) var(--space-four);
+  border-radius: var(--radius-full);
+}
+.roundLabel {
+  font-weight: 800;
+  color: var(--text-primary);
+}
+.indicator {
+  display: flex;
+  align-items: center;
+  gap: var(--space-one);
+}
+.dot {
+  width: var(--space-two);
+  height: var(--space-two);
+  border-radius: var(--radius-full);
+  background: var(--border-strong);
+}
+.dotOn {
+  background: var(--accent);
+}
+.count {
+  padding-left: var(--space-two);
+  color: var(--text-secondary);
+}
+/* 폰 세로(시안 m-Aram): 좁아서 로고를 pill 옆 흐름에 두고 로고 + pill을 함께 가운데로 — 넓은 로고(K/DA)가 X에 닿지 않게 */
+@media (max-width: 767px) and (orientation: portrait) {
+  .header {
+    padding-inline: var(--space-three);
+  }
+  .center {
+    align-items: center;
+    gap: var(--space-two);
+  }
+  .logo {
+    position: static;
+    translate: none;
+  }
+}
+
+/* ── 가로 배치(데스크톱·폰 가로): 카드 n장 한 줄, 위에서 고정 거리 ── */
+.cardRow {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--space-four);
+  padding-inline: var(--space-four);
+}
+
+/* ── 세로 배치(폰 세로, 시안 m-Aram): 가로 줄 카드를 쌓는다 ── */
+.rows {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-three);
+  padding: var(--space-four) var(--space-three);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-two) + var(--space-half));
+}
+.rowPick {
+  /* all:unset을 쓰면 카드 그림자(cardShadow 클래스)까지 지운다 — 버튼 모양만 하나씩 지운다 */
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  flex: 1;
+  min-width: 0;
+  display: block;
+  border-radius: var(--radius-xl);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.rowPick:disabled {
+  cursor: default;
+}
+.rowPick:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: var(--space-one);
+}
+.rowCard {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-double);
+  box-sizing: border-box;
+  padding: var(--space-three) calc(var(--space-double) + var(--space-half));
+  border: 2px solid;
+  border-radius: var(--radius-xl);
+  background: var(--hero-card-base);
+}
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-one);
+}
+.rowName {
+  font-weight: 700;
+  color: var(--hero-text-primary);
+}
+.rowDesc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--hero-text-secondary);
+  white-space: pre-line;
+}
+.rowSticker {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.rowStickerName {
+  color: var(--stat-k);
+}
+.rowBadge {
+  flex-shrink: 0;
+}
+
+/* ── 연출(§3.5) — 카드 버튼에 건다. 카드 버튼의 all:unset보다 앞서도록 .screen 아래로 ── */
+/* 새 라운드: 카드마다 index×90 늦게, opacity 160ms·회전 90°→0 380ms */
+.screen .flipIn {
+  animation:
+    fade-in 160ms var(--ease-io) backwards,
+    flip-in 380ms var(--ease-out-cubic) backwards;
+  animation-delay: calc(var(--i) * 90ms);
+}
+/* 리롤 교체분: opacity 200ms·scale 0.96→1 240ms */
+.screen .fadeIn {
+  animation:
+    fade-in 200ms var(--ease-io),
+    scale-in 240ms var(--ease-io);
+}
+/* 고른 카드: 1→1.05(120ms)→1(90ms) */
+.screen .picked {
+  animation: bounce 210ms;
+}
+/* 고르지 않은 카드·리롤 대상: 사라진 채 멈춘다 */
+.screen .unchosen {
+  --out-scale: 0.94;
+  animation: fade-out 280ms var(--ease-io) forwards;
+}
+.screen .reroll {
+  --out-scale: 0.96;
+  animation: fade-out 200ms var(--ease-io) forwards;
+}
+/* 동작 줄이기: 회전만 빼고 fade로 등장(앱과 같다) */
+@media (prefers-reduced-motion: reduce) {
+  .screen .flipIn {
+    animation:
+      fade-in 200ms var(--ease-io),
+      scale-in 240ms var(--ease-io);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes flip-in {
+  from {
+    transform: perspective(900px) rotateY(90deg);
+  }
+  to {
+    transform: perspective(900px) rotateY(0deg);
+  }
+}
+@keyframes scale-in {
+  from {
+    scale: 0.96;
+  }
+}
+@keyframes bounce {
+  0% {
+    scale: 1;
+    animation-timing-function: var(--ease-io);
+  }
+  57.14% {
+    scale: 1.05;
+    animation-timing-function: var(--ease-io);
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+    scale: var(--out-scale);
+  }
+}
