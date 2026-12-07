@@ -323,3 +323,12 @@
     display: block;
   }
 }
+
+/* 데스크톱: 챔피언 이름이 페이지 제목 — 모바일 큰 제목(28/34)과 같은 크기 */
+@media (min-width: 768px) and (not ((orientation: landscape) and (max-height: 500px))) {
+  .name {
+    font-size: 28px;
+    line-height: 34px;
+    font-weight: 700;
+  }
+}

@@ -2,7 +2,7 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-double);
+  gap: var(--space-three); /* 제목·필터·목록 사이 — 다른 페이지 제목 아래 16(데스크톱 24)과 같게 */
   max-width: 1200px;
   margin: 0 auto;
   padding: var(--space-two) var(--space-three) var(--space-three);
@@ -25,9 +25,11 @@
 @media (min-width: 768px) and (not ((orientation: landscape) and (max-height: 500px))) {
   .page {
     padding: var(--space-four) var(--space-five) var(--space-five);
+    gap: var(--space-four);
   }
   .filter {
     width: 100%;
     max-width: 480px;
+    height: 40px;
   }
 }

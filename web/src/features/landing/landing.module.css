@@ -1,5 +1,5 @@
 /*
- * 랜딩 (시안 d-Landing 1440·m-Landing 390). 폭 1200 · 좌우 32(모바일 20), 섹션 사이 72(모바일 32).
+ * 랜딩 (시안 d-Landing 1440·m-Landing 390). 폭 1200 · 좌우 32(모바일 16 — 다른 페이지와 같은 선), 섹션 사이 72(모바일 32).
  * 모바일 = (max-width:767px) 또는 폰 가로 — 셸과 같은 조건(셸이 상단 바를 숨기는 때 여기 헤더가 나온다).
  */
 .page {
@@ -397,7 +397,7 @@
 /* ── 모바일 (시안 m-Landing) ── */
 @media (max-width: 767px), (orientation: landscape) and (max-height: 500px) {
   .page {
-    --side: calc(var(--space-three) + var(--space-one));
+    --side: var(--space-three); /* 16 — 앱 화면들과 같은 본문 왼쪽 끝 */
     --gap: var(--space-five);
   }
   .mHeader {

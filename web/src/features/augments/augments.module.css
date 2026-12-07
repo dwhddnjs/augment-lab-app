@@ -2,7 +2,7 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-four);
+  gap: var(--space-three);
   max-width: 1200px;
   margin: 0 auto;
   padding: var(--space-two) var(--space-three) var(--space-five);
@@ -38,9 +38,10 @@
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(164px, 1fr));
-  gap: var(--space-three) var(--space-double);
-  justify-items: center;
+  /* 고정 폭 칸 + space-between — 첫·끝 카드가 본문 양 끝선(16/152)에 정확히 선다 */
+  grid-template-columns: repeat(auto-fill, 164px);
+  gap: var(--space-four) var(--space-double); /* 세로 24 ≈ space-between이 만드는 가로 틈(390 폭 33, 1440 폭 30) */
+  justify-content: space-between;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -93,6 +94,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-double);
+  margin-top: var(--space-four);
 }
 .fitsTitle {
   margin: 0;
@@ -150,24 +152,38 @@
 
 @media (min-width: 768px) and (not ((orientation: landscape) and (max-height: 500px))) {
   .page {
-    padding: var(--space-five) var(--space-five) var(--space-five);
-    gap: var(--space-five);
+    /* 위 24 = 다른 공개 페이지(티어리스트·내 빌드)와 같은 제목 높이 */
+    padding: var(--space-four) var(--space-five) var(--space-five);
+    gap: var(--space-four);
   }
+  /* 데스크톱 툴바 — 필터·검색 높이 40(티어리스트와 같다) */
   .filter {
     flex: 0 1 480px;
+    height: 40px;
   }
   .search {
     flex: 0 1 360px;
+    height: 40px;
   }
-  .grid {
-    grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
-  }
+
   .detail {
     flex-direction: row;
     align-items: flex-start;
     gap: var(--space-five);
   }
+  /* 카드는 스크롤해도 왼쪽에 남는다(상단 바 밑 24) */
+  .detailCard {
+    position: sticky;
+    top: calc(var(--space-three) + 64px + var(--space-four));
+  }
+  .detailText {
+    flex: 1;
+    min-width: 0;
+  }
+  .fits {
+    margin-top: var(--space-five);
+  }
   .fitGrid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   }
 }
