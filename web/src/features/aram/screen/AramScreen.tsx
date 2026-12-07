@@ -16,7 +16,7 @@ import { cx, GlassButton, GlassSurface } from '../../../ui/surface/Glass.tsx'
 import { AramCard } from '../cards/AramCard.tsx'
 import { cardBadgeFor } from '../cards/CardMarks.tsx'
 import { SkillCard } from '../cards/SkillCard.tsx'
-import { PickDrawer } from '../drawer/PickDrawer.tsx'
+import { PickDrawer, PickDrawerContent } from '../drawer/PickDrawer.tsx'
 import { HeadlinerReveal } from '../reveal/HeadlinerReveal.tsx'
 import type { AramSearch } from '../search.ts'
 import s from './aram-screen.module.css'
@@ -24,8 +24,8 @@ import { PortraitAugmentRow, PortraitSkillRow } from './PortraitRows.tsx'
 import { type CardEntryMode, type CardExitMode, useCardPickAnim } from './useCardPickAnim.ts'
 
 const L = L10n({
-  ko: { title: '칼바람 드래프트', round: '라운드', skillRound: '스킬 강화', exit: '나가기', picks: '픽 현황' },
-  en: { title: 'ARAM draft', round: 'Round', skillRound: 'Empower', exit: 'Exit', picks: 'Picks' },
+  ko: { title: '칼바람 드래프트', round: '라운드', skillRound: '스킬 강화', exit: '나가기', picks: '픽 현황', keys: '{keys} 키로 선택 · Esc 나가기' },
+  en: { title: 'ARAM draft', round: 'Round', skillRound: 'Empower', exit: 'Exit', picks: 'Picks', keys: 'Press {keys} to pick · Esc to exit' },
 })
 
 /** 헤더 로고 잉크 긴 변 — 정사각 로고는 40이면 라운드 pill과 키가 같아 무겁다 */
@@ -34,6 +34,12 @@ const HEADER_LOGO_INK = 32
 const CARD_TOP_RATIO = 0.07
 /** 이 폭 미만의 세로 화면이 폰 세로 배치 */
 const PORTRAIT_MAX_WIDTH = 768
+/** 이 크기 이상이면 데스크톱 배치 — 픽 현황을 서랍 대신 오른쪽 패널로 늘 띄우고, 카드는 세로 가운데 */
+const WIDE_MIN = { w: 1100, h: 600 }
+/** 오른쪽 패널 폭(CSS .aside와 같은 값) */
+const ASIDE_WIDTH = 340
+/** 데스크톱 카드 폭 상한 — 더 키우면 한 번에 훑어보기 어렵고 화면이 카드로만 찬다 */
+const CARD_MAX_WIDTH = 272
 
 /** 주소의 챔피언(id 또는 소문자 slug) → 데이터의 id. 모르면 undefined */
 export function resolveChampionId(ids: Iterable<string>, raw: string | undefined): string | undefined {
@@ -89,6 +95,7 @@ function AramDraftView({ championId, search }: { championId: string; search: Ara
   const rootRef = useRef<HTMLDivElement>(null)
   const size = useElementSize(rootRef)
   const portrait = size.w < PORTRAIT_MAX_WIDTH && size.h > size.w
+  const wide = size.w >= WIDE_MIN.w && size.h >= WIDE_MIN.h
 
   // 카드 아이콘은 등장 연출 동안 받아 둔다(리롤로 한 장만 바뀌어도). 펜타킬 스킬 아이콘도.
   useEffect(() => {
@@ -137,7 +144,10 @@ function AramDraftView({ championId, search }: { championId: string; search: Ara
   // 열혈 팬의 21레벨 증강은 5라운드로 센다. K/DA 보너스는 4라운드 뒤 덤이라 `4 / 4`를 유지한다.
   const total = id === 'worlds' ? draft.rounds : ARAM_ROUNDS
   const heartsteel = id === 'heartsteel'
-  const cardWidth = cardWidthFor(size.w, size.h, CARD_GAP, CARD_HEIGHT_RATIO, draft.cardCount)
+  const cardWidth = wide
+    ? Math.min(CARD_MAX_WIDTH, cardWidthFor(size.w - ASIDE_WIDTH, size.h, CARD_GAP, CARD_HEIGHT_RATIO, draft.cardCount))
+    : cardWidthFor(size.w, size.h, CARD_GAP, CARD_HEIGHT_RATIO, draft.cardCount)
+  const keys = Array.from({ length: skills ? skills.length : draft.cardCount }, (_, i) => i + 1).join(' · ')
   const motion = (i: number) => ({
     className: motionClass(anim.exit[i]!, anim.entry[i]!),
     style: { '--i': i } as CSSProperties,
@@ -192,17 +202,37 @@ function AramDraftView({ championId, search }: { championId: string; search: Ara
             <RoundIndicator round={Math.min(draft.round, total)} total={total} />
           </GlassSurface>
         </div>
-        <GlassButton icon={{ kind: 'sf', name: 'list.bullet' }} aria-label={t('picks')} onClick={() => setDrawerOpen(true)} />
+        {wide ? (
+          <span className={s.headerSpacer} />
+        ) : (
+          <GlassButton icon={{ kind: 'sf', name: 'list.bullet' }} aria-label={t('picks')} onClick={() => setDrawerOpen(true)} />
+        )}
       </header>
 
-      {introDone &&
+      {wide ? (
+        <div className={s.wideBody}>
+          <main className={s.wideStage}>
+            {introDone && (
+              <>
+                <div className={s.wideRow}>{cards}</div>
+                <p className={cx('t-caption', s.keyHint)}>{t('keys').replace('{keys}', keys)}</p>
+              </>
+            )}
+          </main>
+          <aside className={s.aside} aria-label={t('picks')}>
+            <PickDrawerContent picked={draft.picked} championId={championId} headliner={draft.progress} />
+          </aside>
+        </div>
+      ) : (
+        introDone &&
         (portrait ? (
           <main className={s.rows}>{cards}</main>
         ) : (
           <main className={s.cardRow} style={{ paddingTop: Math.round(size.h * CARD_TOP_RATIO) }}>
             {cards}
           </main>
-        ))}
+        ))
+      )}
 
       {!introDone && (
         <HeadlinerReveal

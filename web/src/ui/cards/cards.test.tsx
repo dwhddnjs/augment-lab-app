@@ -2,7 +2,7 @@ import { renderToString } from 'react-dom/server'
 import { expect, test } from 'vitest'
 import type { Augment } from '../../core/data/models.ts'
 import { AugmentTile } from './AugmentTile.tsx'
-import { cardHeight, cardWidthFor, descLineCount, RarityCardFrame, splitAmounts } from './RarityCardFrame.tsx'
+import { cardHeight, cardText, cardWidthFor, descLineCount, RarityCardFrame, splitAmounts } from './RarityCardFrame.tsx'
 
 const aug: Augment = {
   id: 'x',
@@ -45,4 +45,10 @@ test('타일: 테두리 희귀도색, 아이콘 0.75, 글리프 그 0.8', () => 
   expect(html).toContain('background:var(--hero-tile-bg)')
   expect(html).toContain('width:33px') // 이미지 상자 round(44·0.75)
   expect(html).toContain('font-size:26px') // round(33·0.8)
+})
+
+test('cardText: 글자는 카드 폭에 비례하고 작은 카드에선 바닥값', () => {
+  expect(cardText(110, false)).toMatchObject({ name: 12, desc: 9 })
+  expect(cardText(272, false)).toMatchObject({ name: 16.5, desc: 12 })
+  expect(cardText(90, true)).toMatchObject({ name: 10, desc: 7.5 })
 })

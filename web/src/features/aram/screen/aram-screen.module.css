@@ -246,3 +246,42 @@
     scale: var(--out-scale);
   }
 }
+
+/* ── 데스크톱(≥1100×600): 왼쪽 무대(카드 세로 가운데) + 오른쪽 픽 현황 패널(서랍 대신 늘 보인다) ── */
+.headerSpacer {
+  width: 44px;
+}
+.wideBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.wideStage {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-five);
+  padding: var(--space-four);
+}
+.wideRow {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--space-four);
+}
+.keyHint {
+  margin: 0;
+  color: var(--text-tertiary);
+}
+.aside {
+  flex: none;
+  width: 340px; /* ASIDE_WIDTH */
+  box-sizing: border-box;
+  overflow-y: auto;
+  scrollbar-width: none;
+  border-left: 1px solid var(--border-subtle);
+  background: var(--surface-raised);
+}
