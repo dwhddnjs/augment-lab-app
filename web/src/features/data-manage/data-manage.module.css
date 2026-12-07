@@ -1,10 +1,14 @@
-/* 설정 목록 한 열 — 데스크톱에선 읽기 좋은 폭으로 가운데 */
+/* 설정 목록 한 열 — 데스크톱에선 읽기 좋은 폭으로 가운데.
+   섹션 사이 14.45 = Android IosList.SectionGap(iOS 3x 캡처) — 공용 SettingsSection엔 아직 없다(승격 후보) */
 .page {
+  display: flex;
+  flex-direction: column;
+  gap: 14.45px;
   max-width: 640px;
   margin: 0 auto;
-  padding: var(--space-four) var(--space-four) var(--space-six);
+  padding: var(--space-four) var(--space-three) var(--space-six);
 }
 .title {
-  margin: 0 0 var(--space-four);
+  margin: 0 0 var(--space-two);
   text-align: center;
 }
