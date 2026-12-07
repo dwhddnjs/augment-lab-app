@@ -32,14 +32,20 @@ test('트레일링 슬래시·/ko 접두어는 정규 주소로 옮긴다', asyn
   expect(new URL(page.url()).pathname).toBe('/tierlist')
 })
 
-test('없는 주소와 모르는 로케일은 404', async ({ page, errors }) => {
-  for (const path of ['/nope', '/fr/tierlist']) {
+// W-51-01: 404.html(ko·en)과 클라이언트 notFound 렌더가 같아야 hydrate 오류(React #418)가 없다. 라이트 테마도 유지
+const NOT_FOUND = ['/nope', '/en/nope', '/fr/tierlist', '/tierlist/nope', '/en/tierlist/nope', '/augments/nope', '/en/augments/nope']
+test('없는 주소·모르는 로케일·없는 챔피언/증강은 404', async ({ page, errors }) => {
+  await page.addInitScript(() => localStorage.setItem('theme:v1', 'light'))
+  for (const path of NOT_FOUND) {
     const res = await page.goto(path)
     expect(res?.status()).toBe(404)
     await expect(page.locator('h1')).toHaveText('404')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    await expect(page).toHaveTitle(path.startsWith('/en/') ? '404 — Augment Lab' : '404 — 증강 연구소')
+    await page.waitForLoadState('networkidle')
   }
   // 문서 자체의 404는 Chromium이 콘솔에 남긴다 — 그것만 있으면 통과
-  expect(errors.filter((e) => !/status of 404 .* @ http:\/\/localhost:\d+\/(nope|fr\/tierlist)$/.test(e))).toEqual([])
+  expect(errors.filter((e) => !/status of 404 .* @ http:\/\/localhost:\d+\/(en\/)?(nope|fr\/tierlist|tierlist\/nope|augments\/nope)$/.test(e))).toEqual([])
   errors.length = 0
 })
 

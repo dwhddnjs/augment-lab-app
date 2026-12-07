@@ -1,8 +1,8 @@
 // 앱 셸(spec app-shell §3·§4, design-system §2.10, Android app/shell/CustomTabBar.kt) — 로케일 레이아웃({-$locale}/route.tsx)의 component.
 // - 모바일(<768)·폰 가로: 떠 있는 캡슐 탭바 + 원형 `+`. 데스크톱: 상단 바(로고·메뉴·언어·마이페이지·드래프트 시작). 둘 다 그리고 CSS가 고른다(hydration 일치).
 // - 드래프트 3화면: 풀스크린·스크롤 잠금, 드래프트 밖으로 가는 이동은 나가기 확인(useBlocker). 드래프트 사이·저장 뒤 빌드 상세는 그냥 보낸다.
-// - 랜딩(/)·빌드 상세(/build)는 탭바 없음(랜딩은 자체 모바일 머리, 앱의 빌드 상세는 탭바를 덮는다). /404는 아무것도 없음(404.html과 notFound 화면이 같게).
-import { Outlet, useBlocker, useLocation } from '@tanstack/react-router'
+// - 랜딩(/)·빌드 상세(/build)는 탭바 없음(랜딩은 자체 모바일 머리, 앱의 빌드 상세는 탭바를 덮는다). /404·없는 주소는 아무것도 없음(404.html과 notFound 화면이 같게).
+import { Outlet, useBlocker, useLocation, useMatch } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
 import type { Locale } from '../core/data/locale.ts'
 import { L10n } from '../core/settings/l10n.ts'
@@ -94,7 +94,9 @@ export function draftMayLeaveTo(next: { pathname: string; search: unknown }): bo
 
 export function AppShell() {
   const route = appRoute(useLocation({ select: (l) => l.pathname }))
-  const kind = shellKind(route)
+  // 없는 주소(/en/nope)는 레이아웃 Outlet에 404가 그려진다 — 404.html처럼 셸 없이
+  const notFound = useMatch({ strict: false, select: (m) => !!m._notFound })
+  const kind = notFound ? 'bare' : shellKind(route)
   if (kind === 'draft') return <DraftLayout route={route} />
   if (kind === 'bare') return <Outlet />
   return (
