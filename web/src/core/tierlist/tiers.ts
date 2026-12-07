@@ -40,6 +40,8 @@ export interface TierAugment {
   augment: Augment
   /** 소스 티어(1~4) — 표시는 augTierOf */
   tier: number
+  /** 이 챔피언에서의 증강 승률(0~1) */
+  winRate: number
 }
 
 export interface AugmentGroup {
@@ -55,9 +57,9 @@ const RARITIES: readonly AugmentRarity[] = ['prismatic', 'gold', 'silver']
  */
 export function augmentGroups(row: TierRow | undefined, d: Pick<GameData, 'tierlist' | 'augmentPool'>): AugmentGroup[] {
   const pool = new Map(d.augmentPool.map((a) => [a.id, a]))
-  const entries = (row?.augments ?? []).flatMap(([i, , tier]) => {
+  const entries = (row?.augments ?? []).flatMap(([i, win, tier]) => {
     const augment = pool.get(d.tierlist.augIds[i]!)
-    return augment ? [{ augment, tier }] : []
+    return augment ? [{ augment, tier, winRate: win / 10000 }] : []
   })
   return RARITIES.map((rarity) => ({
     rarity,

@@ -14,7 +14,7 @@ test('랜딩 → 홈 → + → 칼바람 → 아이템 → 저장 → 상세 →
   await expect(page.locator('h1')).toHaveText('메인')
 
   // + → 칼바람 → 챔피언 → ✓
-  await page.getByRole('button', { name: isDesktop(info.project.name) ? '드래프트 시작' : '추가' }).click()
+  await page.getByRole('link', { name: isDesktop(info.project.name) ? '드래프트 시작' : '추가' }).click()
   await page.getByRole('dialog', { name: '드래프트 모드' }).getByRole('button', { name: /칼바람/ }).click()
   const sheet = page.getByRole('dialog', { name: '챔피언 선택' })
   await sheet.getByRole('searchbox').fill('아리')
@@ -53,7 +53,7 @@ test('랜딩 → 홈 → + → 칼바람 → 아이템 → 저장 → 상세 →
 
 test('커스텀: 증강·아이템 담기 → 저장 → 상세', async ({ page }, info) => {
   await page.goto('/home')
-  await page.getByRole('button', { name: isDesktop(info.project.name) ? '드래프트 시작' : '추가' }).click()
+  await page.getByRole('link', { name: isDesktop(info.project.name) ? '드래프트 시작' : '추가' }).click()
   await page.getByRole('dialog', { name: '드래프트 모드' }).getByRole('button', { name: /커스텀/ }).click()
   const sheet = page.getByRole('dialog', { name: '챔피언 선택' })
   await sheet.getByRole('searchbox').fill('가렌')
@@ -103,7 +103,7 @@ test('마이페이지: 테마·언어를 바꾸면 저장되고 새로고침해�
   await page.goto('/home')
   await expect(page.locator('h1')).toHaveText('메인')
   // 상단 바 언어 버튼
-  await page.getByRole('group', { name: '언어' }).getByRole('button', { name: 'EN' }).click()
+  await page.getByRole('group', { name: '언어' }).getByRole('link', { name: 'EN' }).click()
   await expect(page).toHaveURL(/\/en\/home$/)
   await expect(page.locator('h1')).toHaveText('Home')
 })

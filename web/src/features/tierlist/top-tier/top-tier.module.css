@@ -49,3 +49,16 @@
   text-overflow: ellipsis;
   color: var(--text-secondary);
 }
+
+/* 데스크톱: 숨긴 가로 스크롤은 마우스로 넘길 수 없다 → S티어 전원을 줄바꿈 격자로 */
+@media (min-width: 768px) and (not ((orientation: landscape) and (max-height: 500px))) {
+  .row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, calc(56px + var(--space-two)));
+    justify-content: space-between;
+    row-gap: var(--space-three);
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+}

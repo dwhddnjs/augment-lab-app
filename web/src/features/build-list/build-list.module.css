@@ -17,14 +17,9 @@
   text-align: center;
   padding-top: var(--space-four);
 }
-/* 모바일엔 상단 바가 없다 → iOS 큰 제목처럼 화면 제목을 단다 */
+/* 화면 제목 — 데스크톱도 다른 공개 페이지(티어리스트·도감)처럼 단다 */
 .title {
   margin: 0;
-}
-@media (min-width: 768px) and (not ((orientation: landscape) and (max-height: 500px))) {
-  .title {
-    display: none;
-  }
 }
 /* 데스크톱: 상단 바(셸 topWrap — 폭 1200·좌우 32)와 같은 단에 맞추고, 세그먼트는 앱 폭 정도로 */
 @media (min-width: 768px) and (not ((orientation: landscape) and (max-height: 500px))) {

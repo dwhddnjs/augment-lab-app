@@ -57,16 +57,17 @@
   mask: var(--mask) center / contain no-repeat;
 }
 
-/* ── 그리드: 4열(≥768은 8열), 칸 패딩 4·줄 간격 8 ── */
+/* ── 그리드: 4열(≥768은 76 이상 자동), 칸 패딩 4·줄 간격 8 ── */
 .grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   row-gap: var(--space-two);
   padding: 0 calc(var(--space-three) + var(--space-one)) var(--space-three);
 }
+/* 데스크톱: 칸 76 이상으로 폭을 채운다(창 880이면 10열) — 8열 고정이면 칸이 100을 넘어 한 화면에 몇 명 안 보인다 */
 @media (min-width: 768px) {
   .grid {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
   }
 }
 .cell {

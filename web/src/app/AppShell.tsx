@@ -2,12 +2,12 @@
 // - 모바일(<768)·폰 가로: 떠 있는 캡슐 탭바 + 원형 `+`. 데스크톱: 상단 바(로고·메뉴·언어·마이페이지·드래프트 시작). 둘 다 그리고 CSS가 고른다(hydration 일치).
 // - 드래프트 3화면: 풀스크린·스크롤 잠금, 드래프트 밖으로 가는 이동은 나가기 확인(useBlocker). 드래프트 사이·저장 뒤 빌드 상세는 그냥 보낸다.
 // - 랜딩(/)·빌드 상세(/build)는 탭바 없음(랜딩은 자체 모바일 머리, 앱의 빌드 상세는 탭바를 덮는다). /404·없는 주소는 아무것도 없음(404.html과 notFound 화면이 같게).
-import { Outlet, useBlocker, useLocation, useMatch } from '@tanstack/react-router'
-import type { CSSProperties } from 'react'
+import { Outlet, useBlocker, useLocation, useMatch, useRouter } from '@tanstack/react-router'
+import type { CSSProperties, MouseEvent, ReactNode } from 'react'
 import type { Locale } from '../core/data/locale.ts'
 import { L10n } from '../core/settings/l10n.ts'
 import { Icon } from '../design/Icon.tsx'
-import { useSetLocale } from '../infra/settings/settings.ts'
+import { localeSwitch, useSetLocale } from '../infra/settings/settings.ts'
 import { ConfirmDialog } from '../ui/common/Modal.tsx'
 import { springEasing } from '../ui/common/spring.ts'
 import { GlassSurface } from '../ui/surface/Glass.tsx'
@@ -142,8 +142,8 @@ const LOCALE_LABEL: Record<Locale, string> = { ko: 'KO', en: 'EN' }
 function TopBar() {
   const locale = useLocale()
   const t = L.t(locale)
-  const nav = useAppNav()
   const setLocale = useSetLocale()
+  const router = useRouter()
   return (
     <header className={s.topWrap}>
       <nav className={s.topBar} aria-label={t('menu')}>
@@ -171,19 +171,30 @@ function TopBar() {
           {(['ko', 'en'] as const).map((l, i) => (
             <span key={l}>
               {i > 0 && <span aria-hidden> · </span>}
-              <button type="button" className={s.localeButton} aria-pressed={l === locale} lang={l} onClick={() => l !== locale && setLocale(l)}>
+              {/* 링크 — hydrate 전에 눌러도 그 언어 주소로 가고, 크롤러가 언어별 주소를 따라간다. hydrate 뒤엔 저장 + 라우터 이동 */}
+              <a
+                href={router.buildLocation(localeSwitch(l)).href}
+                className={s.localeButton}
+                aria-current={l === locale ? 'true' : undefined}
+                lang={l}
+                onClick={(e) => {
+                  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+                  e.preventDefault()
+                  if (l !== locale) void setLocale(l)
+                }}
+              >
                 {LOCALE_LABEL[l]}
-              </button>
+              </a>
             </span>
           ))}
         </span>
         <AppLink to="/mypage" className={s.iconLink} aria-label={t('mypage')}>
           <Icon kind="mi" name="account-circle" size={24} />
         </AppLink>
-        <button type="button" className={s.start} onClick={() => nav.launch('mode')}>
+        <LaunchLink className={s.start}>
           <PlusGlyph size={16} stroke={2.6} />
           {t('start')}
-        </button>
+        </LaunchLink>
       </nav>
     </header>
   )
@@ -196,7 +207,6 @@ const TAB_SPRING = springEasing({ stiffness: 400, damping: 2 * 0.8 * Math.sqrt(4
 
 function TabBar({ tab }: { tab: Tab | null }) {
   const t = L.t(useLocale())
-  const nav = useAppNav()
   const index = tab ? TABS.indexOf(tab) : -1
   const links = { home: '/home', tierlist: '/tierlist', mypage: '/mypage' } as const
   return (
@@ -229,9 +239,9 @@ function TabBar({ tab }: { tab: Tab | null }) {
           </div>
         </GlassSurface>
         <GlassSurface kind="chrome" className={s.plus}>
-          <button type="button" aria-label={t('plus')} onClick={() => nav.launch('mode')}>
+          <LaunchLink aria-label={t('plus')}>
             <PlusGlyph size={18.3} stroke={2.3} />
-          </button>
+          </LaunchLink>
         </GlassSurface>
       </nav>
     </>
@@ -276,5 +286,27 @@ function BarsGlyph() {
         <rect key={x} x={x + e} y={21.3 - h + e} width={w - sw} height={h - sw} rx={2.2} />
       ))}
     </svg>
+  )
+}
+
+/**
+ * 드래프트 시작(모드 선택 오버레이) 링크 — href는 지금 주소 + `?launch=mode`라 hydrate 전에 눌러도 같은 오버레이가 열린다.
+ * href를 `?`로 시작하는 상대 주소로 두는 건 프리렌더 크롤러(`/`·`./`만 따라간다)가 페이지마다 ?launch= 사본을 굽지 않게.
+ * hydrate 뒤엔 새로 불러오지 않고 라우터로 연다(nav.launch). 새 탭·수정 키 클릭은 브라우저에 맡긴다.
+ */
+function LaunchLink({ className, children, 'aria-label': ariaLabel }: { className?: string; children: ReactNode; 'aria-label'?: string }) {
+  const nav = useAppNav()
+  const params = new URLSearchParams(useLocation().searchStr)
+  params.delete('headliner')
+  params.set('launch', 'mode')
+  const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    void nav.launch('mode')
+  }
+  return (
+    <a href={`?${params}`} className={className} aria-label={ariaLabel} onClick={onClick}>
+      {children}
+    </a>
   )
 }

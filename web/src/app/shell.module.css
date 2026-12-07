@@ -111,7 +111,7 @@
   padding: var(--space-two);
   cursor: pointer;
 }
-.localeButton[aria-pressed='true'] {
+.localeButton[aria-current='true'] {
   color: var(--accent);
 }
 .iconLink {
@@ -143,6 +143,7 @@
   line-height: 20px;
   font-weight: 700;
   white-space: nowrap;
+  text-decoration: none;
   cursor: pointer;
 }
 .start:active {
@@ -151,7 +152,7 @@
 .topBar a:focus-visible,
 .topBar button:focus-visible,
 .tabBar a:focus-visible,
-.plus button:focus-visible {
+.plus a:focus-visible {
   outline: var(--space-half) solid var(--accent);
   outline-offset: var(--space-half);
 }
@@ -240,7 +241,7 @@
   height: var(--tab-h);
   border-radius: var(--radius-full);
 }
-.plus button {
+.plus a {
   width: 100%;
   height: 100%;
   display: flex;
@@ -263,7 +264,7 @@
   --tab-tint: var(--ios-tab-tint-dimmed);
   --tab-content: var(--ios-glass-content-dimmed);
 }
-:global(html):has(dialog[role='alertdialog'][open]) .plus button {
+:global(html):has(dialog[role='alertdialog'][open]) .plus a {
   color: var(--ios-tab-tint-dimmed);
 }
 

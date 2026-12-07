@@ -29,6 +29,17 @@ export { expect }
 /** 데스크톱 프로필인가(무거운 흐름은 여기서만 돈다) */
 export const isDesktop = (projectName: string) => projectName === 'desktop'
 
+/**
+ * hydrate가 끝날 때까지 — 셸 링크에 React props가 붙으면 끝난 것. 드래프트 시작·언어는 링크라 hydrate 전에 누르면
+ * 문서를 새로 연다(사용자에겐 맞는 동작). 앱 안 이동이 필요한 테스트(뒤로 막기 등)는 이걸 먼저 기다린다.
+ */
+export async function hydrated(page: Page) {
+  await page.waitForFunction(() => {
+    const el = document.querySelector('nav a')
+    return !!el && Object.keys(el).some((k) => k.startsWith('__reactProps'))
+  })
+}
+
 /** 저장된 빌드(localStorage builds:v1) */
 export async function savedBuilds(page: Page): Promise<Array<{ id: string; championId: string; augmentIds: string[]; itemIds: string[] }>> {
   return page.evaluate(() => JSON.parse(localStorage.getItem('builds:v1') ?? '[]'))
