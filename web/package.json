@@ -1,0 +1,37 @@
+{
+  "name": "augment-lab-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "assets": "node scripts/copy-assets.ts",
+    "dev": "npm run assets && vite dev",
+    "build": "npm run assets && vite build && node scripts/check-dist.ts",
+    "preview": "wrangler pages dev dist/client",
+    "deploy": "npm run build && wrangler pages deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@tanstack/react-router": "^1.171.0",
+    "@tanstack/react-start": "^1.170.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261201.1": true,
+    "fsevents@2.3.3": false
+  }
+}

@@ -1,0 +1,35 @@
+/* 좌우 16, 위 8, 요소 사이 12(Spacing.double) — iOS BuildListScreen. 데스크톱은 상단 바와 같은 1200 폭 안 */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-three); /* 제목·필터·목록 사이 — 다른 페이지 제목 아래 16(데스크톱 24)과 같게 */
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-two) var(--space-three) var(--space-three);
+  box-sizing: border-box;
+}
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-double);
+}
+.empty {
+  text-align: center;
+  padding-top: var(--space-five); /* 도감·티어리스트 빈 결과와 같은 크기·위치 */
+}
+/* 화면 제목 — 데스크톱도 다른 공개 페이지(티어리스트·도감)처럼 단다 */
+.title {
+  margin: 0;
+}
+/* 데스크톱: 상단 바(셸 topWrap — 폭 1200·좌우 32)와 같은 단에 맞추고, 세그먼트는 앱 폭 정도로 */
+@media (min-width: 768px) and (not ((orientation: landscape) and (max-height: 500px))) {
+  .page {
+    padding: var(--space-four) var(--space-five) var(--space-five);
+    gap: var(--space-four);
+  }
+  .filter {
+    width: 100%;
+    max-width: 480px;
+    height: 40px;
+  }
+}

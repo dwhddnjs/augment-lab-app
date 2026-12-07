@@ -1,0 +1,199 @@
+/* 빌드 카드 (spec home-builds.md §2, 앱 UI/Builds/BuildCard). 폭·높이·배지 크기는 TSX가 인라인으로 준다.
+   카드 위는 모드와 무관하게 어두운 톤 — 감싸는 .wrap에 data-theme="dark". 조명색은 --tone(헤드라이너 색·커스텀 accent) */
+
+.wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: var(--hero-card-base);
+  color: var(--hero-text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  /* 길게 누르기 = 삭제 — 글자 선택·iOS 콜아웃(이미지 저장 메뉴)·탭 하이라이트가 끼어들지 않게 */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.card:active {
+  opacity: 0.92;
+}
+.card:focus-visible {
+  outline: var(--space-half) solid var(--accent);
+  outline-offset: var(--space-half);
+}
+/* 글로우 0 6px 14px -8px C4D */
+.toned {
+  box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--tone) var(--stage-alpha-glow), transparent);
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* 그림은 가리지 않는다 — 글자가 놓이는 아래쪽에만 scrim(모드 무관) */
+.scrim {
+  background: linear-gradient(
+    var(--hero-scrim-dark-0) 52%,
+    var(--hero-scrim-dark-1) 70%,
+    var(--hero-scrim-dark-2) 85%,
+    var(--hero-scrim-dark-3) 100%
+  );
+}
+/* 배지 자리만 어둡게 — 앱은 (0,0)→(0.6,0.3) 단위 좌표 그라데이션(stops 0·0.45·1).
+   카드 비율 0.7에서 그 방향은 125.5deg, CSS 그라데이션 길이 대비 앱 끝점은 44.85% → stops 0·20.2·44.85%. 테두리보다 먼저 깐다 */
+.corner {
+  background: linear-gradient(
+    125.5deg,
+    var(--hero-scrim-corner-0) 0%,
+    var(--hero-scrim-corner-1) 20.2%,
+    var(--hero-scrim-corner-2) 44.85%
+  );
+}
+/* 테두리는 그림·scrim 위에 따로 얹는다 — 카드 자체 border는 그림 아래 깔린다 */
+.edge {
+  border-radius: var(--radius-xl);
+  border: var(--hairline) solid var(--hero-tile-border);
+}
+.toned .edge {
+  border: 1px solid color-mix(in srgb, var(--tone) var(--stage-alpha-edge), transparent);
+}
+
+/* 윗줄 높이를 날짜 캡슐(26)에 고정 — 배지 상자는 로고마다 높이가 달라 캡슐보다 크면 위아래로 고르게 넘친다 */
+.top {
+  position: absolute;
+  top: var(--space-two);
+  left: var(--space-two);
+  right: var(--space-two);
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.badge {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.logo {
+  background: var(--logo) center / contain no-repeat;
+}
+.pill {
+  box-sizing: border-box;
+  height: 26px;
+  min-width: 26px;
+  padding: 0 calc(var(--space-one) + var(--space-half));
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--hero-tile-bg);
+  color: var(--hero-text-primary);
+  /* caption(12)은 26 캡슐 안에서 커 보여 한 단계 줄인다 */
+  font-size: 11px;
+  line-height: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: opacity 120ms ease-out;
+}
+
+.bottom {
+  position: absolute;
+  left: var(--space-double);
+  right: var(--space-double);
+  bottom: var(--space-double);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-two);
+}
+.names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.title,
+.name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  /* scrim이 옅은 윗줄이 밝은 그림 위에 놓여도 읽히게(RN textShadowRadius 6) */
+  text-shadow: 0 0 6px var(--hero-scrim-dark-3);
+}
+.title {
+  color: var(--hero-text-secondary);
+}
+.name {
+  color: var(--hero-text-primary);
+  font-weight: 800;
+}
+.augs {
+  display: flex;
+  gap: var(--space-one);
+}
+.more {
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--hero-tile-border);
+  background: var(--hero-tile-bg);
+  color: var(--hero-text-primary);
+}
+
+/* 웹 삭제 버튼 — 마우스 호버·키보드 포커스 때만 날짜 캡슐 자리에 뜬다(터치는 길게 누르기) */
+.delete {
+  position: absolute;
+  top: var(--space-two);
+  right: var(--space-two);
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--hero-tile-bg);
+  color: var(--hero-text-primary);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease-out;
+}
+.delete:focus-visible {
+  outline: var(--space-half) solid var(--accent);
+  outline-offset: var(--space-half);
+}
+.wrap:has(:focus-visible) .delete {
+  opacity: 1;
+  pointer-events: auto;
+}
+.wrap:has(:focus-visible) .pill {
+  opacity: 0;
+}
+@media (hover: hover) {
+  .wrap:hover .delete {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .wrap:hover .pill {
+    opacity: 0;
+  }
+  .delete:hover {
+    color: var(--status-danger);
+  }
+}

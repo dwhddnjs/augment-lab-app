@@ -1,0 +1,179 @@
+/* 커스텀 화면 (spec custom.md §2). 치수는 Android feature/custom/screen(iOS 3x 캡처) 그대로 */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  background: var(--surface-base);
+}
+.dragging {
+  user-select: none;
+}
+/* ── 헤더: X | 검색 · 토글(정중앙) | ✓ ⚙ ── 좌우 8, 위 8 · 아래 4 */
+.header {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 300px) auto 1fr;
+  grid-template-areas: 'exit search toggle actions';
+  align-items: center;
+  gap: var(--space-two);
+  padding: var(--space-two) var(--space-two) var(--space-one);
+}
+.exit {
+  grid-area: exit;
+  justify-self: start;
+}
+.search {
+  grid-area: search;
+  height: 32px;
+}
+.toggle {
+  grid-area: toggle;
+}
+.actions {
+  grid-area: actions;
+  justify-self: end;
+  display: flex;
+  gap: var(--space-two);
+}
+
+/* 증강↔아이템 토글 — 세그먼트 58 × 2 + 안쪽 4, 높이 32, 노브 180ms inOut(quad) */
+.toggleTrack {
+  --seg: 58px;
+  --pad: var(--space-one);
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: calc(var(--seg) * 2 + var(--pad) * 2);
+  height: 32px;
+  margin: 0;
+  padding: 0 var(--pad);
+  box-sizing: border-box;
+  border: 0.75px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+.toggleTrack:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.knob {
+  position: absolute;
+  top: var(--pad);
+  left: var(--pad);
+  width: var(--seg);
+  height: calc(100% - var(--pad) * 2);
+  border-radius: var(--radius-full);
+  background: var(--accent-subtle);
+  transition: transform 180ms cubic-bezier(0.455, 0.03, 0.515, 0.955);
+}
+.knob[data-item] {
+  transform: translateX(var(--seg));
+}
+.seg {
+  position: relative;
+  width: var(--seg);
+  color: var(--text-tertiary);
+  font: 700 11px/16px var(--font-sans);
+  text-align: center;
+  white-space: nowrap;
+}
+.segOn {
+  color: var(--accent);
+}
+
+/* ── 본문: 좌 6.5 : 우 4.5 ── */
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.left {
+  flex: 6.5 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.left > * {
+  flex: 1;
+  min-height: 0;
+}
+/* 데스크톱: 오른쪽 선택 패널은 고정 폭 — 넓은 화면의 남는 폭은 카드 그리드가 열을 늘려 쓴다 */
+.right {
+  flex: 0 0 clamp(360px, 30vw, 460px);
+  min-width: 0;
+  min-height: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* 폰 세로(시안 m-Custom): 헤더 두 줄(X·토글·✓⚙ / 검색), 위 그리드 · 아래 선택 패널 */
+@media (max-width: 767px) and (orientation: portrait) {
+  .header {
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      'exit toggle actions'
+      'search search search';
+  }
+  .toggle {
+    justify-self: center;
+  }
+  .search {
+    max-width: none;
+  }
+  .body {
+    flex-direction: column;
+  }
+  .left {
+    flex: 1 1 0;
+    padding-inline: var(--space-two); /* 칩·카드 왼쪽 끝을 헤더(검색)·아래 패널과 같은 8에 — 화면 끝에 붙지 않게 */
+  }
+  .right {
+    flex: none;
+    height: 42%;
+    padding-top: var(--space-two);
+    border-top: 1px solid var(--border-subtle);
+  }
+}
+
+/* ── 데스크톱(≥1100×600): 앱 치수(토글 11px·검색 32)를 웹 크기로, 오른쪽은 고정 폭 사이드바(칼바람 드래프트 aside와 같은 340) ── */
+@media (min-width: 1100px) and (min-height: 600px) {
+  .header {
+    grid-template-columns: 1fr minmax(0, 400px) auto 1fr;
+    gap: var(--space-double);
+    padding: var(--space-double) var(--space-three);
+  }
+  .search {
+    height: 40px;
+  }
+  .toggleTrack {
+    --seg: 88px;
+    height: 40px;
+  }
+  .seg {
+    font: 700 14px/20px var(--font-sans);
+  }
+  .right {
+    flex: 0 0 340px;
+    border-left: 1px solid var(--border-subtle);
+  }
+}
+
+/* ── 정렬 서랍 ── 내용은 서랍 왼쪽에서 32, 위 73 */
+.drawer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-two);
+  padding: 73px var(--space-five) var(--space-five);
+  box-sizing: border-box;
+}
+.drawerTitle {
+  margin: 0;
+  color: var(--text-secondary);
+}
+.drawerNote {
+  margin: 0;
+  color: var(--text-tertiary);
+}

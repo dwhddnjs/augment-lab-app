@@ -1,0 +1,166 @@
+/* 홈 — 위 8 · 좌우 16, 섹션 사이 28 (iOS HomeScreen). 데스크톱은 상단 바와 같은 폭 안쪽 */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-five) - var(--space-one));
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-two) var(--space-three) var(--space-four);
+  box-sizing: border-box;
+  overflow-x: clip;
+}
+.title {
+  margin: 0;
+}
+.recent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-double);
+}
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.heading {
+  margin: 0;
+  color: var(--text-primary);
+  font-weight: 800;
+}
+/* 화면 끝까지 넘어가게 본문 여백만큼 밖으로 빼고 안쪽에서 다시 채운다. 아래 16 = 카드 글로우가 잘리지 않게 */
+.carousel {
+  display: flex;
+  gap: var(--space-double);
+  margin: 0 calc(-1 * var(--space-three)) calc(-1 * var(--space-three));
+  padding: 0 var(--space-three) var(--space-three);
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.carousel > li {
+  flex: none;
+}
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-two);
+  padding: var(--space-three);
+  box-sizing: border-box;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-xl);
+  background: var(--surface-raised);
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+.empty:active {
+  opacity: 0.7;
+}
+.empty:focus-visible,
+.tile:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.emptyHint {
+  text-align: center;
+  white-space: pre-line;
+}
+
+/* ── StartCard ── 안쪽 18, 위 12, 모서리 xxl, 바탕 --hero-card-base + 무대 조명(인라인 backgroundImage) */
+.start {
+  --pad: calc(var(--space-three) + var(--space-half));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-two);
+  padding: var(--space-double) var(--pad) var(--pad);
+  border-radius: var(--radius-xxl);
+  background-color: var(--hero-card-base);
+  box-shadow: inset 0 0 0 var(--hairline) var(--hero-tile-border);
+  overflow: hidden;
+}
+.startTitle {
+  margin: 0;
+  color: var(--hero-text-primary);
+  font-weight: 800;
+}
+.tiles {
+  display: flex;
+  gap: var(--space-two);
+  margin: 0 calc(-1 * var(--pad));
+  padding: 0 var(--pad);
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tiles > li {
+  flex: none;
+}
+/* 타일 96×92 — 안쪽 위에서 그 색이 비친다 radial(circle at 50% 30%, C47 → C00 70%) */
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-two);
+  width: 96px;
+  height: 92px;
+  padding: 0 var(--space-one);
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--c) var(--stage-alpha-wash), transparent) 0%, transparent 70%),
+    var(--glass-fill);
+  box-shadow: inset 0 0 0 var(--hairline) var(--hero-tile-border);
+  cursor: pointer;
+}
+.tile:active {
+  opacity: 0.7;
+}
+@media (hover: hover) {
+  .tile:hover {
+    background-color: var(--hero-glass-tint);
+  }
+}
+.logoBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 40px;
+}
+.tileName {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--c);
+  font: 600 11px/14px var(--font-sans);
+}
+/* 데스크톱: 본문 가장자리를 상단 바와 맞춘다(빌드 목록과 같은 여백) */
+@media (min-width: 768px) and (not ((orientation: landscape) and (max-height: 500px))) {
+  .page {
+    padding: var(--space-four) var(--space-five) var(--space-five);
+  }
+}
+
+/* 데스크톱: 마우스로는 가로 스크롤(스크롤바 숨김)이 안 보인다 → 타일·최근 빌드를 줄바꿈 격자로 */
+@media (min-width: 768px) and (not ((orientation: landscape) and (max-height: 500px))) {
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); /* 1440 폭에서 13개가 한 줄 — 둘째 줄에 3개만 남지 않게 */
+    overflow: visible;
+  }
+  .page {
+    gap: var(--space-four);
+  }
+  .tile {
+    width: 100%;
+    padding: 0 var(--space-half); /* 칸 77에서도 HEARTSTEEL·True Damage가 잘리지 않게 */
+  }
+  .carousel {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+}

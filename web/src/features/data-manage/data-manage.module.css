@@ -1,0 +1,55 @@
+/* 설정 목록 한 열(데스크톱은 아래 미디어 쿼리에서 두 열).
+   섹션 사이 14.45 = Android IosList.SectionGap(iOS 3x 캡처) — 공용 SettingsSection엔 아직 없다(승격 후보) */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 14.45px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--space-four) var(--space-three) var(--space-six);
+}
+.head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0 var(--space-two);
+}
+.back {
+  position: absolute;
+  left: 0;
+}
+.title {
+  margin: 0;
+  text-align: center;
+}
+/* 데스크톱: 앱 내비 바(가운데 제목) 대신 웹 페이지 머리 — 뒤로 버튼 옆 왼쪽 정렬 큰 제목, 상단 바 밑 24 */
+@media (min-width: 768px) and (not ((orientation: landscape) and (max-height: 500px))) {
+  .page {
+    box-sizing: border-box;
+    /* 데스크톱: 640 가운데 한 열 대신 본문 격자(152–1288)에 붙여 섹션을 두 열로 — 웹 설정 화면 관례 */
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 14.45px var(--space-four);
+    max-width: 1200px;
+    padding-left: var(--space-five);
+    padding-right: var(--space-five);
+  }
+  .head {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    gap: var(--space-double);
+    margin-bottom: calc(var(--space-four) - 14.45px);
+  }
+  .back {
+    position: static;
+    margin: -2px 0; /* 버튼 44가 줄 높이 40을 2씩 넘쳐 제목이 y106에 서던 것 — 다른 페이지처럼 y104 */
+  }
+  .title {
+    font-size: 32px; /* .t-title */
+    line-height: 40px;
+    font-weight: 700;
+    text-align: start;
+  }
+}

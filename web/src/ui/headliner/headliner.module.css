@@ -1,0 +1,118 @@
+/* 헤드라이너 공용 UI (spec design-system.md §2.9, 앱 UI/Headliner). 크기는 props에 비례해 TSX가 인라인으로 준다 */
+
+/* ── HeadlinerLogo ── 그림은 --logo(·--logo-light) 변수로 받는다 */
+.plate {
+  display: inline-block;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  border-radius: var(--radius-md);
+  background: var(--hero-card-base) var(--logo) center / contain no-repeat;
+  background-origin: content-box;
+}
+.plain {
+  display: inline-block;
+  flex-shrink: 0;
+  background: var(--logo) center / contain no-repeat;
+}
+/* 라이트: 라이트 전용 그림(커맨드 라인 금색 그림자)이 있으면 그걸로, 흰 로고는 글자색으로 칠한다.
+   라이트 페이지 안의 다크 고정 영역이면 다시 원본 */
+:global([data-theme='light']) .plain {
+  background-image: var(--logo-light, var(--logo));
+}
+:global([data-theme='light']) .white {
+  background: var(--text-primary);
+  mask: var(--logo) center / contain no-repeat;
+}
+:global([data-theme='light'] [data-theme='dark']) .plain {
+  background: var(--logo) center / contain no-repeat;
+  mask: none;
+}
+
+/* ── SkillIcon ── 키 배지는 모드와 무관하게 어두운 톤 */
+.skill {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background: var(--hero-card-base);
+}
+.skillImage {
+  border-radius: var(--radius-md);
+}
+.badge {
+  position: absolute;
+  right: calc(-1 * var(--space-one));
+  bottom: calc(-1 * var(--space-one));
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--hero-text-secondary);
+  border-radius: var(--radius-sm);
+  background: var(--hero-card-base);
+  color: var(--hero-text-primary);
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* ── DetailCardRow ── 왼쪽 강조선: 바깥 모양에서 왼쪽만 3 들인 같은 모양을 뺀 초승달(inset 그림자 x 3) —
+   가운데 3, 모서리를 따라 가늘어진다. hairline 테두리 위에 덮고, 내용은 테두리 두께만큼 더 들어간다(RN 그대로) */
+.row {
+  --row-pad: var(--space-three);
+  --row-accent-width: 3px;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--row-pad);
+  padding: calc(var(--row-pad) + var(--hairline));
+  padding-left: calc(var(--row-pad) + var(--row-accent-width));
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  box-shadow:
+    inset var(--row-accent-width) 0 0 var(--row-accent),
+    inset 0 0 0 var(--hairline) var(--border-subtle);
+}
+.compact {
+  --row-pad: var(--space-double);
+}
+.rowBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-one);
+}
+.rowTitleLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-one);
+}
+.rowTitle {
+  min-width: 0;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.rowDesc {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+/* ── HeadlinerSummary ── */
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-two);
+}
+.summaryLabel {
+  color: var(--text-secondary);
+}
+.portrait {
+  flex-shrink: 0;
+  display: block;
+  border-radius: var(--radius-full);
+  background: var(--hero-card-base);
+  object-fit: cover;
+  object-position: top center;
+}
+.anvil {
+  border-radius: var(--radius-sm);
+}

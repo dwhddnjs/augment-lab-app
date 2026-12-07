@@ -88,3 +88,4 @@ Claude Code에서는 `/verify` 로 실행한다(`.claude/commands/verify.md` 가
 | 2026-12-06 | [Android UI를 iOS 26 화면과 맞춤 12차(10·11pt 한글 자간·스킬 카드 글자 세로)](./2026-12-06-android-ios-ui-맞춤-12.md) | PASS |
 | 2026-12-06 | [Android UI를 iOS 26 화면과 맞춤 13차(카드 영문 커닝 쌍)](./2026-12-06-android-ios-ui-맞춤-13.md) | PASS |
 | 2026-12-06 | [Android UI를 iOS 26 화면과 맞춤 15차(영어 카드 설명 줄바꿈)](./2026-12-06-android-ios-ui-맞춤-15.md) | PASS |
+| 2026-12-07 | [웹 전 화면 검수(W-51) — 4프로필 × ko·en × 라이트·다크](./2026-12-07-web-parity.md) | PASS |

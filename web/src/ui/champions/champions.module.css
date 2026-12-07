@@ -1,0 +1,124 @@
+/* 챔피언 선택 그리드 (spec launch.md §2, 앱 ChampionSelectScreen ChampionGrid) */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+.search {
+  flex: none;
+  margin: 0 var(--space-three) var(--space-two);
+}
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+
+/* ── 역할 칩: 아이콘 24 + 패딩 6, 활성 = accent + accent-subtle 바탕 ── */
+.chips {
+  display: flex;
+  gap: var(--space-two);
+  padding: var(--space-two) calc(var(--space-three) + var(--space-one));
+}
+.chip {
+  display: flex;
+  margin: 0;
+  padding: 6px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.chip:hover {
+  color: var(--text-primary);
+}
+.chip[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--accent-subtle);
+}
+.chip:focus-visible,
+.cell:focus-visible {
+  outline: var(--space-half) solid var(--accent);
+  outline-offset: var(--space-half);
+}
+/* 역할 아이콘(CDragon PNG)을 글자색 한 색으로(앱 template 렌더링) */
+.mask {
+  display: block;
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  -webkit-mask: var(--mask) center / contain no-repeat;
+  mask: var(--mask) center / contain no-repeat;
+}
+
+/* ── 그리드: 4열(≥768은 76 이상 자동), 칸 패딩 4·줄 간격 8 ── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  row-gap: var(--space-two);
+  padding: 0 calc(var(--space-three) + var(--space-one)) var(--space-three);
+}
+/* 데스크톱: 칸 76 이상으로 폭을 채운다(창 880이면 10열) — 8열 고정이면 칸이 100을 넘어 한 화면에 몇 명 안 보인다 */
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  }
+}
+.cell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-one);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-one);
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cell:active {
+  opacity: 0.7;
+}
+.cell[aria-pressed='true'] {
+  color: var(--accent);
+}
+/* 테두리를 이미지 위에 덧그린다(앱 strokeBorder) — 1.5 default / 선택 2.5 accent */
+.frame {
+  position: relative;
+  display: flex;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1.5px solid var(--border-default);
+  pointer-events: none;
+}
+.cell:hover:not([aria-pressed='true']) .frame::after {
+  border-color: var(--border-strong);
+}
+.cell[aria-pressed='true'] .frame::after {
+  border: 2.5px solid var(--accent);
+}
+.name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+.empty {
+  margin: var(--space-four) 0;
+  text-align: center;
+}

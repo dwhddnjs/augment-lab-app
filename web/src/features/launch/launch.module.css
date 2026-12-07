@@ -1,0 +1,195 @@
+/* 런치 오버레이 (spec design-system §3.3, 시안 d-Launch) */
+
+/* ── 모드 선택 ── 모바일: + 위 원 60 두 개(오른쪽 22, 아래 = 탭바 21 + 62 + 16), 데스크톱: 상단 바 버튼 아래 팝오버 300 */
+.modeLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+}
+.dim {
+  position: absolute;
+  inset: 0;
+  background: var(--surface-overlay);
+  animation: fade 150ms ease-out both;
+}
+.modes {
+  position: absolute;
+  right: 22px;
+  bottom: calc(env(safe-area-inset-bottom) + 21px + 62px + 16px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-three);
+}
+.mode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-half);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  animation: rise 220ms cubic-bezier(0.215, 0.61, 0.355, 1) both;
+}
+/* 버튼 accent는 모드와 무관하게 다크 민트 — TSX가 data-theme="dark"를 단다.
+   앱(ModeSelectOverlay)처럼 아이콘 24 + caption 라벨이 원 60 안에 세로로(gap 2) */
+.modeIcon {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-half);
+  width: 60px;
+  height: 60px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-full);
+  background: var(--surface-raised);
+  color: var(--accent);
+}
+.circleName {
+  font-weight: 600;
+}
+.mode:focus-visible {
+  outline: none;
+}
+.mode:focus-visible .modeIcon {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.modeText {
+  display: none;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+@media (min-width: 768px) and (not ((orientation: landscape) and (max-height: 500px))) {
+  /* 상단 바(폭 1200 안쪽 여백 32·바 안쪽 16) 오른쪽 끝 = "드래프트 시작" 버튼 오른쪽 끝에 맞춘다 */
+  .modes {
+    top: 88px;
+    right: max(var(--space-five), calc((100vw - 1200px) / 2 + var(--space-five) + var(--space-three)));
+    bottom: auto;
+    width: 300px;
+    align-items: stretch;
+    gap: var(--space-one);
+    padding: var(--space-two);
+    box-sizing: border-box;
+    border: 0.75px solid var(--border-subtle);
+    border-radius: 20px;
+    background: var(--ios-sheet-glass-fill);
+    backdrop-filter: blur(20px);
+    animation: drop 180ms ease-out both;
+  }
+  .mode {
+    flex-direction: row;
+    gap: var(--space-double);
+    padding: var(--space-double);
+    border-radius: 14px;
+    text-align: left;
+    animation: none;
+  }
+  .mode:hover {
+    background: var(--surface-sunken);
+  }
+  .modeIcon {
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: var(--accent-subtle);
+    color: var(--accent);
+  }
+  .circleName {
+    display: none;
+  }
+  .modeText {
+    display: flex;
+    flex-direction: column;
+  }
+  .modeName {
+    font: 700 16px/22px var(--font-sans);
+    text-shadow: none;
+  }
+  .modeDesc {
+    display: block;
+    color: var(--text-secondary);
+    font: 500 12px/16px var(--font-sans);
+  }
+  /* 팝오버 위 오른쪽(+ 대신 상단 버튼)에서 조금 내려온다 — 순서도 위에서부터 칼바람 */
+  .modes {
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+  }
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dim,
+  .mode,
+  .modes {
+    animation: none;
+  }
+}
+
+/* ── 챔피언 선택 시트 ── 데스크톱 880×620(시안), 모바일은 공용 큰 시트 */
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-double);
+  box-sizing: border-box;
+  padding: var(--space-five) var(--space-four) 0;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-double);
+}
+.title {
+  flex: 1;
+  margin: 0;
+  font-weight: 800;
+}
+.hlChip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 var(--space-double) 0 6px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  color: var(--c);
+  font: 600 13px/16px var(--font-sans);
+  white-space: nowrap;
+}
+/* 고르기 전엔 40% */
+.ok:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.grid {
+  flex: 1;
+  min-height: 0;
+  padding-bottom: var(--space-three);
+}
+@media (min-width: 768px) {
+  .sheet.sheet {
+    width: min(880px, calc(100vw - 2 * var(--space-five)));
+    height: min(620px, calc(100dvh - 2 * var(--space-five)));
+    border-radius: var(--radius-xxl);
+    padding: var(--space-four) var(--space-four) 0;
+  }
+}

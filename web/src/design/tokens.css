@@ -1,0 +1,408 @@
+/*
+ * 앱 디자인 토큰 1:1 — 정답지 docs/migration/spec/design-system.md §1, Android ui/design/Colors.kt·Metrics.kt.
+ * 색·간격·반경·타이포는 이 변수만 쓴다(web/src/design 밖의 #hex·rgb( 리터럴은 design/no-color-literals.test.ts가 막는다).
+ *
+ * - 모드: <html data-theme="dark|light">(boot-script가 첫 페인트 전에 정한다). 기본은 dark.
+ * - "두 모드 모두 다크로 고정"인 영역(헤드라이너 무대·카드 아트·StartCard 등, spec §7)은 그 컨테이너에
+ *   data-theme="dark"를 달면 아래 변수가 전부 dark 값으로 다시 잡힌다(희귀도 dark 팔레트 포함).
+ * - 앱의 "hex + 알파 2자리"(예: HeadlinerColors[id] + StageAlpha.glow)는
+ *   color-mix(in srgb, var(--headliner-kda) var(--stage-alpha-glow), transparent) 로 쓴다. 알파 변수는 %로 환산해 뒀다.
+ */
+
+/* ── 테마 팔레트 (Theme.dark / Theme.light) + iOS 시스템 UI 색(IosSystem) ── */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --surface-base: #0e0f12;
+  --surface-raised: #16181c;
+  --surface-sunken: #0a0b0d;
+  --surface-overlay: rgba(0, 0, 0, 0.6);
+  --text-primary: #f2f4f7;
+  --text-secondary: #b0b4ba;
+  --text-tertiary: #7a7f87;
+  --text-disabled: #4a4e55;
+  --text-inverse: #0e0f12;
+  --text-on-accent: #04231a;
+  --border-default: #26292f;
+  --border-subtle: #1b1e22;
+  --border-strong: #3a3f47;
+  --accent: #00e994;
+  --accent-subtle: rgba(0, 233, 148, 0.14);
+  --accent-on-accent: #04231a;
+  --status-danger: #f26d6d;
+  --status-danger-subtle: rgba(242, 109, 109, 0.16);
+  --glass-fill: rgba(255, 255, 255, 0.06);
+
+  /* 증강 희귀도(AugmentRarityColors) · 티어(TierColors) · 마크 텍스트(StatTextColors) */
+  --rarity-silver: #b5b6b5;
+  --rarity-gold: #d0ae80;
+  --rarity-prismatic: #b592d6;
+  --tier-s: #b592d6;
+  --tier-a: #e8b339;
+  --tier-b: #b5b6b5;
+  --tier-c: #c08c5c;
+  --tier-d: #767d87;
+  --stat-k: #c2c59b;
+  --stat-ad: #ec8d34;
+  --stat-ap: #786cff;
+  --stat-as: #ffe78c;
+  --stat-hp: #21995c;
+  --stat-sv: #dc4460;
+
+  /* iOS 26 시스템 UI(Android IosSystem.Dark — 3x 캡처 실측). 그림자 알파는 % */
+  --ios-label: #ffffff;
+  --ios-secondary-label: #93939a;
+  --ios-separator: #35363a;
+  --ios-glass-fill: #1d1f23;
+  --ios-glass-backdrop-fill: rgba(34, 34, 41, 0.89);
+  --ios-menu-backdrop-fill: rgba(25, 27, 29, 0.84);
+  --ios-search-backdrop-fill: rgba(36, 37, 39, 0.817);
+  --ios-circle-backdrop-fill: rgba(34, 36, 40, 0.77);
+  --ios-circle-fill-over-dark: rgba(34, 36, 40, 0.77);
+  --ios-title-over-dark: #ffffff;
+  --ios-glass-rim-top: #34363d;
+  --ios-glass-rim-bottom: #34363d;
+  --ios-glass-shadow-alpha: 0%;
+  --ios-content-shadow-alpha: 25%;
+  --ios-circle-shadow-alpha: 0%;
+  --ios-search-shadow-alpha: 0%;
+  --ios-menu-shadow-alpha: 0%;
+  --ios-glass-content: #f3f4f8;
+  --ios-glass-selected: #3e4044;
+  --ios-tab-tint: #1fffb6;
+  --ios-segment-track: #27272d;
+  --ios-segment-selected: #626269;
+  --ios-menu-fill: #191a1d;
+  --ios-search-fill: #202125;
+  --ios-search-placeholder: #9a9aa2;
+  --ios-nav-search-fill: #2c2d30;
+  --ios-nav-search-placeholder: #9f9fa6;
+  --ios-sheet-scrim: rgba(0, 0, 0, 0.5);
+  --ios-alert-scrim: rgba(0, 0, 0, 0.48);
+  --ios-tab-tint-dimmed: #a9abb1;
+  --ios-glass-content-dimmed: #f3f4f8;
+  --ios-content-glass-fill: #161618;
+  --ios-content-glass-rim: #2d2f33;
+  --ios-content-glass-backdrop-fill: rgba(24, 24, 26, 0.58);
+  --ios-sheet-glass-fill: rgba(19, 19, 20, 0.965);
+  --ios-sheet-table-glass-fill: rgba(28, 29, 29, 0.99);
+  --ios-alert-glass: rgba(23, 24, 25, 0.795);
+  --ios-alert-shadow-alpha: 9.6%;
+  --ios-alert-button-glass: rgba(255, 255, 255, 0.107);
+  --ios-alert-fill: #18191b;
+  --ios-alert-rim: #414346;
+  --ios-alert-button: #343536;
+  --ios-destructive: #ff4245;
+  --ios-switch-off: #505156;
+  --ios-alert-message: #a1a1a2;
+  --ios-alert-title: #f3f3f3;
+  --ios-alert-message-shell: #a1a1a2;
+  --ios-switch-knob: #ffffff;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --surface-base: #f2f2f7;
+  --surface-raised: #ffffff;
+  --surface-sunken: #e5e5ea;
+  --surface-overlay: rgba(15, 17, 21, 0.45);
+  --text-primary: #0e0f12;
+  --text-secondary: #5a6068;
+  --text-tertiary: #878d96;
+  --text-disabled: #b4b8be;
+  --text-inverse: #fafbfc;
+  --text-on-accent: #04231a;
+  --border-default: #d7dae0;
+  --border-subtle: #e6e8ec;
+  --border-strong: #b4b8be;
+  --accent: #18a368;
+  --accent-subtle: rgba(24, 163, 104, 0.12);
+  --accent-on-accent: #04231a;
+  --status-danger: #d0463f;
+  --status-danger-subtle: rgba(208, 70, 63, 0.16);
+  --glass-fill: rgba(255, 255, 255, 0.45);
+
+  --rarity-silver: #848484;
+  --rarity-gold: #9c7a58;
+  --rarity-prismatic: #976ed3;
+  --tier-s: #976ed3;
+  --tier-a: #ad821f;
+  --tier-b: #848484;
+  --tier-c: #8a5f33;
+  --tier-d: #5c626a;
+  --stat-k: #6e7142;
+  --stat-ad: #aa5a10;
+  --stat-ap: #5e50ff;
+  --stat-as: #876b00;
+  --stat-hp: #1b7e4c;
+  --stat-sv: #d52042;
+
+  --ios-label: #000000;
+  --ios-secondary-label: #838389;
+  --ios-separator: #e3e3e6;
+  --ios-glass-fill: #fafaff;
+  --ios-glass-backdrop-fill: rgba(249, 248, 254, 0.92);
+  --ios-menu-backdrop-fill: rgba(248, 249, 250, 0.845);
+  --ios-search-backdrop-fill: rgba(232, 233, 235, 0.718);
+  --ios-circle-backdrop-fill: rgba(250, 250, 255, 0.89);
+  --ios-circle-fill-over-dark: rgba(185, 190, 192, 0.95);
+  --ios-title-over-dark: #f2f4f7;
+  --ios-glass-rim-top: #ffffff;
+  --ios-glass-rim-bottom: #ffffff;
+  --ios-glass-shadow-alpha: 22%;
+  --ios-content-shadow-alpha: 8.5%;
+  --ios-circle-shadow-alpha: 10.7%;
+  --ios-search-shadow-alpha: 18.3%;
+  --ios-menu-shadow-alpha: 8.5%;
+  --ios-glass-content: #19191d;
+  --ios-glass-selected: #e9e9ed;
+  --ios-tab-tint: #0c975f;
+  --ios-segment-track: #e3e3e8;
+  --ios-segment-selected: #ffffff;
+  --ios-menu-fill: #fafaff;
+  --ios-search-fill: #fafaff;
+  --ios-search-placeholder: #838389;
+  --ios-nav-search-fill: #dedee5;
+  --ios-nav-search-placeholder: #7d7d84;
+  --ios-sheet-scrim: rgba(0, 0, 0, 0.2);
+  --ios-alert-scrim: rgba(0, 0, 0, 0.2);
+  --ios-tab-tint-dimmed: #a8a8ad;
+  --ios-glass-content-dimmed: #000000;
+  --ios-content-glass-fill: #fbfbfe;
+  --ios-content-glass-rim: #ffffff;
+  --ios-content-glass-backdrop-fill: rgba(246, 245, 248, 0.68);
+  --ios-sheet-glass-fill: rgba(217, 218, 221, 0.865);
+  --ios-sheet-table-glass-fill: rgba(206, 209, 211, 0.946);
+  --ios-alert-glass: rgba(254, 255, 255, 0.7);
+  --ios-alert-shadow-alpha: 9.6%;
+  --ios-alert-button-glass: rgba(8, 10, 10, 0.121);
+  --ios-alert-fill: #e9ebed;
+  --ios-alert-rim: #ffffff;
+  --ios-alert-button: #cdcfd1;
+  --ios-destructive: #ff383c;
+  --ios-switch-off: #bcbcc1;
+  --ios-alert-message: #525556;
+  --ios-alert-title: #000000;
+  --ios-alert-message-shell: #6b6b6c;
+  --ios-switch-knob: #ffffff;
+}
+
+/* 스코프를 다크로 고정한 하위 트리도 글자색이 그 모드를 따르게 */
+[data-theme] {
+  color: var(--text-primary);
+}
+
+/* ── 두 모드 공통 고정 색 ── */
+:root {
+  /* TierGradientAlpha(1A·A6·66), StageAlpha(73·47·66·4D), 카드 라이트 그림자 알파(4D) — hex 알파를 %로 */
+  --tier-alpha-edge: 10.2%;
+  --tier-alpha-center: 65.1%;
+  --tier-alpha-border: 40%;
+  --stage-alpha-light: 45.1%;
+  --stage-alpha-wash: 27.8%;
+  --stage-alpha-edge: 40%;
+  --stage-alpha-glow: 30.2%;
+
+  /* HeroOverlay — 아트 위 어두운 톤 */
+  --hero-scrim-dark-0: rgba(8, 9, 11, 0);
+  --hero-scrim-dark-1: rgba(8, 9, 11, 0.55);
+  --hero-scrim-dark-2: rgba(8, 9, 11, 0.85);
+  --hero-scrim-dark-3: rgba(8, 9, 11, 0.96);
+  --hero-scrim-corner-0: rgba(8, 9, 11, 0.6);
+  --hero-scrim-corner-1: rgba(8, 9, 11, 0.25);
+  --hero-scrim-corner-2: rgba(8, 9, 11, 0);
+  --hero-card-base: #0a0b0d;
+  --hero-tile-bg: rgba(0, 0, 0, 0.45);
+  --hero-tile-border: rgba(255, 255, 255, 0.14);
+  --hero-text-primary: #f2f4f7;
+  --hero-text-secondary: #b5bac1;
+  /* 배너 위 유리 버튼(빌드 상세 뒤로·삭제) */
+  --hero-glass-tint: rgba(255, 255, 255, 0.08);
+  --hero-glass-rim-top: rgba(255, 255, 255, 0.26);
+  --hero-glass-rim-bottom: rgba(255, 255, 255, 0.08);
+
+  /* AugmentCardColors — 설명 속 골드 수치, 라이트 색 그림자(알파 4D), 다크 글로우(안쪽/바깥 알파) */
+  --card-amount: #e8b339;
+  --card-shadow-alpha: 30.2%;
+  --card-shadow-silver: #3e434b;
+  --card-shadow-gold: #6b4423;
+  --card-shadow-prismatic: #5b47c2;
+  --card-glow-silver: #d5d8de;
+  --card-glow-silver-inner: 7.8%;
+  --card-glow-silver-outer: 10.2%;
+  --card-glow-gold: #e9cfaf;
+  --card-glow-gold-inner: 16.9%;
+  --card-glow-gold-outer: 16.9%;
+  --card-glow-prismatic: #bcacff;
+  --card-glow-prismatic-inner: 25.1%;
+  --card-glow-prismatic-outer: 38%;
+
+  /* HeadlinerColors — 키 = 헤드라이너 id. TS에선 `var(--headliner-${id})` */
+  --headliner-kda: #e83850;
+  --headliner-pentakill: #d4af6a;
+  --headliner-heartsteel: #b4ee7a;
+  --headliner-true-damage: #2dd4bf;
+  --headliner-disco: #b58cff;
+  --headliner-cafe-cuties: #ff6a84;
+  --headliner-bees: #ffc23d;
+  --headliner-command-line: #ff8a3d;
+  --headliner-worlds: #3d7dff;
+  --headliner-arcade: #e040b0;
+  --headliner-debonair: #7cc24a;
+  --headliner-la-ilusion: #d8b85a;
+  --headliner-maestro: #e04a22;
+
+  /* SkillCardColors — 펜타킬 스킬 카드(e·s·h·b = empower·spell·heal·shield) */
+  --skill-portrait-ring: #ebd7b4;
+  --skill-swirl: #8f6f4c;
+  --skill-body: #aeb4bd;
+  --skill-key: #d9a441;
+  --skill-empower: #e0709a;
+  --skill-spell: #e2ae4c;
+  --skill-heal: #7fcb74;
+  --skill-shield: #5fbbd0;
+
+  --brand-splash-bg: #0e0f12;
+
+  /* ── 간격·반경·기타 (pt = CSS px) ── */
+  --space-half: 2px;
+  --space-one: 4px;
+  --space-two: 8px;
+  --space-double: 12px;
+  --space-three: 16px;
+  --space-four: 24px;
+  --space-five: 32px;
+  --space-six: 64px;
+  --radius-none: 0;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-xxl: 24px;
+  --radius-full: 9999px;
+  --bottom-tab-inset: 50px;
+  /* RN hairlineWidth = 물리 1px */
+  --hairline: 1px;
+  /* Elevation.level1(GlassButtonFallback 전용): RN shadowRadius 4 → CSS blur 8(spec §8: blur ÷ 2 = radius) */
+  --elevation-1: 0 1px 8px rgba(0, 0, 0, 0.08);
+  /* iOS 26 유리 테두리 — 3x 캡처 2px(0.67pt), Android GlassRim과 같은 0.75 */
+  --glass-rim-width: 0.75px;
+
+  /* ── 타이포 ── */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', Roboto, 'Noto Sans KR', system-ui, sans-serif;
+}
+@media (min-resolution: 2dppx) {
+  :root {
+    --hairline: 0.5px;
+  }
+}
+@media (min-resolution: 3dppx) {
+  :root {
+    --hairline: 0.3333px;
+  }
+}
+
+/* Windows·Linux만 Pretendard(design/font-boot.ts가 <html data-font>를 단다). 다른 플랫폼에선 이 글꼴을 내려받지 않는다 */
+@font-face {
+  font-family: 'Pretendard Variable';
+  src:
+    local('Pretendard Variable'),
+    url('https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2-variations');
+  font-weight: 45 920;
+  font-style: normal;
+  font-display: swap;
+}
+:root[data-font='pretendard'] {
+  --font-sans: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--surface-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+/* 기본 글자 = RN ThemedText body 16/24/500. 한글은 iOS처럼 어절 단위로 줄바꿈(카드 설명처럼 음절 단위인 곳은 덮어쓴다) */
+body {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+a {
+  color: var(--accent);
+}
+
+/* 타이포 6종(spec §1.2) — 고정 줄높이. 덮어쓰지 않은 속성은 body를 물려받는다(RN 상속 함정 그대로) */
+.t-display {
+  font-size: 48px;
+  line-height: 52px;
+  font-weight: 700;
+}
+.t-title {
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 700;
+}
+.t-heading {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+}
+.t-body {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+}
+.t-label {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.t-caption {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+/* 화면 읽기 프로그램에만 보이는 글(페이지 h1 등) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 아이콘 폰트 — Android와 같은 TTF(copy-assets가 public/fonts/로 복사). <Icon>이 쓴다 */
+@font-face {
+  font-family: 'MaterialCommunityIcons';
+  src: url('/fonts/material_community_icons.ttf') format('truetype');
+  font-display: block;
+}
+@font-face {
+  font-family: 'MaterialIcons';
+  src: url('/fonts/material_icons.ttf') format('truetype');
+  font-display: block;
+}
+.icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+  user-select: none;
+}
+.icon-mci {
+  font-family: 'MaterialCommunityIcons';
+}
+.icon-mi {
+  font-family: 'MaterialIcons';
+}

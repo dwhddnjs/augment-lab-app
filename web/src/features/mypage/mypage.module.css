@@ -1,0 +1,61 @@
+/* 설정 목록 한 열(데스크톱은 아래 미디어 쿼리에서 두 열).
+   섹션 사이 14.45 = Android IosList.SectionGap(iOS 3x 캡처) — 공용 ui/common엔 아직 없다(승격 후보, W-33과 같은 값) */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 14.45px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--space-two) var(--space-three) var(--space-six);
+  box-sizing: border-box;
+}
+.picker {
+  position: relative;
+}
+/* 행 전체를 덮는 투명 select — 누르면 브라우저 기본 선택 메뉴 */
+.select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+  appearance: none;
+}
+.picker:has(.select:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+/* 구분선 — 공용 `.row + .row::before`와 같은 값. 감싼 div 때문에 형제 선택자가 끊겨 여기서 다시 그린다 */
+.picker + .picker::before,
+.picker + *::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -0.67px;
+  left: 54px;
+  right: var(--space-three);
+  height: 0.67px;
+  background: var(--ios-separator);
+  pointer-events: none;
+}
+/* 화면 제목 — 다른 페이지와 같이 본문 왼쪽 끝(모바일 16)·위(모바일 8, 데스크톱 상단 바 밑 24)에 맞춘다 */
+.title {
+  margin: 0 0 calc(var(--space-three) - 14.45px);
+}
+@media (min-width: 768px) and (not ((orientation: landscape) and (max-height: 500px))) {
+  .page {
+    /* 데스크톱: 640 가운데 한 열 대신 본문 격자(152–1288)에 붙여 섹션을 두 열로 — 웹 설정 화면 관례 */
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 14.45px var(--space-four);
+    max-width: 1200px;
+    padding-left: var(--space-five);
+    padding-right: var(--space-five);
+    padding-top: var(--space-four);
+  }
+  .title {
+    grid-column: 1 / -1;
+    margin-bottom: calc(var(--space-four) - 14.45px);
+  }
+}

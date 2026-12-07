@@ -1,0 +1,4 @@
+# Cloudflare Pages — `npm run preview`(로컬)와 `npm run deploy`(wrangler pages deploy)가 읽는다. 절차: docs/migration/web/README.md §배포
+name = "augmentlab"
+pages_build_output_dir = "dist/client"
+compatibility_date = "2026-12-01"

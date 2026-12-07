@@ -1,0 +1,212 @@
+/* 증강 도감 (시안 d-Augments) — 목록·상세 공용. 데스크톱은 상단 바와 같은 폭 안쪽 */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-three);
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-two) var(--space-three) var(--space-five);
+  box-sizing: border-box;
+}
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-one);
+}
+.title {
+  margin: 0;
+  color: var(--text-primary);
+}
+.sub {
+  color: var(--text-tertiary);
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-double);
+}
+.filter {
+  flex: 1 1 100%;
+}
+.search {
+  flex: 1 1 100%;
+}
+.empty {
+  padding-top: var(--space-five);
+  text-align: center;
+}
+.grid {
+  display: grid;
+  /* 고정 폭 칸 + space-between — 첫·끝 카드가 본문 양 끝선(16/152)에 정확히 선다 */
+  grid-template-columns: repeat(auto-fill, 164px);
+  gap: var(--space-four) var(--space-double); /* 세로 24 ≈ space-between이 만드는 가로 틈(390 폭 33, 1440 폭 30) */
+  justify-content: space-between;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  display: block;
+  border-radius: var(--radius-lg);
+  transition: transform 150ms ease-out;
+}
+.card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(-4px);
+  }
+}
+
+/* ── 상세 ── */
+.back {
+  align-self: flex-start;
+  color: var(--accent);
+  text-decoration: none;
+}
+.detail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-four);
+}
+.detailCard {
+  flex: none;
+}
+.detailText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-two);
+  width: 100%;
+}
+.rarity {
+  font-weight: 700;
+}
+.desc {
+  margin: 0;
+  color: var(--text-secondary);
+  white-space: pre-line;
+}
+.fits {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-double);
+  margin-top: var(--space-four);
+}
+.fitsTitle {
+  margin: 0;
+  color: var(--text-primary);
+  font-weight: 800;
+}
+.fitGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-two);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fit {
+  display: flex;
+  align-items: center;
+  gap: var(--space-two);
+  padding: var(--space-two);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  color: inherit;
+  text-decoration: none;
+}
+.fit:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.fitIcon {
+  border-radius: var(--radius-md);
+}
+.fitText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+}
+.fitName {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-primary);
+}
+.fitRate {
+  color: var(--text-tertiary);
+}
+.win {
+  color: var(--accent);
+}
+.fitTier {
+  flex: none;
+  min-width: 28px;
+}
+
+@media (min-width: 768px) and (not ((orientation: landscape) and (max-height: 500px))) {
+  .page {
+    /* 위 24 = 다른 공개 페이지(티어리스트·내 빌드)와 같은 제목 높이 */
+    padding: var(--space-four) var(--space-five) var(--space-five);
+    gap: var(--space-four);
+  }
+  /* 데스크톱 툴바 — 필터 왼쪽·검색 오른쪽 끝, 높이 40·검색 폭 320(티어리스트와 같다) */
+  .controls {
+    justify-content: space-between;
+  }
+  .filter {
+    flex: 0 1 480px;
+    height: 40px;
+  }
+  .search {
+    flex: 0 1 320px;
+    height: 40px;
+  }
+
+  .detail {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--space-five);
+  }
+  /* 카드는 스크롤해도 왼쪽에 남는다(상단 바 밑 24). 바가 숨으면 화면 위 24로 — 바와 같은 시간·곡선으로 따라 올라간다 */
+  .detailCard {
+    position: sticky;
+    top: calc(var(--space-three) + 64px + var(--space-four));
+    transition: top 280ms cubic-bezier(0.215, 0.61, 0.355, 1);
+  }
+  :global(html[data-topbar-hidden]) .detailCard {
+    top: var(--space-four);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .detailCard {
+      transition: none;
+    }
+  }
+  .detailText {
+    flex: 1;
+    min-width: 0;
+  }
+  .fits {
+    margin-top: var(--space-five);
+  }
+  .fitGrid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+}
+
+/* 마우스 올림 — 터치 기기는 hover가 눌린 채 남지 않게 (hover: hover)에서만 */
+@media (hover: hover) {
+  .back:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .fit:hover {
+    box-shadow: inset 0 0 0 1px var(--border-strong); /* 아이템·챔피언 칸 hover와 같은 테두리 */
+  }
+}

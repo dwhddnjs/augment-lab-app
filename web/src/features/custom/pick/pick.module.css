@@ -1,0 +1,272 @@
+/* 커스텀 픽 그리드 (spec custom.md §2·design-system.md §3.9, 앱 Features/Custom/Pick) */
+
+/* 레일 + 그리드. 높이는 부모(W-29d)가 준다 — 그리드만 스크롤한다 */
+.pane {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+.scroll {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  box-sizing: border-box;
+  padding: var(--space-two);
+  border: 1px solid var(--border-subtle);
+}
+.scroll::-webkit-scrollbar {
+  display: none;
+}
+/* 드래그 중엔 그리드가 같이 흐르지 않게(앱 scrollDisabled). 터치는 PickDrag가 touchmove를 막는다 */
+.scroll[data-dragging] {
+  overflow-y: hidden;
+}
+.empty {
+  margin: 0;
+  padding-top: calc(var(--space-six) - var(--space-two));
+  color: var(--text-tertiary);
+  text-align: center;
+}
+
+.cards {
+  display: grid;
+  gap: var(--space-two);
+  align-items: start;
+}
+/* 아이템 칸 48 이상(앱 8열 ≈ 50) */
+.items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: var(--space-one);
+}
+
+/* 셀 = 클릭 담기 + 180ms 누름 드래그 손잡이. 길게 눌러도 글자 선택·이미지 끌기·iOS 콜아웃이 끼지 않게 */
+.cell {
+  position: relative;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.cell:active:not(:disabled) {
+  opacity: 0.7;
+}
+.cell:disabled {
+  cursor: default;
+}
+.cell:focus-visible {
+  outline: var(--space-half) solid var(--accent);
+  outline-offset: var(--space-half);
+}
+.cell :global(img) {
+  -webkit-user-drag: none;
+}
+
+/* 담긴 카드: 어두운 베일 + 오른쪽 위 ✓ 16 */
+.checked {
+  position: absolute;
+  inset: 0;
+  background: var(--hero-tile-bg);
+}
+.check {
+  position: absolute;
+  top: var(--space-one);
+  right: var(--space-one);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: var(--accent-on-accent);
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 700;
+}
+
+/* ── 티어 레일: 기본 = 세로(폭 44, 아이콘 20 + 글자 9 + 점 4) ── */
+.rail {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-double);
+  flex: none;
+  width: 44px;
+  padding-top: var(--space-two);
+}
+.tier {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-half);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-tertiary);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* RN hitSlop 8 */
+.tier::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--space-two));
+}
+.tier:hover {
+  color: var(--text-secondary);
+}
+.tier:focus-visible {
+  outline: var(--space-half) solid var(--accent);
+  outline-offset: var(--space-half);
+  border-radius: var(--radius-sm);
+}
+.tierLabel {
+  font-size: 9px;
+  line-height: 11px;
+  font-weight: 600;
+}
+.dot {
+  width: 4px;
+  height: 4px;
+  border-radius: var(--radius-full);
+}
+.tier[aria-pressed='true'] .dot {
+  background: currentColor;
+}
+
+/* ── 폰 세로(<768, 폰 가로 제외): 레일이 위로 올라가 가로 칩(ItemFilterBar와 같은 조건·모양) ── */
+@media (max-width: 767px) and (orientation: portrait), (max-width: 767px) and (min-height: 501px) {
+  .pane {
+    flex-direction: column;
+    gap: var(--space-two);
+  }
+  .rail {
+    flex-direction: row;
+    align-items: stretch;
+    gap: calc(var(--space-one) + var(--space-half));
+    width: auto;
+    padding: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tier {
+    flex-direction: row;
+    flex: none;
+    height: 34px;
+    padding: 0 var(--space-double);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-full);
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+  .tier::before {
+    content: none;
+  }
+  .tier[aria-pressed='true'] {
+    border-color: transparent;
+    background: var(--surface-raised);
+  }
+  .tier[aria-pressed='true']:not([style]) {
+    color: var(--text-primary);
+  }
+  .tier > :not(.tierLabel) {
+    display: none;
+  }
+  .tierLabel {
+    font-size: 13px;
+    line-height: 16px;
+  }
+  /* 칩 줄과 그리드 왼쪽 끝을 맞춘다 — 좌우 여백은 화면(W-29d)이 준다 */
+  .scroll {
+    padding-inline: 0;
+    border: 0;
+  }
+}
+
+/* ── 데스크톱(≥1100×600): 티어 레일도 아이콘 + 이름 168 사이드바(ItemFilterBar와 같은 모양, 헤더 토글로 맞바뀐다) ── */
+@media (min-width: 1100px) and (min-height: 600px) {
+  .rail {
+    width: 168px;
+    align-items: stretch;
+    gap: var(--space-half);
+    padding: var(--space-two) var(--space-two) var(--space-three);
+  }
+  .tier {
+    flex-direction: row;
+    gap: var(--space-double);
+    height: 40px;
+    padding: 0 var(--space-double);
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+  .tier::before {
+    content: none;
+  }
+  .tier:hover {
+    background: var(--surface-raised);
+    color: var(--text-primary);
+  }
+  /* 활성: 채움 — 글자색은 등급 고유색(인라인), 전체만 accent */
+  .tier[aria-pressed='true'] {
+    background: var(--surface-raised);
+  }
+  .tier[aria-pressed='true']:not([style]) {
+    background: var(--accent-subtle);
+    color: var(--accent);
+  }
+  .tierLabel {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .dot {
+    display: none;
+  }
+  /* 그리드를 상자로 두르지 않는다 — 레일과의 경계선만 */
+  .scroll {
+    padding: var(--space-two) var(--space-three);
+    border: 0;
+    border-left: 1px solid var(--border-subtle);
+  }
+}
+
+/* ── 고스트: 64 정사각, 손가락 − 32, 0.9·1.05배. 표시/숨김 즉시. body 포털이라 fixed 0,0 기준 ── */
+.ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483646;
+  opacity: 0.9;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* ── 패널 드롭 베일(DropVeil) ── */
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: inherit;
+  background: var(--surface-overlay);
+  pointer-events: none;
+}

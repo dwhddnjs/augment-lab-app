@@ -1,0 +1,320 @@
+/* 커스텀 선택 패널 — 치수는 Android feature/custom/selected(iOS 3x 캡처) 그대로 */
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-two);
+  min-height: 0;
+  height: 100%;
+  padding: 0 var(--space-two);
+  box-sizing: border-box;
+}
+
+/* ── 챔피언 행 ── */
+.championRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-two);
+  min-width: 0;
+}
+.championIcon {
+  flex: none;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-md);
+}
+.championText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+.ellipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tags {
+  color: var(--text-tertiary);
+}
+.spacer {
+  flex: 1;
+}
+
+/* ── 두 칸 5:5 ── */
+.columns {
+  display: flex;
+  gap: var(--space-two);
+  flex: 1;
+  min-height: 0;
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+.columnHead {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 var(--space-half) var(--space-one);
+  margin: 0;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font: 600 10px/13px var(--font-sans);
+  text-align: start;
+  cursor: pointer;
+}
+.columnHead:disabled {
+  cursor: default;
+}
+.columnHead:active:not(:disabled) {
+  opacity: 0.6;
+}
+.count {
+  color: var(--text-tertiary);
+}
+/* 굵기는 그대로 — 바꾸면 강조될 때마다 안쪽 목록이 1px 밀린다 */
+.box {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-bottom: var(--space-two);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.boxActive {
+  border-color: var(--accent);
+}
+
+/* ── 목록 행 ── */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-one);
+  height: 100%;
+  box-sizing: border-box;
+  padding: var(--space-one);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.switchable {
+  cursor: pointer;
+}
+.rowWrap {
+  position: relative;
+  flex: none;
+}
+/* 왼쪽 3px 색 띠(RN borderLeftWidth 3). 오른쪽은 배지 자리(14 + 2)를 비운다 */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-one);
+  padding: var(--space-one) calc(14px + var(--space-half)) var(--space-one) var(--space-one);
+  border-left: 3px solid;
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+.row.switchable:active {
+  opacity: 0.6;
+}
+.rowName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 600 11px/14px var(--font-sans);
+}
+.itemName {
+  color: var(--text-secondary);
+}
+.itemFrame {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--hero-card-base);
+}
+.itemImage {
+  border-radius: var(--radius-sm);
+}
+/* 제거 배지 — 행 안쪽(왼쪽·아래)으로 누름 영역 10 넓힘 */
+.remove {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  margin: 0;
+  padding: var(--space-half) var(--space-half) 10px 10px;
+  border: 0;
+  background: none;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+.remove:active {
+  opacity: 0.5;
+}
+.remove:focus-visible,
+.columnHead:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* 빈 칸 — 담긴 행과 같은 높이(30 + 8)의 점선 */
+.emptyWrap {
+  height: 100%;
+  box-sizing: border-box;
+  padding: var(--space-one);
+}
+.empty {
+  display: grid;
+  place-items: center;
+  height: calc(30px + var(--space-two));
+  padding: 0 var(--space-two);
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--text-tertiary);
+  font: 400 11px/15px var(--font-sans);
+  text-align: center;
+}
+
+/* 펼친 스탯 — 데스크톱에서만 */
+.inlineStats {
+  display: none;
+}
+
+/* ── 데스크톱(≥1100×600): 5:5 두 칸을 화면 높이로 늘리면 빈 상자만 커 보인다 — 웹 사이드바처럼 증강·아이템을 위아래로 쌓고
+   상자는 내용만큼, 글자는 웹 본문 크기로. 패널이 넘치면 패널째 스크롤 ── */
+@media (min-width: 1100px) and (min-height: 600px) {
+  .panel {
+    gap: var(--space-four);
+    padding: var(--space-three);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .columns {
+    flex: none;
+    flex-direction: column;
+    gap: var(--space-four);
+  }
+  .column {
+    flex: none;
+  }
+  .columnHead {
+    padding: 0 0 var(--space-two);
+    color: var(--text-primary);
+    font: 700 14px/20px var(--font-sans);
+  }
+  .count {
+    font-weight: 600;
+  }
+  .box {
+    flex: none;
+    margin-bottom: 0;
+    overflow: visible;
+  }
+  .list {
+    height: auto;
+    gap: var(--space-two);
+    padding: var(--space-two);
+    overflow: visible;
+  }
+  .row {
+    gap: var(--space-double);
+    padding: var(--space-two) calc(14px + var(--space-two)) var(--space-two) var(--space-two);
+  }
+  .inlineStats {
+    display: block;
+  }
+  .inlineStats .columnHead {
+    margin: 0;
+    cursor: default;
+  }
+  .infoPill {
+    display: none;
+  }
+  .rowName {
+    font: 600 14px/20px var(--font-sans);
+  }
+  .emptyWrap {
+    height: auto;
+    padding: var(--space-two);
+  }
+  .empty {
+    height: 56px;
+    font: 400 13px/18px var(--font-sans);
+  }
+}
+
+/* ── 오버레이 ── */
+.sheetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-two);
+}
+.sheetHead h2 {
+  margin: 0;
+}
+.close {
+  display: grid;
+  padding: var(--space-one);
+  margin: calc(-1 * var(--space-one));
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.changeSheet,
+.statSheet {
+  box-sizing: border-box;
+  padding: var(--space-four) var(--space-three) 0;
+}
+.changeSheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-two);
+  height: min(90dvh, 720px);
+}
+.changeGrid {
+  flex: 1;
+  min-height: 0;
+  padding-bottom: var(--space-three);
+}
+.statSheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-two);
+  max-height: 90dvh;
+}
+/* 스탯 표는 한 열이라 좁게, 높이는 내용만큼(공용 시트의 데스크톱 고정 높이를 이긴다) */
+@media (min-width: 768px) {
+  .statSheet.statSheet {
+    width: min(420px, 90vw);
+    height: auto;
+  }
+}
+.statChampion {
+  display: flex;
+  align-items: center;
+  gap: var(--space-two);
+  padding-bottom: var(--space-two);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.statSub {
+  color: var(--text-tertiary);
+  font: 400 10px/13px var(--font-sans);
+}
+.statScroll {
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: var(--space-four);
+}

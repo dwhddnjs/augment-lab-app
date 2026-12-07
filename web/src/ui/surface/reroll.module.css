@@ -1,0 +1,110 @@
+/* RerollButton — spec design-system §2.5·§3.5, Android feature/aram/cards/RerollButton.kt */
+.slot {
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.slot:active:not(:disabled) {
+  opacity: 0.65;
+}
+.slot:disabled {
+  cursor: default;
+}
+.slot:focus-visible {
+  outline: var(--space-half) solid var(--accent);
+  outline-offset: var(--space-half);
+}
+.dimmed {
+  opacity: 0.35;
+}
+
+.circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+}
+.used {
+  background: var(--surface-sunken);
+  border-color: var(--border-subtle);
+  color: var(--text-disabled);
+}
+
+/* 해킹 변형: 36 자리 가운데 50 그림(자리는 그대로라 카드 줄이 안 바뀐다) */
+.hacked {
+  border: 0;
+  background: none;
+}
+.art {
+  position: absolute;
+  inset: -7px;
+}
+.art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.light,
+:global([data-theme='light']) .dark {
+  display: none;
+}
+/* ponytail: 가장 바깥 data-theme만 본다 — 라이트 페이지 안 다크 고정 영역에 두면 라이트 그림이 나온다 */
+:global([data-theme='light']) .light {
+  display: block;
+}
+.flash {
+  opacity: 0;
+}
+
+/* 점멸: 0→1 140ms out(quad), 1→0 460ms out(cubic), 700ms 대기 = 1300ms. 그림 scale = 1 + 값×0.14 */
+.hacked:not(:disabled) .art {
+  animation: reroll-art 1300ms infinite;
+}
+.hacked:not(:disabled) .flash {
+  animation: reroll-flash 1300ms infinite;
+}
+@keyframes reroll-art {
+  0% {
+    transform: scale(1);
+    animation-timing-function: cubic-bezier(0.5, 1, 0.89, 1);
+  }
+  10.77% {
+    transform: scale(1.14);
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  46.15%,
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes reroll-flash {
+  0% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.5, 1, 0.89, 1);
+  }
+  10.77% {
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  46.15%,
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hacked .art,
+  .hacked .flash {
+    animation: none;
+  }
+}

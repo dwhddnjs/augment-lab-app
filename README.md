@@ -6,10 +6,11 @@
 
 **리그 오브 레전드 칼바람 나락(아수라장) 증강·아이템 빌드 시뮬레이터 + 챔피언 티어리스트**
 
-게임에 들어가기 전에 증강 4번과 아이템 6칸을 미리 굴려 보는 iOS · Android 앱
+게임에 들어가기 전에 증강 4번과 아이템 6칸을 미리 굴려 보는 iOS · Android 앱 · 웹
 
 <a href="https://apps.apple.com/kr/app/id6783073993"><img src="https://img.shields.io/badge/App_Store-다운로드-0D96F6?style=for-the-badge&logo=appstore&logoColor=white" alt="App Store에서 다운로드" /></a>
 <a href="https://play.google.com/store/apps/details?id=com.porcana"><img src="https://img.shields.io/badge/Google_Play-다운로드-34A853?style=for-the-badge&logo=googleplay&logoColor=white" alt="Google Play에서 다운로드" /></a>
+<a href="https://augmentlab.pages.dev"><img src="https://img.shields.io/badge/웹-augmentlab.pages.dev-F38020?style=for-the-badge&logo=cloudflarepages&logoColor=white" alt="웹에서 열기" /></a>
 
 <img src="https://img.shields.io/badge/iOS_26-Liquid_Glass-000000?logo=apple&logoColor=white" alt="iOS 26 Liquid Glass" />
 <img src="https://img.shields.io/badge/SwiftUI-iOS_17+-F05138?logo=swift&logoColor=white" alt="SwiftUI iOS 17+" />
@@ -155,7 +156,7 @@
 - 화면끼리는 서로 참조하지 않습니다. 공유가 필요하면 공용 UI나 순수 로직으로 올립니다.
 - 사용자에게 보이는 문구는 화면 파일 안의 `{ ko, en }` 사전으로 언어를 나누고, 키가 없으면 영어를 씁니다.
 - 기능을 만들기 전에 **계획 문서**([`docs/plans`](docs/plans))를 먼저 쓰고, 동작이 바뀌는 변경은 **시뮬레이터에서 직접 실행해 본 기록**([`docs/verification`](docs/verification))을 남깁니다.
-- 네이티브 전환은 화면·공용 UI 단위의 작업 문서([`docs/migration`](docs/migration))로 쪼개 여러 세션이 나눠 진행했습니다.
+- 네이티브 전환은 화면·공용 UI 단위의 작업 문서([`docs/migration`](docs/migration))로 쪼개 여러 세션이 나눠 진행했습니다. 웹도 같은 방식으로 진행합니다([`docs/migration/web`](docs/migration/web)).
 
 <br />
 
@@ -170,6 +171,8 @@
 | 데이터 | Data Dragon · CommunityDragon · aram.gg (빌드할 때 Node 스크립트로 수집) | 〃 |
 | 배포 | App Store | Google Play |
 
+웹([augmentlab.pages.dev](https://augmentlab.pages.dev), [`web/`](web)): TanStack Start(React 19 · Vite) 정적 프리렌더 · CSS 변수 토큰(앱 토큰 1:1) · Vitest · Playwright · Cloudflare Pages.
+
 <br />
 
 ## 프로젝트 구조
@@ -178,7 +181,8 @@
 native/
 ├── ios/          # SwiftUI 앱 + AugmentCore (순수 로직 Swift 패키지)
 └── android/      # Compose 앱 (core · feature · ui · app · infra)
-data/             # 두 앱이 함께 읽는 JSON (증강 · 챔피언 · 아이템 · 헤드라이너 · 티어리스트)
+web/              # 웹 (TanStack Start 정적 사이트 — core · feature · ui · app · infra · seo)
+data/             # 세 플랫폼이 함께 읽는 JSON (증강 · 챔피언 · 아이템 · 헤드라이너 · 티어리스트)
 scripts/          # 데이터 수집 · 파싱 · 검수 페이지 생성
 docs/             # 계획 문서 · 검증 기록 · 네이티브 전환 작업 · 데이터 검수 페이지
 ```
@@ -192,6 +196,12 @@ make -C native/ios build       # iOS 시뮬레이터 빌드 (Xcode 필요 · nat
 make -C native/ios test        # AugmentCore 단위 테스트
 make -C native/android build   # Android debug APK (Android Studio로는 native/android 를 연다)
 make -C native/android test    # JVM 단위 테스트
+
+npm --prefix web ci            # 웹 의존성 (처음 한 번)
+npm --prefix web run dev       # 웹 개발 서버 — 포트는 워크트리마다 다름(출력에 주소)
+npm --prefix web test          # 웹 단위 테스트 (Vitest)
+npm --prefix web run build     # 정적 프리렌더 → web/dist/client
+npm --prefix web run e2e       # Playwright (build 뒤, Cloudflare Pages 로컬 서버로)
 ```
 
 ### 데이터 갱신

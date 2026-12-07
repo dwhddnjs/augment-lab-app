@@ -1,0 +1,96 @@
+/*
+ * 유리 — Android ui/surface/Glass.kt(iOS 26 근사) 값을 그대로. 뒤 흐림은 backdrop-filter, 미지원 브라우저는 불투명 채움.
+ * 그림자: Compose Shadow 반경 ≈ σ×1.8, CSS blur = 2σ (Glass.kt 주석의 σ를 옮겼다).
+ * 쓰는 쪽이 흐림·채도·뒤 채움을 바꾸려면 자기 CSS에서 --gl-blur·--gl-saturate·--gl-backdrop-fill만 덮는다.
+ */
+
+/* GlassSurface 기본 = 화면 안 유리(iosGlass content=true): 1pt contentGlassRim, 그림자 σ16·아래 6, 흐림 σ4 */
+.glass {
+  --gl-blur: 4px;
+  --gl-saturate: 1;
+  --gl-backdrop-fill: var(--ios-content-glass-backdrop-fill);
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--ios-content-glass-fill);
+  border: 1px solid var(--ios-content-glass-rim);
+  box-shadow: 0 6px 32px color-mix(in srgb, black var(--ios-content-shadow-alpha), transparent);
+}
+
+/* 탭바·메뉴·툴바 유리(iosGlass content=false): 위가 밝은 0.75 테두리, 넓은 층(σ20·아래 12) + 좁은 층(σ4·아래 4, ×0.75), 흐림 σ1 */
+.chrome {
+  --gl-blur: 1px;
+  --gl-backdrop-fill: var(--ios-glass-backdrop-fill);
+  background: var(--ios-glass-fill);
+  border-width: var(--glass-rim-width);
+  /* ponytail: 세로 그라데이션 테두리를 변마다 색(옆은 중간색)으로 근사 — 지금 토큰은 위·아래가 같은 색이라 차이 없다 */
+  border-color: var(--ios-glass-rim-top) color-mix(in srgb, var(--ios-glass-rim-top), var(--ios-glass-rim-bottom))
+    var(--ios-glass-rim-bottom);
+  box-shadow:
+    0 12px 40px color-mix(in srgb, black var(--ios-glass-shadow-alpha), transparent),
+    0 4px 8px color-mix(in srgb, black calc(var(--ios-glass-shadow-alpha) * 0.75), transparent);
+}
+
+/* rim=false: 테두리·그림자 없이 채움만(화면 폭 막대) */
+.bare {
+  border: 0;
+  box-shadow: none;
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .glass {
+    background: var(--gl-backdrop-fill);
+    -webkit-backdrop-filter: blur(var(--gl-blur)) saturate(var(--gl-saturate));
+    backdrop-filter: blur(var(--gl-blur)) saturate(var(--gl-saturate));
+  }
+}
+
+/* GlassButton — 라벨이 있으면 캡슐(세로 8·가로 16, 글자 16/21 medium), 없으면 원 44 */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--space-one) + var(--space-half));
+  margin: 0;
+  padding: var(--space-two) var(--space-three);
+  border-radius: var(--radius-full);
+  color: var(--ios-label);
+  font: inherit;
+  font-size: 16px;
+  line-height: 21px;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 원: 넓은 그림자 한 겹(σ19.5·아래 10), 흐림 σ4·채도 2 */
+.circle {
+  --gl-saturate: 2;
+  --gl-backdrop-fill: var(--ios-circle-backdrop-fill);
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  box-shadow: 0 10px 39px color-mix(in srgb, black var(--ios-circle-shadow-alpha), transparent);
+}
+.button:active:not(:disabled) {
+  opacity: 0.7;
+}
+.button:disabled {
+  cursor: default;
+}
+.button:focus-visible {
+  outline: var(--space-half) solid var(--accent);
+  outline-offset: var(--space-half);
+}
+.tint {
+  color: var(--accent);
+}
+.destructive {
+  color: var(--status-danger);
+}
+
+/* 마우스 올림 — 터치 기기는 hover가 눌린 채 남지 않게 (hover: hover)에서만 */
+@media (hover: hover) {
+  .button:hover:not(:disabled) {
+    border-color: var(--border-strong);
+  }
+}
