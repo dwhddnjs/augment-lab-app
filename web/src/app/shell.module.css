@@ -1,0 +1,329 @@
+/*
+ * 앱 셸. 치수는 Android app/shell/CustomTabBar.kt(iOS 26 탭바 3x 캡처 실측)·시안 d-Home 그대로.
+ * 모바일 = (max-width:767px) 또는 폰 가로((orientation:landscape) and (max-height:500px)) — 탭바만, 상단 바 숨김.
+ * 미디어쿼리에 변수를 못 써서 같은 조건을 두 번 적는다.
+ */
+
+.shell {
+  /* 탭바 캡슐 62 · 좌우 21 · 화면 아래 21 · `+`와 간격 8 · 선택 캡슐 안쪽 4 · 폭은 안쪽의 35% */
+  --tab-h: 62px;
+  --tab-side: 21px;
+  --tab-bottom: 21px;
+  --tab-gap: var(--space-two);
+  --tab-inset: var(--space-one);
+  /* 탭바가 화면 아래에서 차지하는 높이(본문 끝 여백·떠 있는 버튼 기준). 데스크톱 0 */
+  --tab-bar-inset: 0px;
+  min-height: 100dvh;
+  box-sizing: border-box;
+}
+
+/* ── 데스크톱 상단 바 (시안 d-Home: 폭 1200·좌우 32, 높이 64·모서리 16) ── */
+.topWrap {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-three) var(--space-five) 0;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.topBar {
+  pointer-events: auto;
+  height: 64px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-three);
+  padding: 0 var(--space-three) 0 calc(var(--space-three) + var(--space-one));
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--surface-base) 82%, transparent);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-two) + var(--space-half));
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+/* brand_logo.png는 1024 캔버스 가운데 43%만 그려져 있다 — 28 칸에 44로 키워 여백을 잘라 낸다 */
+.logo {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.logo img {
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+.menu {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-half);
+  min-width: 0;
+}
+.menuLink,
+.localeButton {
+  padding: var(--space-two) var(--space-double);
+  border-radius: var(--radius-full);
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.menuLink:hover,
+.localeButton:hover {
+  color: var(--text-primary);
+  background: var(--surface-raised);
+}
+.menuLink[data-status='active'] {
+  color: var(--accent);
+  background: var(--surface-raised);
+}
+.locales {
+  display: flex;
+  align-items: center;
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+.localeButton {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  padding: var(--space-two);
+  cursor: pointer;
+}
+.localeButton[aria-pressed='true'] {
+  color: var(--accent);
+}
+.iconLink {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+.iconLink:hover,
+.iconLink[data-status='active'] {
+  color: var(--accent);
+}
+.start {
+  height: 40px;
+  padding: 0 var(--space-three);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-one) + var(--space-half));
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.start:active {
+  opacity: 0.7;
+}
+.topBar a:focus-visible,
+.topBar button:focus-visible,
+.tabBar a:focus-visible,
+.plus button:focus-visible {
+  outline: var(--space-half) solid var(--accent);
+  outline-offset: var(--space-half);
+}
+
+/* ── 모바일 캡슐 탭바 ── */
+.tabBar,
+.edge {
+  display: none;
+}
+
+.tabBar {
+  position: fixed;
+  z-index: 10;
+  left: max(var(--tab-side), env(safe-area-inset-left));
+  right: max(var(--tab-side), env(safe-area-inset-right));
+  /* ponytail: iOS 26처럼 홈 인디케이터(34) 위에 겹쳐 아래 21에 둔다 — 3버튼 내비가 화면을 덮는 브라우저가 나오면 env(safe-area-inset-bottom) + 8 */
+  bottom: var(--tab-bottom);
+  height: var(--tab-h);
+  gap: var(--tab-gap);
+}
+.capsule {
+  position: relative;
+  flex: 1;
+  border-radius: var(--radius-full);
+  /* 알림이 뜨면 선택 탭 틴트가 회색으로(Android TINT_MS 250) */
+  --tab-tint: var(--ios-tab-tint);
+  --tab-content: var(--ios-glass-content);
+}
+/* 0.75 테두리 안쪽이 아니라 캡슐 외곽에서 잰 좌표 — 테두리만큼 밖으로 뺀 판 */
+.track {
+  position: absolute;
+  inset: calc(-1 * var(--glass-rim-width));
+}
+.selection {
+  position: absolute;
+  left: var(--tab-inset);
+  top: var(--tab-inset);
+  width: calc((100% - 2 * var(--tab-inset)) * 0.35);
+  height: calc(100% - 2 * var(--tab-inset));
+  border-radius: var(--radius-full);
+  background: var(--ios-glass-selected);
+  /* 한 칸 = 안쪽 폭 × 0.325 = 자기 폭 × 0.325/0.35 */
+  transform: translateX(calc(var(--i) * 92.857%));
+  transition: transform var(--sp-ms) var(--sp-ease);
+}
+.tab {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--tab-inset) + (100% - 2 * var(--tab-inset)) * 0.325 * var(--i));
+  width: calc((100% - 2 * var(--tab-inset)) * 0.35);
+  color: var(--tab-content);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 250ms;
+}
+.tab[data-on] {
+  color: var(--tab-tint);
+}
+/* 아이콘 가운데 24 · 라벨 가운데 45.5 (캡슐 윗변에서) */
+.tabIcon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 9px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tabLabel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 39.5px;
+  font-size: 10px;
+  line-height: 12px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.plus {
+  flex: none;
+  width: var(--tab-h);
+  height: var(--tab-h);
+  border-radius: var(--radius-full);
+}
+.plus button {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--ios-glass-content);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 250ms;
+}
+.glyph {
+  display: block;
+  flex: none;
+}
+:global(html):has(dialog[role='alertdialog'][open]) .capsule {
+  --tab-tint: var(--ios-tab-tint-dimmed);
+  --tab-content: var(--ios-glass-content-dimmed);
+}
+:global(html):has(dialog[role='alertdialog'][open]) .plus button {
+  color: var(--ios-tab-tint-dimmed);
+}
+
+/*
+ * iOS 26 탭바 밑 가장자리 효과 — 탭바 근처 본문을 바탕색으로 덮는다(흐림 없음).
+ * 탭바 윗변에서 위로 23·19·16·0 → 알파 0·0.12·0.2·0.22, 탭바 아랫변부터 화면 끝까지 0.8.
+ */
+.edge {
+  position: fixed;
+  z-index: 9;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(23px + var(--tab-h) + var(--tab-bottom));
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent 0,
+    color-mix(in srgb, var(--surface-base) 12%, transparent) 4px,
+    color-mix(in srgb, var(--surface-base) 20%, transparent) 7px,
+    color-mix(in srgb, var(--surface-base) 22%, transparent) 23px,
+    color-mix(in srgb, var(--surface-base) 80%, transparent) calc(23px + var(--tab-h)),
+    color-mix(in srgb, var(--surface-base) 80%, transparent) 100%
+  );
+}
+
+@media (max-width: 767px), (orientation: landscape) and (max-height: 500px) {
+  .topWrap {
+    display: none;
+  }
+  .shell[data-tabs] {
+    --tab-bar-inset: calc(var(--tab-h) + var(--tab-bottom));
+    padding-bottom: var(--tab-bar-inset);
+  }
+  .tabBar {
+    display: flex;
+  }
+  .edge {
+    display: block;
+  }
+}
+
+/* 터치 기기에서 입력 중엔 탭바를 숨긴다 — 키보드가 탭바를 밀어 올리지 않게 */
+@media (pointer: coarse) {
+  :global(html):has(input:focus, textarea:focus, [contenteditable='true']:focus) .tabBar,
+  :global(html):has(input:focus, textarea:focus, [contenteditable='true']:focus) .edge {
+    display: none;
+  }
+}
+
+/* ── 드래프트: 풀스크린, 문서 스크롤 잠금 ── */
+.draft {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--surface-base);
+}
+:global(html):has(.draft) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}

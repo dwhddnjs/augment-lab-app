@@ -1,0 +1,33 @@
+.page {
+  min-height: 100dvh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-two);
+  padding: var(--space-four) var(--space-three);
+  text-align: center;
+}
+.page h1,
+.page p {
+  margin: 0;
+}
+.code {
+  color: var(--text-tertiary);
+}
+.body {
+  color: var(--text-secondary);
+}
+.home {
+  margin-top: var(--space-three);
+  padding: var(--space-double) var(--space-four);
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: var(--text-on-accent);
+  text-decoration: none;
+}
+.home:focus-visible {
+  outline: var(--space-half) solid var(--accent);
+  outline-offset: var(--space-half);
+}
