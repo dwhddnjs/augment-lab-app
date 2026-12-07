@@ -46,5 +46,5 @@ app: I-29d
 - 나가기: X·Esc → `nav.back()` → 셸 확인창("커스텀을 종료할까요?"). Esc는 `preventDefault`(안 하면 같은 Esc가 방금 뜬 확인창을 닫음), 입력창 안 Esc·열린 `<dialog>`는 건드리지 않는다. 저장 → `saveBuild` → `nav.build(id, {saved, replace})`(셸이 확인 없이 보냄).
 - 세로(<768·portrait, 시안 m-Custom): 헤더 두 줄(X·스위치·✓⚙ / 검색), 위 그리드 · 아래 선택 패널(높이 42%). 폰 가로·데스크톱은 앱 가로 배치 그대로.
 - 화면 확인(Playwright 헤드리스, 자기 포트 5260, 1440·iPhone 15 세로·가로): 빈 저장 → "저장할 내용이 없어요", 증강 2개 클릭 담기 → 2/6, 스위치 → 아이템(aria-checked), "군가" 검색 1개, 정렬 서랍 이름순, 저장 → `/build?id=…&saved=1`·빌드 custom=true·증강 2. Esc → 나가기 확인. 콘솔 오류 0.
-- 테스트: `search.test.ts` 보강(빈 문자열·숫자·없음·다른 키 버림).
+- 테스트: `screen/search.test.ts`(빈 문자열·숫자·없음·다른 키 버림 — 기존 `../search.test.ts`는 owns 밖이라 따로 둠).
 - 주의점: 진행 상태(draft)는 `CustomDraftView` 한 곳 — 세로↔가로로 바꿔도 담은 것이 남는다(배치는 CSS만 바뀜).
