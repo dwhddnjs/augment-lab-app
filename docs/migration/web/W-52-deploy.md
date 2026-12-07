@@ -21,7 +21,7 @@ Cloudflare Pages에 올리고 검색엔진에 등록한다.
 - [x] 옛 청크 오류(`vite:preloadError`) 한 번만 새로고침 + 단위 테스트
 - [x] 배포 설정 점검(wrangler.toml·_headers·_redirects·SITE·캐시) — 로컬 `wrangler pages dev`로 확인, `npm run deploy` 스크립트
 - [x] Pages 프로젝트 연결(`augmentlab.pages.dev`, 선점 시 대안)·`wrangler pages deploy`·프리뷰 확인
-- [x] 등록 절차 문서: Google Search Console·네이버 서치어드바이저·Bing(IndexNow)·다음
+- [x] 등록 절차 문서: Google Search Console(2026-12-08 Google만 하기로 — 네이버·Bing·다음·IndexNow 절차는 뺌)
 - [x] 스토어 설명·README에 웹 링크 안내 (README 배지·스택 줄. 스토어 메타데이터 파일이 없어 ko·en 문구만 README §배포 5에 — 스토어 입력은 사용자)
 
 ## 완료 기준
@@ -30,7 +30,7 @@ Cloudflare Pages에 올리고 검색엔진에 등록한다.
 
 ## 사용자 확인 (사용자가 브라우저에서 보고 체크)
 - [x] Cloudflare 가입·로그인
-- [ ] 검색 4곳 소유확인 코드 입력(`web/.env.production`, 다음은 `robots.txt`) → 재배포 → sitemap 제출
+- [x] Google Search Console 소유확인 코드 입력(`web/.env.production`) → 재배포 → sitemap 제출
 - [ ] 스토어 설명에 웹 링크 문구(README §배포 5)
 - [ ] 실제 iPhone Safari로 한 번(W-51 보고서 사용자 확인 목록)
 
@@ -59,3 +59,11 @@ Cloudflare Pages에 올리고 검색엔진에 등록한다.
 - origin/dev `b26a2c3`(PR #275) 빌드 → `wrangler pages deploy --branch main` 954파일 업로드(배포 `8657d6a0`).
 - 실제 주소 확인(curl·Playwright 헤드리스, 데스크톱 1440·iPhone 13): `/`·`/en`·`/home`·`/tierlist`·`/en/tierlist/aatrox`·`/augments`·`/draft/aram`·`/builds`·`/mypage` 200·콘솔 오류 없음, `/nope`·`/en/nope` 404 + 각 언어 404 화면, `/ko/tierlist` 301·`/tierlist/` 308 → `/tierlist`, HTML `max-age=0`·`/assets` immutable·`nosniff`, robots `Sitemap:`·sitemap 818 `<loc>`·canonical 모두 `augmentlab.pages.dev`.
 - 남은 일(사용자): 검색 소유확인 코드·sitemap 제출·스토어 문구·실기기 Safari. 코드를 받으면 `web/.env.production`에 넣고 다시 배포.
+
+### 2026-12-08 · Google 검색 등록
+- 검색 등록은 **Google만** 하기로(사용자 결정) — README §4에서 네이버·Bing·다음·IndexNow 절차를 뺐다. `head.ts`의 naver·msvalidate 메타는 env가 없으면 안 나오므로 그대로 둔다.
+- Search Console "URL 접두어" `https://augmentlab.pages.dev/` 추가 → HTML 태그 코드를 `web/.env.production`(`VITE_GOOGLE_SITE_VERIFICATION`)에 넣어 배포(`024644c9`) → `/` 소스에 `google-site-verification` 메타 확인 → **소유권 확인됨**(HTML 태그).
+- Sitemaps에 `sitemap.xml` 제출 — 제출 직후 상태 "가져올 수 없음"(새 속성에서 흔한 일시 상태, 직접 받으면 200·`application/xml`·`<loc>` 818). 하루쯤 뒤 "성공"으로 바뀌는지 본다.
+- URL 검사 `/` 색인 생성 요청 → "일일 할당량 초과"(새 속성 첫날 제한). **다음 날** `/`·`/en`·`/tierlist` 색인 요청을 다시 한다.
+- 주의: `web/.env.production`이 없는 빌드를 배포하면 메타가 빠져 소유확인이 풀린다 — 파일은 커밋돼 있어야 한다.
+

@@ -84,5 +84,5 @@ app: —
 - **주의점**
   - `prerender-pages.ts`는 저장소 JSON을 통째로 import한다. 클라이언트 코드에서 import하지 말 것. head는 `site.ts`만 쓴다.
   - `hrefLang`은 React 표기라 HTML에 대문자 L로 나온다. HTML 속성은 대소문자를 가리지 않아 문제없다.
-- **사용자가 볼 것**: 배포 뒤 서치콘솔·네이버에 `sitemap.xml`을 제출한다(W-52).
+- **사용자가 볼 것**: 배포 뒤 Search Console에 `sitemap.xml`을 제출한다(W-52, 검색 등록은 Google만).
 

@@ -199,31 +199,25 @@ npm --prefix web run deploy -- --branch main                               # bui
 
 `dev` → `main` 머지 후 `main`에서 `npm --prefix web run deploy -- --branch main`. 데이터 패치(`data/` 갱신)도 웹은 다시 배포해야 반영된다. 되돌리기는 Cloudflare 대시보드 → Pages → augmentlab → Deployments에서 이전 배포 "Rollback".
 
-### 4. 검색 등록 (사용자)
+### 4. 검색 등록 — Google만
+
+검색 등록은 **Google Search Console 한 곳만** 한다(네이버·Bing·다음·IndexNow는 하지 않는다 — 2026-12-08 결정).
 
 소유 확인은 **메타 태그 방식**을 쓴다. 코드는 빌드 환경변수로 넣고, 랜딩(`/`·`/en`)에만 붙는다(`web/src/seo/head.ts`의 `verificationMeta`). 받은 코드를 `web/.env.production`에 적고 **커밋**한다(공개 HTML에 그대로 나가는 값이라 비밀이 아니다. `.env`·`.env*.local`은 gitignore라 쓰지 않는다):
 
 ```bash
 # web/.env.production
 VITE_GOOGLE_SITE_VERIFICATION=<구글 content 값>
-VITE_NAVER_SITE_VERIFICATION=<네이버 content 값>
-VITE_BING_SITE_VERIFICATION=<빙 msvalidate.01 content 값>
 ```
 
-→ 다시 배포 → `/` 페이지 소스에 `<meta name="google-site-verification" …>` 등이 보이면 각 사이트에서 "확인".
+→ 다시 배포 → `/` 페이지 소스에 `<meta name="google-site-verification" …>`가 보이면 Search Console에서 "확인".
 HTML 파일 업로드 방식은 쓰지 않는다: Pages가 `/xxx.html`을 `/xxx`로 308 리다이렉트해 확인이 실패할 수 있다(꼭 써야 하면 받은 파일을 `web/public/`에 그대로 두고 배포).
 
-| 서비스 | 등록 | 소유 확인 | sitemap |
-|---|---|---|---|
-| Google Search Console | "URL 접두어" 속성으로 `https://augmentlab.pages.dev/`(도메인 속성은 DNS가 필요해 pages.dev에서 불가) | HTML 태그 → `VITE_GOOGLE_SITE_VERIFICATION` | Sitemaps → `sitemap.xml` 제출 |
-| 네이버 서치어드바이저 | 웹마스터 도구 → 사이트 등록 `https://augmentlab.pages.dev` | HTML 태그 → `VITE_NAVER_SITE_VERIFICATION` | 요청 → 사이트맵 제출 `https://augmentlab.pages.dev/sitemap.xml`. 검증 → robots.txt 수집 확인 |
-| Bing Webmaster | Search Console에서 가져오기(가장 빠름) 또는 URL 직접 추가 | 가져오기면 불필요. 직접이면 HTML 메타 태그 → `VITE_BING_SITE_VERIFICATION` | Sitemaps → `https://augmentlab.pages.dev/sitemap.xml` |
-| 다음 웹마스터도구 | `https://webmaster.daum.net` 사이트 등록 | **robots.txt 방식**: 발급된 `#DaumWebMasterTool:…` 한 줄을 `web/public/robots.txt` 맨 아래에 그대로 붙여 커밋·배포 | 별도 제출 없음(robots의 `Sitemap:`을 읽는다) |
-
-- **robots 확인**: `https://augmentlab.pages.dev/robots.txt`가 `Allow: /`와 `Sitemap:` 줄을 보여야 한다. Search Console "robots.txt 보고서", 네이버 "검증 → robots.txt"에서 수집됐는지 본다. 앱 화면(드래프트·빌드·마이페이지)은 robots가 아니라 페이지 `noindex`로 뺀다 — robots에서 막으면 noindex를 못 읽으니 robots는 그대로 둔다.
-- **IndexNow(Bing·네이버·Yandex 공용)**: 키(영숫자 8~128자)를 하나 만들고, 그 키를 내용으로 하는 `web/public/<키>.txt`를 커밋·배포한 뒤, 배포마다 바뀐 주소를 알린다:
-  `curl "https://api.indexnow.org/indexnow?url=https://augmentlab.pages.dev/&key=<키>"` (여러 개는 같은 주소에 JSON `{"host","key","urlList":[…]}` POST). 첫 등록 땐 sitemap 제출로 충분하고, 데이터 패치 뒤 티어리스트 갱신을 빨리 알리고 싶을 때 쓴다.
-- 등록 직후 Search Console "URL 검사"로 `/`·`/en`·`/tierlist` 색인 생성을 요청하면 첫 수집이 빨라진다.
+1. **속성 추가**: "URL 접두어"로 `https://augmentlab.pages.dev/`(도메인 속성은 DNS가 필요해 pages.dev에서 불가).
+2. **소유 확인**: HTML 태그 → `content` 값을 `VITE_GOOGLE_SITE_VERIFICATION`에 → 커밋·배포 → "확인".
+3. **sitemap**: Sitemaps → `sitemap.xml` 제출.
+4. **robots 확인**: `https://augmentlab.pages.dev/robots.txt`가 `Allow: /`와 `Sitemap:` 줄을 보여야 한다. Search Console 설정 → "robots.txt 보고서"에서 수집됐는지 본다. 앱 화면(드래프트·빌드·마이페이지)은 robots가 아니라 페이지 `noindex`로 뺀다 — robots에서 막으면 noindex를 못 읽으니 robots는 그대로 둔다.
+5. **첫 수집 앞당기기**: "URL 검사"로 `/`·`/en`·`/tierlist` 색인 생성 요청.
 
 ### 5. 웹 링크 안내
 
