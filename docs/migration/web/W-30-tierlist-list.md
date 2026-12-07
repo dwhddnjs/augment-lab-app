@@ -44,4 +44,5 @@ app: I-30
 - `top-tier/TopTierSection.tsx` — "지금 S티어"(heading·heavy) + MoreLink "티어리스트"(`nav.go('/tierlist')`), S티어 아바타 56 원(S티어색 테두리 2) 가로 스크롤, 아바타도 챔피언 페이지 링크. 본문 좌우 16만큼 밖으로 빼서 끝까지 넘어간다(홈 본문 여백이 16이 아니면 W-20이 감싸는 쪽에서 맞출 것). props 없음(스텁 시그니처 그대로).
 - 화면 확인(Playwright 헤드리스, 자기 포트 5190, 1440·iPhone 15): 셀 172·섹션 5, "ㅇㄹ" → 16명, "zzzz" → 빈 상태, 셀 클릭 → `/tierlist/yasuo`, 콘솔 오류 0. 데스크톱 4열·모바일 2열, 아이콘 로드 30/30.
 - 테스트: `list/tierlist.test.tsx` — 링크 수 = 티어 행 수, 출처 치환, TopTier = S티어 수.
+- owns 예외 1줄: `web/e2e/smoke.spec.ts`의 `/en/tierlist` h1 기대값이 스텁 시절 한국어 고정("티어리스트")이라 로케일 제목 "Tier List"로 고침(제목은 앱 탭 이름과 같음). W-50이 스모크를 넓힐 때 참고.
 - 주의점: 검색창 "스크롤하면 숨김"(iOS UISearchController)은 웹에 없음 — 페이지 맨 위에 고정 배치.

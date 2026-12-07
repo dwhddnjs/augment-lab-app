@@ -15,7 +15,7 @@ import s from './tierlist.module.css'
 
 const L = L10n({
   ko: {
-    title: '칼바람 티어리스트',
+    title: '티어리스트',
     searchPlaceholder: '챔피언 검색 (초성 가능)',
     clear: '지우기',
     empty: '검색 결과가 없습니다',
@@ -24,7 +24,7 @@ const L = L10n({
       'aram.gg 집계 · 패치 {patch} · {date} 기준\n티어는 aram.gg 자체 등급(승률·픽률 종합)을 그대로 씁니다. 챔피언 승률·픽률은 칼바람 광란(아수라장) 기준 중국(텐센트) 서버 통계, 증강 승률은 이용자 클라이언트가 업로드한 표본입니다. 아이템은 일반 칼바람(ARAM) 통계입니다. 표본 편향이 있을 수 있습니다.',
   },
   en: {
-    title: 'ARAM Tier List',
+    title: 'Tier List',
     searchPlaceholder: 'Search champions',
     clear: 'Clear',
     empty: 'No champions found',

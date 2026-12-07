@@ -13,7 +13,7 @@ const PAGES: Array<[path: string, lang: string, h1: string]> = [
   ['/en', 'en', '증강 연구소'],
   ['/home', 'ko', '메인'],
   ['/tierlist', 'ko', '티어리스트'],
-  ['/en/tierlist', 'en', '티어리스트'],
+  ['/en/tierlist', 'en', 'Tier List'], // W-30: 스텁 시절 한국어 고정이던 기대값을 로케일 제목으로
   ['/augments', 'ko', '칼바람 증강 도감'],
   ['/builds', 'ko', '내 빌드'],
   ['/mypage/data', 'ko', '데이터 관리'],
