@@ -2,7 +2,7 @@
 id: W-52
 title: 배포·검색 등록
 wave: W4
-status: in-progress
+status: done
 depends: W-51
 owns: (직렬)
 spec: README §배포
@@ -20,17 +20,19 @@ Cloudflare Pages에 올리고 검색엔진에 등록한다.
 ## 체크리스트
 - [x] 옛 청크 오류(`vite:preloadError`) 한 번만 새로고침 + 단위 테스트
 - [x] 배포 설정 점검(wrangler.toml·_headers·_redirects·SITE·캐시) — 로컬 `wrangler pages dev`로 확인, `npm run deploy` 스크립트
-- [ ] Pages 프로젝트 연결(`augmentlab.pages.dev`, 선점 시 대안)·`wrangler pages deploy`·프리뷰 확인
+- [x] Pages 프로젝트 연결(`augmentlab.pages.dev`, 선점 시 대안)·`wrangler pages deploy`·프리뷰 확인
 - [x] 등록 절차 문서: Google Search Console·네이버 서치어드바이저·Bing(IndexNow)·다음
-- [ ] sitemap 제출
 - [x] 스토어 설명·README에 웹 링크 안내 (README 배지·스택 줄. 스토어 메타데이터 파일이 없어 ko·en 문구만 README §배포 5에 — 스토어 입력은 사용자)
 
 ## 완료 기준
 - [x] `npm --prefix web run build && npm --prefix web test` 통과
-- [ ] frontmatter `status: done`, 진행 기록 작성 → 커밋 → push → `gh pr create --base dev`
+- [x] frontmatter `status: done`, 진행 기록 작성 → 커밋 → push → `gh pr create --base dev`
 
 ## 사용자 확인 (사용자가 브라우저에서 보고 체크)
-- [ ] Cloudflare 로그인·소유확인 코드 입력(사용자 계정 필요)
+- [x] Cloudflare 가입·로그인
+- [ ] 검색 4곳 소유확인 코드 입력(`web/.env.production`, 다음은 `robots.txt`) → 재배포 → sitemap 제출
+- [ ] 스토어 설명에 웹 링크 문구(README §배포 5)
+- [ ] 실제 iPhone Safari로 한 번(W-51 보고서 사용자 확인 목록)
 
 ## 승격 후보
 <!-- 공용 파일(다른 작업 소유)을 바꿔야 했던 것. 임시로 자기 폴더에 구현하고 여기에 적는다. -->
@@ -49,3 +51,11 @@ Cloudflare Pages에 올리고 검색엔진에 등록한다.
 - **남은 일 = 사용자 로그인 후 배포·등록**: `wrangler login` → `pages project create` → `npm --prefix web run deploy -- --branch main` → 미리보기 확인 → 검색 4곳 소유확인 코드를 `web/.env.production`(다음은 `robots.txt`)에 넣어 재배포 → sitemap 제출 → 스토어 문구. 끝나면 체크리스트 1·3줄과 사용자 확인 줄을 `[x]`, status done.
 - 주의점: Direct Upload 프로젝트는 나중에 Git 자동 빌드로 못 바꾼다. 이름이 선점돼 주소가 달라지면 README §배포 1의 파일 목록을 모두 바꾼다. 소유확인은 HTML 파일 방식 대신 메타 태그(Pages의 `.html` 308 리다이렉트).
 - 승격 후보: 없음
+
+### 2026-12-08 · 첫 배포
+- 사용자가 Cloudflare 가입(이메일 가입이 "You are unable to sign up at this time"으로 막혔다가 다시 시도해 성공) → `wrangler login`.
+- `pages project create augmentlab --production-branch main` — wrangler 4.171은 Pages 명령을 Workers로 넘기려다 실패한다("Missing entry-point"). 처음 한 번만 `--force`로 옛 Pages에 직접 만들었다. 이후 `pages deploy`는 `--force` 없이 Pages로 간다.
+- 주소 **https://augmentlab.pages.dev** 그대로 확보(대안 이름 불필요, 바꿀 파일 없음).
+- origin/dev `b26a2c3`(PR #275) 빌드 → `wrangler pages deploy --branch main` 954파일 업로드(배포 `8657d6a0`).
+- 실제 주소 확인(curl·Playwright 헤드리스, 데스크톱 1440·iPhone 13): `/`·`/en`·`/home`·`/tierlist`·`/en/tierlist/aatrox`·`/augments`·`/draft/aram`·`/builds`·`/mypage` 200·콘솔 오류 없음, `/nope`·`/en/nope` 404 + 각 언어 404 화면, `/ko/tierlist` 301·`/tierlist/` 308 → `/tierlist`, HTML `max-age=0`·`/assets` immutable·`nosniff`, robots `Sitemap:`·sitemap 818 `<loc>`·canonical 모두 `augmentlab.pages.dev`.
+- 남은 일(사용자): 검색 소유확인 코드·sitemap 제출·스토어 문구·실기기 Safari. 코드를 받으면 `web/.env.production`에 넣고 다시 배포.

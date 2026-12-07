@@ -172,7 +172,7 @@ Cloudflare Pages **Direct Upload**(내 컴퓨터에서 빌드 → `wrangler page
 
 ```bash
 npx --prefix web wrangler login                                            # 브라우저로 Cloudflare 로그인
-npx --prefix web wrangler pages project create augmentlab --production-branch main
+npx --prefix web wrangler pages project create augmentlab --production-branch main --force   # 처음 한 번만 --force(아래)
 npm --prefix web ci
 npm --prefix web run deploy -- --branch main                               # build → check-dist → 업로드(프로덕션)
 ```
@@ -180,6 +180,7 @@ npm --prefix web run deploy -- --branch main                               # bui
 - `project create`가 알려 주는 주소가 **`augmentlab.pages.dev`가 아니면**(이름이 이미 쓰여 `augmentlab-xxxx.pages.dev`처럼 붙으면) 프로젝트를 지우고(`npx --prefix web wrangler pages project delete augmentlab`) 대안 이름 `augment-lab` → `aramlab` 순으로 다시 만든다. 그 다음 아래를 새 주소로 바꾸고 커밋한 뒤 배포한다:
   `web/wrangler.toml`의 `name` · `web/src/seo/site.ts`의 `SITE` · `web/public/robots.txt`의 `Sitemap:` · `web/src/seo/head.test.ts`의 기대 주소 · 저장소 `README.md` 웹 링크 · 이 절.
 - `--branch main`을 빼면 wrangler가 현재 git 브랜치 이름으로 올려 **미리보기**가 된다(`<브랜치>.augmentlab.pages.dev`). 정식 공개 전 확인용으로는 `npm --prefix web run deploy -- --branch preview`.
+- wrangler 4.171부터 Pages 명령을 Workers로 넘기려다 "Missing entry-point"로 실패한다. 프로젝트를 만들 때만 `--force`로 옛 Pages에 직접 만들고, 그 뒤 `pages deploy`는 `--force` 없이 된다(2026-12-08 첫 배포에서 확인). 프로젝트는 이미 만들어져 있다.
 - 커밋 안 된 변경이 있으면 경고가 나온다. 배포는 커밋된 상태에서 한다.
 
 ### 2. 미리보기 확인 목록
