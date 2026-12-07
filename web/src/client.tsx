@@ -4,6 +4,9 @@ import { StrictMode, startTransition } from 'react'
 import { hydrateRoot } from 'react-dom/client'
 import { loadGameData } from './core/data/load.ts'
 import { toLocale } from './core/data/locale.ts'
+import { reloadOnStaleChunk } from './app/staleChunk.ts'
+
+reloadOnStaleChunk(window)
 
 const hydrate = () =>
   startTransition(() => {
