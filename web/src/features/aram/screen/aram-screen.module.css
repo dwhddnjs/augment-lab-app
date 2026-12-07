@@ -61,6 +61,20 @@
   padding-left: var(--space-two);
   color: var(--text-secondary);
 }
+/* 폰 세로(시안 m-Aram): 좁아서 로고를 pill 옆 흐름에 두고 로고 + pill을 함께 가운데로 — 넓은 로고(K/DA)가 X에 닿지 않게 */
+@media (max-width: 767px) and (orientation: portrait) {
+  .header {
+    padding-inline: var(--space-three);
+  }
+  .center {
+    align-items: center;
+    gap: var(--space-two);
+  }
+  .logo {
+    position: static;
+    translate: none;
+  }
+}
 
 /* ── 가로 배치(데스크톱·폰 가로): 카드 n장 한 줄, 위에서 고정 거리 ── */
 .cardRow {

@@ -123,7 +123,10 @@ function AramDraftView({ championId, search }: { championId: string; search: Ara
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!introDone || e.repeat || e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]')) return
-      if (e.key === 'Escape') return void nav.back()
+      if (e.key === 'Escape') {
+        e.preventDefault() // 안 막으면 같은 Esc가 방금 뜬 나가기 확인(<dialog>)을 바로 닫는다(Chrome)
+        return void nav.back()
+      }
       const i = slotForKey(e.key, skills ? skills.length : draft.cardCount)
       if (i !== null) choose(i)
     }

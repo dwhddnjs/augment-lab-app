@@ -18,7 +18,7 @@ import { type CardBadge, StickerMark } from '../cards/CardMarks.tsx'
 import s from './aram-screen.module.css'
 
 const TILE = 56
-const BADGE_LOGO = 20
+const BADGE_LOGO = 16
 /** 그림자 blur 비례 기준 — 세로 카드 한 장 폭쯤(줄 폭을 그대로 쓰면 빛이 너무 퍼진다) */
 const SHADOW_WIDTH = 140
 
