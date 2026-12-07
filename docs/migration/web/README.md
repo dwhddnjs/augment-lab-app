@@ -12,7 +12,7 @@
 | 항목 | 결정 |
 |---|---|
 | 스택 | TanStack Start(React 19 + Vite 8) 정적 프리렌더 · TypeScript strict · CSS Modules + CSS 변수 토큰 · Vitest · Playwright · npm(`web/package.json` 하나) |
-| 배포 | Cloudflare Pages(무료 대역폭 무제한, 상업 제한 없음). PR마다 미리보기 URL |
+| 배포 | Cloudflare Pages(무료 대역폭 무제한, 상업 제한 없음). Direct Upload(`npm --prefix web run deploy`) — 절차는 아래 §배포 |
 | 주소 | `augmentlab.pages.dev`(선점됐으면 `augment-lab`·`aramlab`). 나중에 도메인을 사면 301 이전 |
 | 로케일 | `/` = ko, `/en` = en. 트레일링 슬래시 없음. `/ko/*` → `/:splat` 301 |
 | 렌더 | 공개 페이지(랜딩·홈·티어리스트·챔피언·증강 도감)는 프리렌더·색인. 앱 화면(드래프트·빌드·마이페이지)은 `ssr:false`·noindex |
@@ -151,8 +151,89 @@ owns는 저장소 루트 기준(`web/src/` 생략). 상태는 `status.sh`가 fro
 
 ## 배포 · 검색 등록 (W-52)
 
-1. Cloudflare에 GitHub 저장소 연결(빌드 `npm --prefix web ci && npm --prefix web run build`, 출력 `web/dist`) 또는 `wrangler pages deploy web/dist`.
-2. Google Search Console·네이버 서치어드바이저·Bing Webmaster(IndexNow)·다음에 사이트 등록 → 소유확인 메타(환경 변수) → sitemap 제출.
-3. 스토어 설명·README·커뮤니티에 웹 링크.
+Cloudflare Pages **Direct Upload**(내 컴퓨터에서 빌드 → `wrangler pages deploy`)로 올린다. 설정은 `web/wrangler.toml`(`name = "augmentlab"`, 출력 `dist/client`), 헤더 `web/public/_headers`, 리다이렉트 `web/public/_redirects`. 사이트 주소의 정답은 `web/src/seo/site.ts`의 `SITE` 하나다(canonical·hreflang·sitemap·OG가 모두 이 값).
+
+> Direct Upload로 만든 프로젝트는 나중에 GitHub 자동 빌드로 바꿀 수 없다(바꾸려면 새 프로젝트). PR마다 미리보기 URL이 필요해지면 그때 Git 연결 프로젝트를 새로 만든다.
+
+### 캐시 · 동작 (로컬 `wrangler pages dev`로 확인함)
+
+| 경로 | Cache-Control | 비고 |
+|---|---|---|
+| HTML·`robots.txt`·`sitemap.xml` | `public, max-age=0, must-revalidate` (Pages 기본) | 배포하면 바로 새 HTML |
+| `/assets/*` | `public, max-age=31536000, immutable` | 파일 이름에 해시 |
+| `/img/*`·`/fonts/*` | 1주 | 이름 고정(Android 에셋 복사본) |
+| `/og/*` | 1일 | |
+| 404 | `no-store` | `404.html`·`en/404.html` |
+
+- `/tierlist/`·`/tierlist.html` → `/tierlist` 308(Pages 기본), `/ko/*` → `/*` 301(`_redirects`).
+- 배포 뒤 열려 있던 탭이 사라진 옛 청크를 부르면(`vite:preloadError`) 한 번만 새로고침한다(`web/src/app/staleChunk.ts`, 10초 안 재발은 그대로 오류).
+
+### 1. 첫 배포 (사용자)
+
+```bash
+npx --prefix web wrangler login                                            # 브라우저로 Cloudflare 로그인
+npx --prefix web wrangler pages project create augmentlab --production-branch main
+npm --prefix web ci
+npm --prefix web run deploy -- --branch main                               # build → check-dist → 업로드(프로덕션)
+```
+
+- `project create`가 알려 주는 주소가 **`augmentlab.pages.dev`가 아니면**(이름이 이미 쓰여 `augmentlab-xxxx.pages.dev`처럼 붙으면) 프로젝트를 지우고(`npx --prefix web wrangler pages project delete augmentlab`) 대안 이름 `augment-lab` → `aramlab` 순으로 다시 만든다. 그 다음 아래를 새 주소로 바꾸고 커밋한 뒤 배포한다:
+  `web/wrangler.toml`의 `name` · `web/src/seo/site.ts`의 `SITE` · `web/public/robots.txt`의 `Sitemap:` · `web/src/seo/head.test.ts`의 기대 주소 · 저장소 `README.md` 웹 링크 · 이 절.
+- `--branch main`을 빼면 wrangler가 현재 git 브랜치 이름으로 올려 **미리보기**가 된다(`<브랜치>.augmentlab.pages.dev`). 정식 공개 전 확인용으로는 `npm --prefix web run deploy -- --branch preview`.
+- 커밋 안 된 변경이 있으면 경고가 나온다. 배포는 커밋된 상태에서 한다.
+
+### 2. 미리보기 확인 목록
+
+배포 출력의 주소(`https://<해시>.augmentlab.pages.dev`)와 `https://augmentlab.pages.dev`에서:
+
+- [ ] `/`(랜딩)·`/en`·`/home`·`/tierlist`·`/tierlist/ahri`·`/augments`가 뜨고 이미지·폰트가 나온다
+- [ ] `/draft/aram`에서 드래프트 한 판 → 빌드 저장 → `/builds`에 보인다(앱 화면은 클라이언트 렌더)
+- [ ] `/ko/tierlist` → `/tierlist`, `/tierlist/` → `/tierlist`로 옮겨진다
+- [ ] `/없는주소`·`/en/없는주소`가 각 언어 404 화면
+- [ ] `/robots.txt`의 `Sitemap:`과 `/sitemap.xml`의 `<loc>`가 실제 주소와 같다
+- [ ] 페이지 소스의 `<link rel="canonical">`이 실제 주소(`SITE`)와 같다
+- [ ] (선택) `curl -sI https://augmentlab.pages.dev/assets/<아무 js>` → `immutable`, `curl -sI https://augmentlab.pages.dev/` → `max-age=0`
+
+### 3. 이후 업데이트
+
+`dev` → `main` 머지 후 `main`에서 `npm --prefix web run deploy -- --branch main`. 데이터 패치(`data/` 갱신)도 웹은 다시 배포해야 반영된다. 되돌리기는 Cloudflare 대시보드 → Pages → augmentlab → Deployments에서 이전 배포 "Rollback".
+
+### 4. 검색 등록 (사용자)
+
+소유 확인은 **메타 태그 방식**을 쓴다. 코드는 빌드 환경변수로 넣고, 랜딩(`/`·`/en`)에만 붙는다(`web/src/seo/head.ts`의 `verificationMeta`). 받은 코드를 `web/.env.production`에 적고 **커밋**한다(공개 HTML에 그대로 나가는 값이라 비밀이 아니다. `.env`·`.env*.local`은 gitignore라 쓰지 않는다):
+
+```bash
+# web/.env.production
+VITE_GOOGLE_SITE_VERIFICATION=<구글 content 값>
+VITE_NAVER_SITE_VERIFICATION=<네이버 content 값>
+VITE_BING_SITE_VERIFICATION=<빙 msvalidate.01 content 값>
+```
+
+→ 다시 배포 → `/` 페이지 소스에 `<meta name="google-site-verification" …>` 등이 보이면 각 사이트에서 "확인".
+HTML 파일 업로드 방식은 쓰지 않는다: Pages가 `/xxx.html`을 `/xxx`로 308 리다이렉트해 확인이 실패할 수 있다(꼭 써야 하면 받은 파일을 `web/public/`에 그대로 두고 배포).
+
+| 서비스 | 등록 | 소유 확인 | sitemap |
+|---|---|---|---|
+| Google Search Console | "URL 접두어" 속성으로 `https://augmentlab.pages.dev/`(도메인 속성은 DNS가 필요해 pages.dev에서 불가) | HTML 태그 → `VITE_GOOGLE_SITE_VERIFICATION` | Sitemaps → `sitemap.xml` 제출 |
+| 네이버 서치어드바이저 | 웹마스터 도구 → 사이트 등록 `https://augmentlab.pages.dev` | HTML 태그 → `VITE_NAVER_SITE_VERIFICATION` | 요청 → 사이트맵 제출 `https://augmentlab.pages.dev/sitemap.xml`. 검증 → robots.txt 수집 확인 |
+| Bing Webmaster | Search Console에서 가져오기(가장 빠름) 또는 URL 직접 추가 | 가져오기면 불필요. 직접이면 HTML 메타 태그 → `VITE_BING_SITE_VERIFICATION` | Sitemaps → `https://augmentlab.pages.dev/sitemap.xml` |
+| 다음 웹마스터도구 | `https://webmaster.daum.net` 사이트 등록 | **robots.txt 방식**: 발급된 `#DaumWebMasterTool:…` 한 줄을 `web/public/robots.txt` 맨 아래에 그대로 붙여 커밋·배포 | 별도 제출 없음(robots의 `Sitemap:`을 읽는다) |
+
+- **robots 확인**: `https://augmentlab.pages.dev/robots.txt`가 `Allow: /`와 `Sitemap:` 줄을 보여야 한다. Search Console "robots.txt 보고서", 네이버 "검증 → robots.txt"에서 수집됐는지 본다. 앱 화면(드래프트·빌드·마이페이지)은 robots가 아니라 페이지 `noindex`로 뺀다 — robots에서 막으면 noindex를 못 읽으니 robots는 그대로 둔다.
+- **IndexNow(Bing·네이버·Yandex 공용)**: 키(영숫자 8~128자)를 하나 만들고, 그 키를 내용으로 하는 `web/public/<키>.txt`를 커밋·배포한 뒤, 배포마다 바뀐 주소를 알린다:
+  `curl "https://api.indexnow.org/indexnow?url=https://augmentlab.pages.dev/&key=<키>"` (여러 개는 같은 주소에 JSON `{"host","key","urlList":[…]}` POST). 첫 등록 땐 sitemap 제출로 충분하고, 데이터 패치 뒤 티어리스트 갱신을 빨리 알리고 싶을 때 쓴다.
+- 등록 직후 Search Console "URL 검사"로 `/`·`/en`·`/tierlist` 색인 생성을 요청하면 첫 수집이 빨라진다.
+
+### 5. 웹 링크 안내
+
+- 저장소 `README.md` 상단에 웹 배지(`https://augmentlab.pages.dev`). 배포 뒤 링크가 열리는지 본다.
+- 스토어 메타데이터 파일(fastlane 등)이 저장소에 없으므로, 스토어 설명엔 아래 문구를 사용자가 직접 넣는다:
+  - App Store: **프로모션 텍스트**(심사 없이 언제든 수정)에 넣는다. 설명 본문은 새 버전 제출 때만 바뀐다.
+  - Google Play: 자세한 설명 끝에 한 줄(변경은 심사·관리형 게시).
+
+| 로케일 | 문구 |
+|---|---|
+| ko | 웹에서도 바로 써 보세요: https://augmentlab.pages.dev |
+| en | Also available on the web: https://augmentlab.pages.dev/en |
 
 SEO 기대치: "증강연구소"(브랜드)와 "〈챔피언〉 칼바람 증강"(롱테일)은 상위가 현실적이다. "칼바람"·"증강" 단독은 대형 사이트가 차지하고 있어 롱테일 페이지 수와 질로 승부한다.

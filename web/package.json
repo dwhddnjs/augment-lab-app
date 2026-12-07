@@ -7,6 +7,7 @@
     "dev": "npm run assets && vite dev",
     "build": "npm run assets && vite build && node scripts/check-dist.ts",
     "preview": "wrangler pages dev dist/client",
+    "deploy": "npm run build && wrangler pages deploy",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test"

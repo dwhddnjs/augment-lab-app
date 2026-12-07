@@ -6,10 +6,11 @@
 
 **리그 오브 레전드 칼바람 나락(아수라장) 증강·아이템 빌드 시뮬레이터 + 챔피언 티어리스트**
 
-게임에 들어가기 전에 증강 4번과 아이템 6칸을 미리 굴려 보는 iOS · Android 앱
+게임에 들어가기 전에 증강 4번과 아이템 6칸을 미리 굴려 보는 iOS · Android 앱 · 웹
 
 <a href="https://apps.apple.com/kr/app/id6783073993"><img src="https://img.shields.io/badge/App_Store-다운로드-0D96F6?style=for-the-badge&logo=appstore&logoColor=white" alt="App Store에서 다운로드" /></a>
 <a href="https://play.google.com/store/apps/details?id=com.porcana"><img src="https://img.shields.io/badge/Google_Play-다운로드-34A853?style=for-the-badge&logo=googleplay&logoColor=white" alt="Google Play에서 다운로드" /></a>
+<a href="https://augmentlab.pages.dev"><img src="https://img.shields.io/badge/웹-augmentlab.pages.dev-F38020?style=for-the-badge&logo=cloudflarepages&logoColor=white" alt="웹에서 열기" /></a>
 
 <img src="https://img.shields.io/badge/iOS_26-Liquid_Glass-000000?logo=apple&logoColor=white" alt="iOS 26 Liquid Glass" />
 <img src="https://img.shields.io/badge/SwiftUI-iOS_17+-F05138?logo=swift&logoColor=white" alt="SwiftUI iOS 17+" />
@@ -170,7 +171,7 @@
 | 데이터 | Data Dragon · CommunityDragon · aram.gg (빌드할 때 Node 스크립트로 수집) | 〃 |
 | 배포 | App Store | Google Play |
 
-웹(제작 중, [`web/`](web)): TanStack Start(React 19 · Vite) 정적 프리렌더 · CSS 변수 토큰(앱 토큰 1:1) · Vitest · Playwright · Cloudflare Pages.
+웹([augmentlab.pages.dev](https://augmentlab.pages.dev), [`web/`](web)): TanStack Start(React 19 · Vite) 정적 프리렌더 · CSS 변수 토큰(앱 토큰 1:1) · Vitest · Playwright · Cloudflare Pages.
 
 <br />
 
