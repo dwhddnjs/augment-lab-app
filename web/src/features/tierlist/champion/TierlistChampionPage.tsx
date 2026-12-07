@@ -1,7 +1,7 @@
 // 티어리스트 챔피언 페이지 (spec tierlist.md §2, design-system §3.7, Android TierlistChampionScreen) — /tierlist/<slug>.
 // 앱의 시트를 웹에서는 페이지로 그린다. 모바일(<768) = 앱 세로 배치(뒤로 원 + 큰 제목 + 헤더·증강·아이템),
 // 데스크톱 = 시안 d-TierChampion(경로 표시, 왼쪽 380 헤더·드래프트 버튼·아이템, 오른쪽 증강 3열). 수치는 앱 값.
-import { notFound, useRouter } from '@tanstack/react-router'
+import { notFound } from '@tanstack/react-router'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { cdragonIconUrl, championSquareUrl } from '../../../core/data/cdn.ts'
 import { gameData } from '../../../core/data/load.ts'
@@ -77,8 +77,8 @@ export function TierlistChampionPage({ slug }: { slug: string }) {
   const champion = data.champions.find((c) => championSlug(c.id) === slug)
   if (!champion) throw notFound()
   const row = findTierRow(data.tierlist.aram, champion.key)
-  const back = useBack()
   const nav = useAppNav()
+  const back = () => nav.back('/tierlist')
 
   return (
     <main className={s.page}>
@@ -134,12 +134,6 @@ export function TierlistChampionPage({ slug }: { slug: string }) {
   )
 }
 
-/** 뒤로 갈 곳이 있으면 back, 없으면(딥링크·검색 유입) 티어리스트 목록 */
-function useBack() {
-  const router = useRouter()
-  const nav = useAppNav()
-  return () => (router.history.canGoBack() ? router.history.back() : void nav.go('/tierlist'))
-}
 
 /** 펼침 개수 — 펼치면 50ms마다 12개씩 가장 큰 그룹이 다 보일 때까지. 접으면(6) 멈추고, 도중에 접으면 예약이 취소된다 */
 export function useStagedExpand(largest: number) {

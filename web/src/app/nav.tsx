@@ -44,8 +44,9 @@ export function useLocale(): Locale {
   return toLocale(useParams({ strict: false }).locale)
 }
 
-/** 티어리스트 챔피언 주소의 slug — DDragon id 소문자(README §라우트) */
-export const championSlug = (championId: string) => championId.toLowerCase()
+/** 티어리스트 챔피언 주소의 slug — 정의는 seo/site.ts 하나(프리렌더 경로와 같아야 한다) */
+import { championSlug } from '../seo/site.ts'
+export { championSlug }
 
 /** exact: 하위 경로에선 활성으로 치지 않는다(로고 → / 처럼) */
 type AnchorProps = Omit<ComponentProps<'a'>, 'href'> & { exact?: boolean }
@@ -90,7 +91,11 @@ export function useAppNav() {
     startCustom: (champion: string) => navigate({ to: '/{-$locale}/draft/custom', params: { locale }, search: { champion }, replace: true }),
     items: (state: DraftItemsState) =>
       navigate({ to: '/{-$locale}/draft/items', params: { locale }, state: (prev) => ({ ...prev, draftItems: state }), replace: true }),
-    /** 뒤로 갈 곳이 없으면(딥링크로 들어옴) 홈. 드래프트 닫기(X)도 이것 — 셸이 나가기 확인을 띄운다 */
-    back: () => (router.history.canGoBack() ? router.history.back() : navigate({ to: '/{-$locale}/home', params: { locale } })),
+    /** 뒤로 갈 곳이 없으면(딥링크로 들어옴) fallback(기본 홈). 드래프트 닫기(X)도 이것 — 셸이 나가기 확인을 띄운다.
+     *  onClick={nav.back}처럼 이벤트가 들어와도 홈으로 간다 */
+    back: (fallback?: AppPath) =>
+      router.history.canGoBack()
+        ? router.history.back()
+        : navigate({ to: PATHS[typeof fallback === 'string' && fallback in PATHS ? fallback : '/home'], params: { locale } }),
   }
 }
