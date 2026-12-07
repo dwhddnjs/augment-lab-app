@@ -1,0 +1,48 @@
+/* 설정 목록 한 열 — 데스크톱에선 읽기 좋은 폭으로 가운데.
+   섹션 사이 14.45 = Android IosList.SectionGap(iOS 3x 캡처) — 공용 ui/common엔 아직 없다(승격 후보, W-33과 같은 값) */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 14.45px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--space-four) var(--space-three) var(--space-six);
+}
+.picker {
+  position: relative;
+}
+/* 행 전체를 덮는 투명 select — 누르면 브라우저 기본 선택 메뉴 */
+.select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+  appearance: none;
+}
+.picker:has(.select:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+/* 구분선 — 공용 `.row + .row::before`와 같은 값. 감싼 div 때문에 형제 선택자가 끊겨 여기서 다시 그린다 */
+.picker + .picker::before,
+.picker + *::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -0.67px;
+  left: 54px;
+  right: var(--space-three);
+  height: 0.67px;
+  background: var(--ios-separator);
+  pointer-events: none;
+}
+/* 모바일엔 상단 바가 없다 → iOS 큰 제목처럼 화면 제목을 단다. 데스크톱은 상단 바의 프로필 아이콘이 위치를 보여 준다 */
+.title {
+  margin: 0 0 0 var(--space-three);
+}
+@media (min-width: 768px) and (not ((orientation: landscape) and (max-height: 500px))) {
+  .title {
+    display: none;
+  }
+}
