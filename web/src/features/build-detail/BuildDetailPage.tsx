@@ -69,7 +69,7 @@ export function BuildDetailPage(props: { id?: string; saved: boolean }) {
   if (build === null)
     return (
       <main className={cx(s.page, s.notFound)}>
-        <h1 className={s.srOnly}>{t('title')}</h1>
+        <h1 className="sr-only">{t('title')}</h1>
         <Icon kind="mci" name="cards-outline" size={56} className={s.notFoundIcon} />
         <p className={cx('t-body', s.notFoundText)}>{t('notFound')}</p>
       </main>
@@ -122,7 +122,7 @@ function Detail({ build, t, locale, onBack }: { build: SavedBuild; t: ReturnType
         <GlassButton icon={{ kind: 'sf', name: 'trash' }} destructive aria-label={t('delete')} onClick={() => setConfirming(true)} />
       </div>
       <div className={s.sheet}>
-        {champion ? <ChampionHeader champion={champion} date={buildDate(build.createdAt, locale)} locale={locale} /> : <h1 className={s.srOnly}>{t('title')}</h1>}
+        {champion ? <ChampionHeader champion={champion} date={buildDate(build.createdAt, locale)} locale={locale} /> : <h1 className="sr-only">{t('title')}</h1>}
         <div className={s.cols}>
           <div className={s.col}>
             {build.headliner && <HeadlinerSummary headliner={build.headliner} championId={build.championId} />}
