@@ -7,6 +7,7 @@ import { cdragonIconUrl, championSquareUrl } from '../../../core/data/cdn.ts'
 import { gameData } from '../../../core/data/load.ts'
 import { augmentDisplayName, championTagLabel, type AugmentRarity, type TierRow } from '../../../core/data/models.ts'
 import { L10n } from '../../../core/settings/l10n.ts'
+import { cleanAugmentDescription } from '../../../core/text/augment-text.ts'
 import { augmentGroups, augTierOf, findTierRow, pct, type TierAugment } from '../../../core/tierlist/tiers.ts'
 import { AppLink, championSlug, useAppNav, useLocale } from '../../../app/nav.tsx'
 import { AugmentTile } from '../../../ui/cards/AugmentTile.tsx'
@@ -202,6 +203,7 @@ function AugmentCard({ entry, rarity, fade }: { entry: TierAugment; rarity: Augm
       to="/augments/$id"
       id={entry.augment.id}
       className={fade ? `${s.card} ${s.fade}` : s.card}
+      title={cleanAugmentDescription(entry.augment.description)}
       style={{ '--tc': `var(--tier-${tier.toLowerCase()})` } as CSSProperties}
     >
       <span className={s.icon}>
@@ -212,7 +214,10 @@ function AugmentCard({ entry, rarity, fade }: { entry: TierAugment; rarity: Augm
           {tier}
         </span>
       </span>
-      <span className={`t-caption ${s.cardName}`}>{name}</span>
+      <span className={s.cardText}>
+        <span className={`t-caption ${s.cardName}`}>{name}</span>
+        <span className={s.cardWin}>{pct(entry.winRate)}</span>
+      </span>
     </AppLink>
   )
 }

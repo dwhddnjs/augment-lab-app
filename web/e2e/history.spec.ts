@@ -1,6 +1,6 @@
 // W-50 히스토리: 드래프트의 나가기 확인(useBlocker), 새로고침, 저장 뒤 뒤로, history state 없는 아이템 화면.
 import type { Page } from '@playwright/test'
-import { expect, isDesktop, playAramToItems, test } from './fixtures.ts'
+import { expect, hydrated, isDesktop, playAramToItems, test } from './fixtures.ts'
 
 const ARAM = '/draft/aram?champion=Ahri&headliner=bees&seed=42'
 
@@ -24,7 +24,8 @@ async function startAramFromHome(page: Page) {
 test('드래프트 중 뒤로 → 나가기 확인(계속·종료), Esc도 같은 확인', async ({ page }) => {
   // 문서를 새로 연 기록(page.goto)끼리는 라우터가 막을 수 없다 → 홈에서 앱 안 이동으로 들어간다
   await page.goto('/home')
-  await page.getByRole('button', { name: isDesktop(test.info().project.name) ? '드래프트 시작' : '추가' }).click()
+  await hydrated(page)
+  await page.getByRole('link', { name: isDesktop(test.info().project.name) ? '드래프트 시작' : '추가' }).click()
   await page.getByRole('dialog', { name: '드래프트 모드' }).getByRole('button', { name: /칼바람/ }).click()
   const sheet = page.getByRole('dialog', { name: '챔피언 선택' })
   await sheet.getByRole('button', { name: '아리', exact: true }).click()

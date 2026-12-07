@@ -144,3 +144,19 @@
     padding: var(--space-four) var(--space-five) var(--space-five);
   }
 }
+
+/* 데스크톱: 마우스로는 가로 스크롤(스크롤바 숨김)이 안 보인다 → 타일·최근 빌드를 줄바꿈 격자로 */
+@media (min-width: 768px) and (not ((orientation: landscape) and (max-height: 500px))) {
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    overflow: visible;
+  }
+  .tile {
+    width: 100%;
+  }
+  .carousel {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+}
