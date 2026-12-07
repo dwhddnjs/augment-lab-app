@@ -1,4 +1,4 @@
-// 스텁(W-23이 채운다): __root의 validateSearch. 모르는 값은 버린다(딥링크 방어).
+// __root의 validateSearch. 모르는 값은 버린다(딥링크 방어). 헤드라이너 id 검증은 쓰는 쪽(챔피언 선택·드래프트)이 한다.
 export type LaunchMode = 'mode' | 'aram' | 'custom'
 export type LaunchSearch = { launch?: LaunchMode; headliner?: string }
 
