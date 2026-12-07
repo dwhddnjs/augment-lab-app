@@ -2,7 +2,7 @@
 id: W-42
 title: 증강 도감
 wave: W3
-status: todo
+status: done
 depends: W-02b, W-11, W-15, W-41
 owns: web/src/features/augments/
 spec: —(시안 d-Augments)
@@ -18,16 +18,16 @@ app: —
 웹 전용 `/augments`·`/augments/<id>`를 만든다(SEO 롱테일).
 
 ## 체크리스트
-- [ ] 목록: 희귀도 필터·초성 검색·카드 그리드
-- [ ] 상세: 설명·희귀도·잘 맞는 챔피언(티어리스트 추천 순)
-- [ ] ItemList JSON-LD
-- [ ] 모르는 id → 404
+- [x] 목록: 희귀도 필터·초성 검색·카드 그리드
+- [x] 상세: 설명·희귀도·잘 맞는 챔피언(티어리스트 추천 순)
+- [x] ItemList JSON-LD
+- [x] 모르는 id → 404
 
 ## 완료 기준
-- [ ] `npm --prefix web run build && npm --prefix web test` 통과
-- [ ] `bash docs/migration/status.sh diff W-42` → owns 밖 변경 없음
-- [ ] dev 서버를 열어 자기 화면을 데스크톱·390 폭으로 한 번 보고 진행 기록에 적는다
-- [ ] frontmatter `status: done`, 진행 기록 작성 → 커밋 → push → `gh pr create --base dev`
+- [x] `npm --prefix web run build && npm --prefix web test` 통과
+- [x] `bash docs/migration/status.sh diff W-42` → owns 밖 변경 없음
+- [x] dev 서버를 열어 자기 화면을 데스크톱·390 폭으로 한 번 보고 진행 기록에 적는다
+- [x] frontmatter `status: done`, 진행 기록 작성 → 커밋 → push → `gh pr create --base dev`
 
 ## 사용자 확인 (사용자가 브라우저에서 보고 체크)
 - [ ] 없음
@@ -49,3 +49,11 @@ app: —
   - 시안: Design 아티팩트 `project/d-Augments.dc.html`(아직 안 읽음).
 - 다음에 할 첫 행동: 시안 d-Augments 읽기 → `AugmentsPage`(희귀도 필터 `Segmented`·초성 검색 `SearchField`·카드 그리드 `AppLink to="/augments/$id"`) 작성.
 - 주의점: 스모크 e2e `/augments` h1 기대값 = "칼바람 증강 도감"(이미 스텁과 같음 — 바꾸지 말 것). 색 리터럴은 주석에도 쓰지 말 것(no-color-literals 테스트).
+
+### 2026-12-07 · 구현 완료
+- 한 일:
+  - `augments.ts`(순수 로직): `sortAugments`(프리즘→골드→실버, 이름순) · `filterAugments`(희귀도·초성) · `championFits`(증강 → 그 증강을 추천한 티어리스트 행, 증강 티어 오름차순·같은 티어는 승률 높은 순).
+  - `AugmentsPage`: 제목 + "아수라장(증바람) 증강 233개 · {patch} 패치" · 희귀도 `Segmented`(전체 233·실버 71·골드 91·프리즘 71) · `SearchField`(초성) · 카드 그리드(`RarityCardFrame` 164, `AppLink`) · 빈 상태 · ItemList JSON-LD(233개, 로케일 절대 주소).
+  - `AugmentPage`: 뒤로 링크 · 카드 220 · 희귀도 라벨(희귀도색) · 이름(h1, 전환 접두 규칙 `augmentDisplayName`) · 설명 · 잘 맞는 챔피언(아이콘·이름·이 증강 승률·`TierMark`, 챔피언 페이지 링크, 모바일 2열·데스크톱 4열). 풀 밖·모르는 id → `throw notFound()`.
+- 화면 확인(Playwright 헤드리스, 자기 포트 5243, 1440·iPhone 15): 카드 233, 골드 91, "zzzz" → 빈 상태, 카드 → `/augments/tripleshot`(3연발, 챔피언 16), `/augments/nope` → 404, JSON-LD 2개(공통 빵부스러기 + ItemList). 콘솔 오류 0.
+- 테스트: `augments.test.ts`(정렬·필터·초성·추천 챔피언 티어 순).
