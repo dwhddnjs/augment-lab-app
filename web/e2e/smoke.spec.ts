@@ -51,7 +51,7 @@ test('없는 주소와 모르는 로케일은 404', async ({ page }) => {
 test('?launch= 오버레이는 hydrate 뒤에 뜬다', async ({ page }) => {
   const errors = watchErrors(page)
   await page.goto('/home?launch=aram&headliner=bees')
-  await expect(page.getByRole('dialog')).toContainText('aram')
+  await expect(page.getByRole('dialog')).toContainText('챔피언 선택') // W-23: 스텁 시절 'aram' 기대값을 실제 제목으로
   expect(errors).toEqual([])
 })
 

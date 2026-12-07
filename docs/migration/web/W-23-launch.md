@@ -48,4 +48,5 @@ app: I-23
 - 헤드라이너는 `isHeadlinerId`로 거른 것만 칩·드래프트에 넘긴다(모르는 값은 무시).
 - 화면 확인(Playwright 헤드리스, 자기 포트 5195, 1440·iPhone 15): 상단 버튼/+ → 모드 선택, Esc → `/home`, 커스텀 → `?launch=custom`·✓ disabled, `?launch=aram&headliner=heartsteel` → 칩, "ㄷㄹ" 검색·선택·✓ 두 번 → `/draft/aram?champion=Nidalee&headliner=heartsteel` 한 번, 뒤로 → `/home`. 콘솔 오류 0.
 - 테스트: `search.test.ts` 보강(배열·빈 값·다른 키).
+- owns 예외 1줄: `web/e2e/smoke.spec.ts` "?launch= 오버레이는 hydrate 뒤에 뜬다"의 기대 텍스트가 스텁 문구(`aram`)라 실제 제목 "챔피언 선택"으로 고침(W-30과 같은 종류).
 - 주의점: 데스크톱 팝오버 위치는 셸 상단 바 치수(폭 1200·여백 32·안쪽 16)에 맞춘 계산식 — 셸 상단 바가 바뀌면 `launch.module.css .modes` 의 `right`도 맞출 것(승격 후보: 셸이 앵커 위치를 CSS 변수로 내주기).
