@@ -186,6 +186,74 @@
   text-align: center;
 }
 
+/* 펼친 스탯 — 데스크톱에서만 */
+.inlineStats {
+  display: none;
+}
+
+/* ── 데스크톱(≥1100×600): 5:5 두 칸을 화면 높이로 늘리면 빈 상자만 커 보인다 — 웹 사이드바처럼 증강·아이템을 위아래로 쌓고
+   상자는 내용만큼, 글자는 웹 본문 크기로. 패널이 넘치면 패널째 스크롤 ── */
+@media (min-width: 1100px) and (min-height: 600px) {
+  .panel {
+    gap: var(--space-four);
+    padding: var(--space-three);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .columns {
+    flex: none;
+    flex-direction: column;
+    gap: var(--space-four);
+  }
+  .column {
+    flex: none;
+  }
+  .columnHead {
+    padding: 0 0 var(--space-two);
+    color: var(--text-primary);
+    font: 700 14px/20px var(--font-sans);
+  }
+  .count {
+    font-weight: 600;
+  }
+  .box {
+    flex: none;
+    margin-bottom: 0;
+    overflow: visible;
+  }
+  .list {
+    height: auto;
+    gap: var(--space-two);
+    padding: var(--space-two);
+    overflow: visible;
+  }
+  .row {
+    gap: var(--space-double);
+    padding: var(--space-two) calc(14px + var(--space-two)) var(--space-two) var(--space-two);
+  }
+  .inlineStats {
+    display: block;
+  }
+  .inlineStats .columnHead {
+    margin: 0;
+    cursor: default;
+  }
+  .infoPill {
+    display: none;
+  }
+  .rowName {
+    font: 600 14px/20px var(--font-sans);
+  }
+  .emptyWrap {
+    height: auto;
+    padding: var(--space-two);
+  }
+  .empty {
+    height: 56px;
+    font: 400 13px/18px var(--font-sans);
+  }
+}
+
 /* ── 오버레이 ── */
 .sheetHead {
   display: flex;

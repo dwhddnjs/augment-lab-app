@@ -138,6 +138,29 @@
   }
 }
 
+/* ── 데스크톱(≥1100×600): 앱 치수(토글 11px·검색 32)를 웹 크기로, 오른쪽은 고정 폭 사이드바(칼바람 드래프트 aside와 같은 340) ── */
+@media (min-width: 1100px) and (min-height: 600px) {
+  .header {
+    grid-template-columns: 1fr minmax(0, 400px) auto 1fr;
+    gap: var(--space-double);
+    padding: var(--space-double) var(--space-three);
+  }
+  .search {
+    height: 40px;
+  }
+  .toggleTrack {
+    --seg: 88px;
+    height: 40px;
+  }
+  .seg {
+    font: 700 14px/20px var(--font-sans);
+  }
+  .right {
+    flex: 0 0 340px;
+    border-left: 1px solid var(--border-subtle);
+  }
+}
+
 /* ── 정렬 서랍 ── 내용은 서랍 왼쪽에서 32, 위 73 */
 .drawer {
   display: flex;

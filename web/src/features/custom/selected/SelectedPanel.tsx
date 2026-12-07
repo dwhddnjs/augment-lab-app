@@ -11,6 +11,7 @@ import { Icon } from '../../../design/Icon.tsx'
 import { AugmentTile } from '../../../ui/cards/AugmentTile.tsx'
 import { Pill } from '../../../ui/common/Common.tsx'
 import { GameImage } from '../../../ui/image/GameImage.tsx'
+import { ItemStatPanel } from '../../../ui/items/ItemStatPanel.tsx'
 import { cx } from '../../../ui/surface/Glass.tsx'
 import { DropVeil } from '../pick/PickDrag.tsx'
 import { ChampionChangeOverlay, ChampionStatOverlay } from './ChampionOverlays.tsx'
@@ -19,11 +20,11 @@ import s from './selected.module.css'
 const L = L10n({
   ko: {
     augments: '증강', items: '아이템', emptyAugment: '카드를 넣어주세요', emptyItem: '아이템을 넣어주세요',
-    showAugments: '증강 목록 보기', showItems: '아이템 목록 보기', remove: '제거', info: '정보', change: '변경', reset: '선택 초기화',
+    showAugments: '증강 목록 보기', showItems: '아이템 목록 보기', remove: '제거', stats: '스탯', info: '정보', change: '변경', reset: '선택 초기화',
   },
   en: {
     augments: 'Augments', items: 'Items', emptyAugment: 'Drop a card here', emptyItem: 'Drop an item here',
-    showAugments: 'Show augments', showItems: 'Show items', remove: 'Remove', info: 'Info', change: 'Change', reset: 'Clear picks',
+    showAugments: 'Show augments', showItems: 'Show items', remove: 'Remove', stats: 'Stats', info: 'Info', change: 'Change', reset: 'Clear picks',
   },
 })
 
@@ -102,6 +103,13 @@ export function SelectedPanel({ draft, dropping, onChange, ref, className }: Sel
           )}
         </PickColumn>
       </div>
+      {/* 데스크톱: 사이드바 폭이 남으니 스탯을 시트 대신 바로 펼친다(CSS가 보이고 "정보"를 숨긴다) */}
+      {champion && (
+        <section className={s.inlineStats} aria-label={t('stats')}>
+          <h2 className={s.columnHead}>{t('stats')}</h2>
+          <ItemStatPanel baseStats={champion.stats} itemStats={draft.items.map((it) => it.stats)} />
+        </section>
+      )}
 
       {champion && <ChampionStatOverlay open={overlay === 'stats'} champion={champion} items={draft.items} onClose={() => setOverlay(null)} />}
       <ChampionChangeOverlay
@@ -139,7 +147,9 @@ function ChampionRow({ champion, t, locale, onShowStats, onChange, onClear }: {
             <span className={cx('t-label', s.ellipsis)}>{champion.name}</span>
             <span className={cx('t-caption', s.ellipsis, s.tags)}>{champion.tags.map((tag) => championTagLabel(tag, locale)).join(' · ')}</span>
           </span>
-          <Pill onClick={onShowStats}>{t('info')}</Pill>
+          <Pill className={s.infoPill} onClick={onShowStats}>
+            {t('info')}
+          </Pill>
         </>
       ) : (
         <span className={s.spacer} />

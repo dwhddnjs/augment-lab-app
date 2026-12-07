@@ -122,6 +122,9 @@
 
 /* ── TierMark ── */
 .tier {
+  /* 쓰는 곳이 안 줘도 사각으로 나오지 않게 기본값. 앱 배지는 26칸에 Radius.md(연속 곡률이라 CSS 원호보다 덜 둥글다) —
+     웹 표·도감의 22 높이 배지에 8은 알약 같고 4는 각져 보여 6(토큰 사이 값). 챔피언 상세 26 배지는 md, 배너는 style로 full */
+  border-radius: calc(var(--radius-sm) + var(--space-half));
   display: flex;
   align-items: center;
   justify-content: center;
