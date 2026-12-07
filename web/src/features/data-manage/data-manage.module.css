@@ -1,0 +1,10 @@
+/* 설정 목록 한 열 — 데스크톱에선 읽기 좋은 폭으로 가운데 */
+.page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--space-four) var(--space-four) var(--space-six);
+}
+.title {
+  margin: 0 0 var(--space-four);
+  text-align: center;
+}
