@@ -40,6 +40,8 @@ const WIDE_MIN = { w: 1100, h: 600 }
 const ASIDE_WIDTH = 340
 /** 데스크톱 카드 폭 상한 — 더 키우면 한 번에 훑어보기 어렵고 화면이 카드로만 찬다 */
 const CARD_MAX_WIDTH = 272
+/** 데스크톱 카드 사이(CSS .wideRow gap과 같은 값) — 넓은 화면에선 장마다 떨어져 보이게 앱(24)보다 넓게 */
+const WIDE_CARD_GAP = 48
 
 /** 주소의 챔피언(id 또는 소문자 slug) → 데이터의 id. 모르면 undefined */
 export function resolveChampionId(ids: Iterable<string>, raw: string | undefined): string | undefined {
@@ -145,7 +147,7 @@ function AramDraftView({ championId, search }: { championId: string; search: Ara
   const total = id === 'worlds' ? draft.rounds : ARAM_ROUNDS
   const heartsteel = id === 'heartsteel'
   const cardWidth = wide
-    ? Math.min(CARD_MAX_WIDTH, cardWidthFor(size.w - ASIDE_WIDTH, size.h, CARD_GAP, CARD_HEIGHT_RATIO, draft.cardCount))
+    ? Math.min(CARD_MAX_WIDTH, cardWidthFor(size.w - ASIDE_WIDTH, size.h, WIDE_CARD_GAP, CARD_HEIGHT_RATIO, draft.cardCount))
     : cardWidthFor(size.w, size.h, CARD_GAP, CARD_HEIGHT_RATIO, draft.cardCount)
   const keys = Array.from({ length: skills ? skills.length : draft.cardCount }, (_, i) => i + 1).join(' · ')
   const motion = (i: number) => ({
@@ -189,49 +191,58 @@ function AramDraftView({ championId, search }: { championId: string; search: Ara
         )
       })
 
+  // 데스크톱은 오른쪽 패널이 화면 높이 전체를 쓰고 헤더는 카드 무대 위에만 — 라운드 표시와 카드 줄이 같은 중심
+  const header = (
+    <header className={s.header}>
+      <GlassButton icon={{ kind: 'sf', name: 'xmark' }} aria-label={t('exit')} onClick={() => nav.back()} />
+      <div className={s.center} role="group" aria-label={data.headliners.headliners[id]?.name ?? id}>
+        {/* 라운드 표시가 헤더 한가운데 남도록 로고는 pill 왼쪽 바깥에 띄운다 */}
+        <HeadlinerLogo id={id} size={logoBoxHeight(id, HEADER_LOGO_INK)} plain className={s.logo} />
+        <GlassSurface className={s.pill}>
+          <span className={cx('t-label', s.roundLabel)}>{t(skills ? 'skillRound' : 'round')}</span>
+          <RoundIndicator round={Math.min(draft.round, total)} total={total} />
+        </GlassSurface>
+      </div>
+      {wide ? (
+        <span className={s.headerSpacer} />
+      ) : (
+        <GlassButton icon={{ kind: 'sf', name: 'list.bullet' }} aria-label={t('picks')} onClick={() => setDrawerOpen(true)} />
+      )}
+    </header>
+  )
+
   return (
     <div ref={rootRef} className={s.screen}>
       <h1 className="sr-only">{t('title')}</h1>
-      <header className={s.header}>
-        <GlassButton icon={{ kind: 'sf', name: 'xmark' }} aria-label={t('exit')} onClick={() => nav.back()} />
-        <div className={s.center} role="group" aria-label={data.headliners.headliners[id]?.name ?? id}>
-          {/* 라운드 표시가 헤더 한가운데 남도록 로고는 pill 왼쪽 바깥에 띄운다 */}
-          <HeadlinerLogo id={id} size={logoBoxHeight(id, HEADER_LOGO_INK)} plain className={s.logo} />
-          <GlassSurface className={s.pill}>
-            <span className={cx('t-label', s.roundLabel)}>{t(skills ? 'skillRound' : 'round')}</span>
-            <RoundIndicator round={Math.min(draft.round, total)} total={total} />
-          </GlassSurface>
-        </div>
-        {wide ? (
-          <span className={s.headerSpacer} />
-        ) : (
-          <GlassButton icon={{ kind: 'sf', name: 'list.bullet' }} aria-label={t('picks')} onClick={() => setDrawerOpen(true)} />
-        )}
-      </header>
-
       {wide ? (
         <div className={s.wideBody}>
-          <main className={s.wideStage}>
-            {introDone && (
-              <>
-                <div className={s.wideRow}>{cards}</div>
-                <p className={cx('t-caption', s.keyHint)}>{t('keys').replace('{keys}', keys)}</p>
-              </>
-            )}
-          </main>
+          <div className={s.wideMain}>
+            {header}
+            <main className={s.wideStage}>
+              {introDone && (
+                <>
+                  <div className={s.wideRow}>{cards}</div>
+                  <p className={cx('t-caption', s.keyHint)}>{t('keys').replace('{keys}', keys)}</p>
+                </>
+              )}
+            </main>
+          </div>
           <aside className={s.aside} aria-label={t('picks')}>
             <PickDrawerContent picked={draft.picked} championId={championId} headliner={draft.progress} />
           </aside>
         </div>
       ) : (
-        introDone &&
-        (portrait ? (
-          <main className={s.rows}>{cards}</main>
-        ) : (
-          <main className={s.cardRow} style={{ paddingTop: Math.round(size.h * CARD_TOP_RATIO) }}>
-            {cards}
-          </main>
-        ))
+        <>
+          {header}
+          {introDone &&
+            (portrait ? (
+              <main className={s.rows}>{cards}</main>
+            ) : (
+              <main className={s.cardRow} style={{ paddingTop: Math.round(size.h * CARD_TOP_RATIO) }}>
+                {cards}
+              </main>
+            ))}
+        </>
       )}
 
       {!introDone && (

@@ -11,6 +11,7 @@ import { useSetLocale } from '../../infra/settings/settings.ts'
 import { JsonLd } from '../../seo/JsonLd.tsx'
 import { GITHUB_URL, localePath, privacyUrl, STORE } from '../../seo/site.ts'
 import { RarityCardFrame } from '../../ui/cards/RarityCardFrame.tsx'
+import { useHideOnScroll } from '../../ui/common/useHideOnScroll.ts'
 import { HEADLINER_LOGOS, LINEUP, logoBoxHeight, STAGE_LIGHTS } from '../../ui/headliner/assets.ts'
 import { HeadlinerLogo } from '../../ui/headliner/HeadlinerLogo.tsx'
 import { TopTierSection } from '../tierlist/top-tier/TopTierSection.tsx'
@@ -240,8 +241,9 @@ type T = ReturnType<typeof L.t>
 
 /** 모바일 전용 헤더(시안 m-Landing) — 로고·이름 · 언어 · 시작 */
 function MobileHeader({ locale, t, onStart }: { locale: Locale; t: T; onStart: () => void }) {
+  const hidden = useHideOnScroll()
   return (
-    <header className={s.mHeader}>
+    <header className={s.mHeader} data-hidden={hidden || undefined}>
       <span className={s.mLogo}>
         <img src="/img/brand_logo.png" alt="" />
       </span>

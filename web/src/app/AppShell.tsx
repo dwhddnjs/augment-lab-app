@@ -10,6 +10,7 @@ import { Icon } from '../design/Icon.tsx'
 import { localeSwitch, useSetLocale } from '../infra/settings/settings.ts'
 import { ConfirmDialog } from '../ui/common/Modal.tsx'
 import { springEasing } from '../ui/common/spring.ts'
+import { useHideOnScroll } from '../ui/common/useHideOnScroll.ts'
 import { GlassSurface } from '../ui/surface/Glass.tsx'
 import { AppLink, useAppNav, useLocale } from './nav.tsx'
 import s from './shell.module.css'
@@ -101,7 +102,8 @@ export function AppShell() {
   if (kind === 'bare') return <Outlet />
   return (
     <div className={s.shell} data-tabs={kind === 'tabs' ? '' : undefined}>
-      <TopBar />
+      {/* 랜딩은 아래로 읽는 긴 페이지 — 내려가면 상단 바를 치우고 올리면 다시 내린다 */}
+      <TopBar hideOnScroll={route === '/'} />
       <Outlet />
       {kind === 'tabs' && <TabBar tab={tabOf(route)} />}
     </div>
@@ -139,13 +141,14 @@ function DraftLayout({ route }: { route: string }) {
 
 const LOCALE_LABEL: Record<Locale, string> = { ko: 'KO', en: 'EN' }
 
-function TopBar() {
+function TopBar({ hideOnScroll }: { hideOnScroll: boolean }) {
+  const hidden = useHideOnScroll(hideOnScroll)
   const locale = useLocale()
   const t = L.t(locale)
   const setLocale = useSetLocale()
   const router = useRouter()
   return (
-    <header className={s.topWrap}>
+    <header className={s.topWrap} data-hidden={hidden || undefined}>
       <nav className={s.topBar} aria-label={t('menu')}>
         <AppLink to="/" exact className={s.brand}>
           <span className={s.logo}>
