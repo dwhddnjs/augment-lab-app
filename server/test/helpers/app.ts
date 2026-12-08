@@ -1,4 +1,5 @@
 // 통합 테스트용 앱 — 진짜 Postgres 테스트 DB + main.ts와 같은 HTTP 규칙(setupApp)
+import type { Type } from '@nestjs/common'
 import type { NestExpressApplication } from '@nestjs/platform-express'
 import { Test } from '@nestjs/testing'
 import request from 'supertest'
@@ -22,10 +23,11 @@ export const testEnv = {
   RATE_LIMIT: 'off',
 }
 
-export async function createTestApp(opts: { env?: Record<string, string>; clock?: FakeClock } = {}) {
+/** controllers: 이 테스트에서만 붙이는 컨트롤러(예: 가드만 시험하는 경로) */
+export async function createTestApp(opts: { env?: Record<string, string>; clock?: FakeClock; controllers?: Type[] } = {}) {
   const cfg = new Config({ ...testEnv, ...opts.env })
   const clock = opts.clock ?? new FakeClock()
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule.register(cfg)] })
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule.register(cfg)], controllers: opts.controllers })
     .overrideProvider(Clock)
     .useValue(clock)
     .compile()
