@@ -17,6 +17,8 @@
 | [decisions.md](decisions.md) | 왜 NestJS인지(Rust는?), 왜 게임 데이터는 서버가 아니라 CDN인지 등 결정 기록 |
 | [setup-accounts.md](setup-accounts.md) | 사용자가 직접 해야 하는 콘솔·계정 작업, 화면 순서대로 |
 
+그림으로 한 장에 보려면 설계 설명서 Artifact(비공개): https://claude.ai/artifact/GBuRwZNs1M7VrxCSrAuU83
+
 개발 규칙(어떤 세션이 어떤 파일을 고치나)은 `docs/migration/server/README.md`, 정확한 계약(API·동기화 규칙)은 `docs/migration/spec/`에 있다. 이 폴더는 "이해하기" 용이다.
 
 ## 30초 요약 그림
