@@ -16,12 +16,12 @@ spec: docs/server/cicd.md
 PR을 열면 로봇이 바뀐 쪽 테스트를 돌리고, 깨지면 머지를 막는다.
 
 ## 체크리스트
-- [ ] `ci-server.yml` — PR, 경로 `server/**`. Postgres 17 서비스 컨테이너 → `npm ci` → typecheck → test:unit → test:int → Docker 빌드(push 안 함)
-- [ ] `ci-web.yml` — PR, `web/**`·`data/**`. `npm ci` → typecheck → test → build → Playwright(브라우저 캐시)
-- [ ] `ci-android.yml` — PR, `native/android/**`·`data/**`. JDK·Gradle 캐시 → `make -C native/android test`
-- [ ] `ci-ios.yml` — PR, `native/ios/**`·`data/**`. macOS 러너 → `make -C native/ios test`(AugmentCore `swift test`만, 앱 빌드 없음)
-- [ ] 공통: `permissions: contents: read`, 외부 action은 커밋 SHA 고정(주석에 버전), `concurrency`로 같은 PR 이전 실행 취소, 비밀값 사용 0, `pull_request_target` 금지
-- [ ] 진행 기록에 "main 브랜치 보호에 필수 체크로 넣을 이름 4개"를 적는다(설정은 사용자, `setup-accounts.md` §6)
+- [x] `ci-server.yml` — PR, 경로 `server/**`. Postgres 17 서비스 컨테이너 → `npm ci` → typecheck → test:unit → test:int → Docker 빌드(push 안 함)
+- [x] `ci-web.yml` — PR, `web/**`·`data/**`. `npm ci` → typecheck → test → build → Playwright(브라우저 캐시)
+- [x] `ci-android.yml` — PR, `native/android/**`·`data/**`. JDK·Gradle 캐시 → `make -C native/android test`
+- [x] `ci-ios.yml` — PR, `native/ios/**`·`data/**`. macOS 러너 → `make -C native/ios test`(AugmentCore `swift test`만, 앱 빌드 없음)
+- [x] 공통: `permissions: contents: read`, 외부 action은 커밋 SHA 고정(주석에 버전), `concurrency`로 같은 PR 이전 실행 취소, 비밀값 사용 0, `pull_request_target` 금지
+- [x] 진행 기록에 "main 브랜치 보호에 필수 체크로 넣을 이름 4개"를 적는다(설정은 사용자, `setup-accounts.md` §6)
 
 ## 완료 기준
 - [ ] 이 작업의 PR에서 4개 워크플로가 실제로 돌아 초록(경로 필터 때문에 안 도는 건 `workflow_dispatch`로 한 번씩)
@@ -34,3 +34,30 @@ PR을 열면 로봇이 바뀐 쪽 테스트를 돌리고, 깨지면 머지를 �
 
 ## 진행 기록
 <!-- 세션마다 아래에 추가: ### YYYY-MM-DD · 한 일 / 공개 API / 주의점 / 사용자가 볼 것 -->
+
+### 2026-12-09 · CI 4개
+
+**한 일**
+- `.github/workflows/ci-{server,web,android,ios}.yml`. 트리거는 `pull_request`(경로 필터 + 자기 워크플로 파일) + `workflow_dispatch`
+- 서버: `postgres:17` 서비스 컨테이너를 `PG_ADMIN_URL`로 넘긴다 → 테스트 헬퍼가 `aal_<slot>_test`를 만들고 마이그레이션. Docker 빌드는 `server/Dockerfile`이 생기면(S-07) 자동으로 켜진다
+- 웹: 웹 빌드가 복사하는 Android `res/drawable-nodpi`·`res/font`·`assets/glyphmaps`도 경로에 넣었다. Playwright는 chromium·webkit(아이폰 프로젝트)만 설치, `~/.cache/ms-playwright`를 lock 해시로 캐시
+- Android: temurin 17 + `gradle/actions/setup-gradle`(PR에선 캐시 읽기만). iOS: `macos-15` 기본 Xcode로 `swift test`
+- 외부 action SHA: checkout v7.0.1 `3d3c42e`, setup-node v7.2.0 `8fccf15`, setup-java v6.3.0 `d1374f8`, gradle/actions v6.4.1 `8da46b5`, cache v6.1.0 `55cc834`
+
+**main 브랜치 보호에 넣을 필수 체크 4개**(설정은 사용자, `docs/server/setup-accounts.md` §6)
+- `server` · `web` · `android` · `ios` (작업 이름이다. 워크플로마다 겹치지 않게 지었다)
+- 주의: 경로 필터 때문에 **돌지 않은 체크를 필수로 걸면 그 PR은 영원히 "대기"로 남는다.** 그래서 지금은 필수로 걸지 않고, S-09(CD) 뒤 main 보호 규칙을 정할 때 같이 정한다(dev→main 승격 PR은 보통 여러 폴더를 바꿔 넷 다 돈다)
+
+**주의점**
+- 로그는 공개다. 서버 테스트는 가짜 pepper만 쓰고 비밀값을 읽지 않는다
+- 경로 필터 밖 PR(문서만)에는 아무 체크도 안 돈다 — 정상
+
+**사용자가 볼 것**
+- PR 화면 아래 체크 4개가 초록인지. 빨간 게 있으면 그 체크의 "Details"에 실패한 테스트가 나온다
+
+
+### 2026-12-09 · 한도 95%로 멈춤 — 머지 전 상태
+
+- PR #286 첫 실행: `android`·`ios` 초록. `server`는 lock 파일 문제(npm 11 lock을 CI의 npm 10이 거부)로 실패 → S-01b(#287)에서 lock을 다시 만들어 고쳤고, dev를 이 브랜치에 병합해 다시 돌리는 중
+- `web`은 기존 e2e 하나만 실패: `[iphone-landscape] smoke.spec.ts:37 없는 주소·모르는 로케일·없는 챔피언/증강은 404` — React #418(hydration 불일치) pageerror. 워크플로가 아니라 기존 웹 테스트의 WebKit 문제로 보인다. 재실행으로 재현되는지 확인 필요
+- **다음 첫 행동**: `gh pr checks 286` → `server` 초록 확인. `web`이 또 같은 테스트로 실패하면 보드에 "웹 404 페이지 WebKit hydration #418"로 남기고(웹 쪽 후속 작업) S-08은 머지 → frontmatter `status: done` → 보드에 머지 한 줄 → 워크트리 정리 → S-02(#288)
