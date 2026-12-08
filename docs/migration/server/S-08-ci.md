@@ -61,3 +61,4 @@ PR을 열면 로봇이 바뀐 쪽 테스트를 돌리고, 깨지면 머지를 �
 - PR #286 첫 실행: `android`·`ios` 초록. `server`는 lock 파일 문제(npm 11 lock을 CI의 npm 10이 거부)로 실패 → S-01b(#287)에서 lock을 다시 만들어 고쳤고, dev를 이 브랜치에 병합해 다시 돌리는 중
 - `web`은 기존 e2e 하나만 실패: `[iphone-landscape] smoke.spec.ts:37 없는 주소·모르는 로케일·없는 챔피언/증강은 404` — React #418(hydration 불일치) pageerror. 워크플로가 아니라 기존 웹 테스트의 WebKit 문제로 보인다. 재실행으로 재현되는지 확인 필요
 - **다음 첫 행동**: `gh pr checks 286` → `server` 초록 확인. `web`이 또 같은 테스트로 실패하면 보드에 "웹 404 페이지 WebKit hydration #418"로 남기고(웹 쪽 후속 작업) S-08은 머지 → frontmatter `status: done` → 보드에 머지 한 줄 → 워크트리 정리 → S-02(#288)
+- 재실행 결과(dev 병합 뒤): `server` **초록(PostgreSQL 17)**, `android`·`ios` 초록. `web`은 이번엔 `npm test`의 단위 테스트 하나가 5초 타임아웃(CI 러너가 느림)으로 실패 — 앞 실행과 다른 테스트다. 웹 기존 테스트가 CI 속도에서 흔들린다 → 실패한 테스트 이름을 `gh run view 48176877460 --log-failed`로 확인하고, 웹 쪽 후속(타임아웃 늘리기·WebKit 404 hydration)으로 보드에 넘길지 정한다
