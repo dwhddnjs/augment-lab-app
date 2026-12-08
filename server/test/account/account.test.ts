@@ -1,6 +1,7 @@
 // S-02: 계정 연결 규칙·/v1/me·로그아웃·탈퇴 (spec/auth.md §5·§6)
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { AccountService } from '../../src/account/account.service'
+import { SessionService } from '../../src/session/session.service'
 import { createTestApp, resetDb, signIn, type TestApp } from '../helpers/app'
 
 describe('계정', () => {
@@ -14,10 +15,8 @@ describe('계정', () => {
   beforeEach(() => resetDb(t))
 
   const bearer = (token: string) => ({ Authorization: `Bearer ${token}` })
-  const sessionFor = async (userId: string, platform: 'ios' | 'web' = 'ios') => {
-    const { SessionService } = await import('../../src/session/session.service')
-    return (await t.app.get(SessionService).issueSession(userId, platform)).token
-  }
+  const sessionFor = async (userId: string, platform: 'ios' | 'web' = 'ios') =>
+    (await t.app.get(SessionService).issueSession(userId, platform)).token
 
   describe('findOrCreateUser', () => {
     it('처음이면 사용자 + identity를 만들고, 같은 (provider, subject)면 같은 사용자', async () => {
