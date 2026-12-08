@@ -1,0 +1,45 @@
+# 서버: 타입 검사 → 단위 → 통합(진짜 PostgreSQL 17) → Docker 빌드(push 안 함). 비밀값 없음
+name: ci-server
+
+on:
+  pull_request:
+    paths: ['server/**', '.github/workflows/ci-server.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 30
+    env:
+      PG_ADMIN_URL: postgresql://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm --prefix server ci
+      - run: npm --prefix server run typecheck
+      - run: npm --prefix server run test:unit
+      - run: npm --prefix server run test:int
+      - name: Docker 빌드(push 안 함 — 배포는 deploy-server.yml)
+        if: hashFiles('server/Dockerfile') != ''
+        run: docker build server
