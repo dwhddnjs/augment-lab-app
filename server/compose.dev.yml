@@ -1,0 +1,18 @@
+# 개발용 Postgres — 모든 워크트리가 이 컨테이너 하나를 같이 쓰고 DB 이름만 다르다(aliases.ts dbNames)
+# 공용 볼륨을 지우는 `down -v`는 쓰지 않는다
+name: aal-dev
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 2s
+      retries: 30
+volumes:
+  pgdata:

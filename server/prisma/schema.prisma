@@ -1,0 +1,107 @@
+// 정답 ERD: docs/server/database.md — 바꾸려면 승격 후보(직렬 작업)로
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/db/generated"
+  moduleFormat        = "cjs"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Provider {
+  EMAIL
+  GOOGLE
+  APPLE
+
+  @@map("provider")
+}
+
+enum Platform {
+  IOS
+  ANDROID
+  WEB
+
+  @@map("platform")
+}
+
+model User {
+  id         String     @id @default(uuid()) @db.Uuid
+  email      String     @unique @db.Citext
+  buildRev   BigInt     @default(0) @map("build_rev")
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  identities Identity[]
+  sessions   Session[]
+  builds     Build[]
+  authFlows  AuthFlow[]
+
+  @@map("users")
+}
+
+model Identity {
+  id                String   @id @default(uuid()) @db.Uuid
+  userId            String   @map("user_id") @db.Uuid
+  provider          Provider
+  subject           String
+  email             String   @db.Citext
+  appleRefreshToken String?  @map("apple_refresh_token")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, subject])
+  @@index([userId])
+  @@map("identities")
+}
+
+model Session {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  tokenHash  String   @unique @map("token_hash")
+  platform   Platform
+  lastUsedAt DateTime @map("last_used_at") @db.Timestamptz(3)
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(3)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Build {
+  userId    String    @map("user_id") @db.Uuid
+  id        String
+  payload   Json?
+  rev       BigInt
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, id])
+  @@index([userId, rev])
+  @@map("builds")
+}
+
+model EmailCode {
+  id        String   @id @default(uuid()) @db.Uuid
+  email     String   @db.Citext
+  codeHmac  String   @map("code_hmac")
+  attempts  Int      @default(0)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([email])
+  @@map("email_codes")
+}
+
+model AuthFlow {
+  state           String   @id
+  googleVerifier  String   @map("google_verifier")
+  clientChallenge String   @map("client_challenge")
+  platform        Platform
+  returnTo        String?  @map("return_to")
+  userId          String?  @map("user_id") @db.Uuid
+  ticketHash      String?  @unique @map("ticket_hash")
+  expiresAt       DateTime @map("expires_at") @db.Timestamptz(3)
+  user            User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("auth_flows")
+}
