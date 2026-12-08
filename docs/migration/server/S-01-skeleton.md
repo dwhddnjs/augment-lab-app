@@ -85,3 +85,10 @@ stubs: server/src/account/ (→ S-02), server/src/email/ (→ S-03), server/src/
 **사용자가 볼 것**
 - 없음. 다만 S-06·S-07 전에 **Docker Desktop(또는 OrbStack)** 설치를 권한다. 설치 뒤엔 `npm --prefix server run db:up` 한 줄로 개발 DB가 뜬다
 
+
+### 2026-12-09 · S-01b 후속 — 기반 테스트를 모듈 자리에서 떼어 냄
+
+- `test/core/http.test.ts`가 모듈 자리(501)와 `/v1/me`·`/v1/sync`·`/v1/auth/apple`에 기대고 있어서, S-02가 `/v1/me`를 채우자 깨졌다. 그대로 두면 S-03·04·05·06이 모두 이 파일을 고쳐야 해서 병렬 작업이 부딪힌다
+- 테스트 파일 안의 시험용 컨트롤러(`/probe` = 가드만, `/v1/auth/probe` = 인증 속도 제한)로 바꿨다. 실제 경로는 "토큰 없으면 401"만 본다(채워져도 그대로 참)
+- `createTestApp({ controllers })` 옵션 추가 — 테스트에서만 컨트롤러를 붙인다. 다른 작업도 가드·필터만 시험할 때 쓴다
+- "모듈 자리는 501" 테스트는 지웠다(자리는 곧 사라진다)
