@@ -18,7 +18,7 @@ spec: docs/server/deploy.md
 ## 체크리스트
 - [ ] `server/Dockerfile` — 멀티 스테이지(의존성 → 빌드 → `node:22-slim` 실행), `linux/arm64`·`amd64` 둘 다 빌드됨, root 아닌 사용자, `prisma migrate deploy`를 실행할 수 있는 별도 명령
 - [ ] `deploy/compose.prod.yml` — `caddy`(80·443, 볼륨에 인증서) + `api`(GHCR 이미지 태그는 `.env`의 `API_TAG`) + `postgres:17`(바깥 포트 없음, 볼륨). 재시작 정책 `unless-stopped`, 로그 크기 제한
-- [ ] `deploy/Caddyfile` — `{$API_HOST}` → `api:3000`, 보안 헤더, 접근 로그에 Authorization 안 남김
+- [ ] `deploy/Caddyfile` — `{$API_HOST}` → `api:3000`, 보안 헤더, 접근 로그에 Authorization 안 남김, `/google*.html`(Search Console 소유 확인 파일)은 VM 폴더에서 정적으로
 - [ ] `deploy/.env.example` — 필요한 값 목록(실제 값은 VM에만). 비밀값 설명
 - [ ] `deploy/deploy.sh <태그>` — 이전 태그 기록 → pull → migrate → `up -d api` → `/healthz` 30초 대기 → 실패면 이전 태그로 되돌림. SSH 강제 명령(`authorized_keys`의 `command=`)으로 이것만 실행되게
 - [ ] `deploy/backup.sh` — `pg_dump | gzip | gpg --symmetric`(암호 = VM `.env`) → Oracle Object Storage(S3 호환), 7일·4주 보관, 실패 시 메일 대신 healthchecks 무료 핑 또는 로그. VM cron 예시
