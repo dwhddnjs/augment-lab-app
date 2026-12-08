@@ -9,7 +9,7 @@
 - 사용자가 작업 ID를 말하면 **먼저 `docs/migration/README.md`의 "세션 규칙"만 읽고** 지정된 작업 파일로 시작한다. 진행 상황: `bash docs/migration/status.sh`.
 - `W-xx`(웹)는 `docs/migration/web/README.md`의 "웹에서 다른 점"도 읽는다(브랜치 `web/<ID>`, npm 명령).
 - `S-xx`(서버)와 서버 연동 `I-7x`·`A-7x`·`W-7x`는 `docs/migration/server/README.md`도 읽는다(서버 브랜치 `server/<ID>`, 계약은 `docs/migration/spec/{api,auth,sync,data-release}.md`).
-- 5시간 한도 95% 경고(`.claude/hooks/usage-guard.sh`)를 받으면 새 단계를 시작하지 않는다. 진행 기록 → 커밋 → push 후 멈춘다.
+- 5시간 한도 97% 경고(`.claude/hooks/usage-guard.sh`)를 받으면 새 단계를 시작하지 않는다. 진행 기록 → 커밋 → push 후 멈춘다.
 
 ## 데이터 변경 — 시작 전 반드시 읽을 것
 
