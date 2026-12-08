@@ -59,3 +59,8 @@ spec: auth.md §5·§6, api.md §1 세션·계정
 **사용자가 볼 것**
 - 없음(화면은 I/A/W-71)
 
+
+### 2026-12-09 · 한도 95%로 멈춤 — PR #288 열림, 머지 전
+
+- 코드·테스트·기록은 끝났다. PR #288은 CI(S-08)가 dev에 들어가기 전이라 체크가 없다
+- **다음 첫 행동**: S-08(#286) 머지 뒤 이 워크트리에서 `git fetch -q origin && git merge --no-edit origin/dev && git push` → `gh pr checks 288`에서 `server`(PostgreSQL 17) 초록 확인 → `gh pr merge 288 --merge` → 보드에 머지 한 줄(새로 시작가능: S-03·S-04·S-05) → 워크트리 정리
