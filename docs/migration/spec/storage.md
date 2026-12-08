@@ -11,6 +11,10 @@ RN 원본: `src/lib/build-storage.ts`, `src/lib/backup.ts`, `src/lib/backup-form
 | `locale:v1` | `ko` / `en` | **네이티브: 기기 언어**(ko면 ko, 아니면 en). RN은 항상 ko — 의도적 변경 | O |
 | `review:requested` | `'1'` | 없음 | X |
 | `prewarm:done:<ddragonVersion>` | `'1'` | 없음 (읽기 오류도 없음으로 처리) | X |
+| `prewarm:done` | `'1'` — 버전 없는 프리웜 완료 표시(`data-release.md` §3) | 없음 | X |
+| `session` | `Session` JSON(`api.md` §2). **iOS는 키체인**(`auth.md` §1) | 로그아웃 상태 | X |
+| `sync:state` | `{userId, cursor, synced[]}` JSON(`sync.md` §1) | 처음 동기화 | X |
+| `release:active`·`release:checkedAt`·`release:appBuild`·`release:boots`·`release:bad` | 원격 데이터 릴리스 상태(`data-release.md` §2.1) | 번들 데이터 | X |
 
 - 옛 `prewarm:done:16.11.1` 같은 키는 무시한다.
 - 네이티브 저장소: 키 이름을 그대로 쓴다(백업 형식과 맞추기 위해).

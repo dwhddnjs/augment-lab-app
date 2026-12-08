@@ -1,0 +1,166 @@
+{
+  "_readme": [
+    "sync.md §3의 순수 함수 prepareSync·applySync 공용 시나리오. iOS·Android·웹 단위 테스트가 이 파일을 그대로 읽는다.",
+    "빌드는 id로만 적는다. 테스트가 {id, mode:'aram', championId:'Ahri', augmentIds:[], itemIds:[], createdAt:'2026-12-09T00:00:00.000Z'}로 만든다.",
+    "response.changes의 {id} = 살아 있는 빌드(mode aram), {id, mode:'arena'} = 로컬 파서가 버리는 빌드, {id, deleted:true} = 지운 표시.",
+    "비교: prepare의 puts는 순서까지, dels·synced·merge.dels는 정렬한 집합으로, merge.puts는 id 집합으로 비교한다.",
+    "maxPuts가 없으면 200."
+  ],
+  "prepare": [
+    {
+      "name": "첫 로그인 — 상태가 없으면 로컬 빌드를 전부 올린다",
+      "userId": "u1",
+      "state": null,
+      "local": { "ids": ["b2", "b1"], "readFailed": false, "corrupt": false },
+      "expect": { "kind": "send", "cursor": 0, "puts": ["b2", "b1"], "dels": [], "more": false, "state": { "userId": "u1", "cursor": 0, "synced": [] } }
+    },
+    {
+      "name": "평소 — 새로 만든 건 puts, 지운 건 dels",
+      "userId": "u1",
+      "state": { "userId": "u1", "cursor": 5, "synced": ["b1", "b2"] },
+      "local": { "ids": ["b3", "b1"], "readFailed": false, "corrupt": false },
+      "expect": { "kind": "send", "cursor": 5, "puts": ["b3"], "dels": ["b2"], "more": false, "state": { "userId": "u1", "cursor": 5, "synced": ["b1", "b2"] } }
+    },
+    {
+      "name": "보낼 게 없어도 받으려고 보낸다",
+      "userId": "u1",
+      "state": { "userId": "u1", "cursor": 5, "synced": ["b1"] },
+      "local": { "ids": ["b1"], "readFailed": false, "corrupt": false },
+      "expect": { "kind": "send", "cursor": 5, "puts": [], "dels": [], "more": false, "state": { "userId": "u1", "cursor": 5, "synced": ["b1"] } }
+    },
+    {
+      "name": "로컬을 못 읽으면(기기 잠김 등) 아무것도 보내지 않는다",
+      "userId": "u1",
+      "state": { "userId": "u1", "cursor": 5, "synced": ["b1", "b2"] },
+      "local": { "ids": [], "readFailed": true, "corrupt": false },
+      "expect": { "kind": "skip" }
+    },
+    {
+      "name": "깨진 JSON — 지우지 않고 서버에서 전부 받아 복구한다",
+      "userId": "u1",
+      "state": { "userId": "u1", "cursor": 5, "synced": ["b1", "b2"] },
+      "local": { "ids": [], "readFailed": false, "corrupt": true },
+      "expect": { "kind": "send", "cursor": 0, "puts": [], "dels": [], "more": false, "state": { "userId": "u1", "cursor": 0, "synced": [] } }
+    },
+    {
+      "name": "사용자가 전부 지움 — 빈 배열은 정상이라 전부 dels",
+      "userId": "u1",
+      "state": { "userId": "u1", "cursor": 5, "synced": ["b1", "b2"] },
+      "local": { "ids": [], "readFailed": false, "corrupt": false },
+      "expect": { "kind": "send", "cursor": 5, "puts": [], "dels": ["b1", "b2"], "more": false, "state": { "userId": "u1", "cursor": 5, "synced": ["b1", "b2"] } }
+    },
+    {
+      "name": "다른 계정으로 로그인 — 상태를 비우고 합집합",
+      "userId": "u1",
+      "state": { "userId": "u2", "cursor": 7, "synced": ["b1"] },
+      "local": { "ids": ["b1"], "readFailed": false, "corrupt": false },
+      "expect": { "kind": "send", "cursor": 0, "puts": ["b1"], "dels": [], "more": false, "state": { "userId": "u1", "cursor": 0, "synced": [] } }
+    },
+    {
+      "name": "한 번에 maxPuts개까지(최신순 앞에서부터), 남으면 more",
+      "userId": "u1",
+      "maxPuts": 2,
+      "state": { "userId": "u1", "cursor": 0, "synced": [] },
+      "local": { "ids": ["b3", "b2", "b1"], "readFailed": false, "corrupt": false },
+      "expect": { "kind": "send", "cursor": 0, "puts": ["b3", "b2"], "dels": [], "more": true, "state": { "userId": "u1", "cursor": 0, "synced": [] } }
+    }
+  ],
+  "apply": [
+    {
+      "name": "내가 보낸 put이 받아들여짐",
+      "state": { "userId": "u1", "cursor": 0, "synced": [] },
+      "request": { "cursor": 0, "puts": ["b1"], "dels": [], "more": false },
+      "localNow": ["b1"],
+      "response": { "cursor": 1, "changes": [], "rejected": [], "reset": false },
+      "expect": { "merge": { "puts": [], "dels": [] }, "state": { "userId": "u1", "cursor": 1, "synced": ["b1"] }, "again": false }
+    },
+    {
+      "name": "다른 기기에서 만든 빌드를 받는다",
+      "state": { "userId": "u1", "cursor": 1, "synced": ["b1"] },
+      "request": { "cursor": 1, "puts": [], "dels": [], "more": false },
+      "localNow": ["b1"],
+      "response": { "cursor": 2, "changes": [{ "id": "b2" }], "rejected": [], "reset": false },
+      "expect": { "merge": { "puts": ["b2"], "dels": [] }, "state": { "userId": "u1", "cursor": 2, "synced": ["b1", "b2"] }, "again": false }
+    },
+    {
+      "name": "다른 기기에서 지운 빌드를 지운다",
+      "state": { "userId": "u1", "cursor": 2, "synced": ["b1", "b2"] },
+      "request": { "cursor": 2, "puts": [], "dels": [], "more": false },
+      "localNow": ["b1", "b2"],
+      "response": { "cursor": 3, "changes": [{ "id": "b2", "deleted": true }], "rejected": [], "reset": false },
+      "expect": { "merge": { "puts": [], "dels": ["b2"] }, "state": { "userId": "u1", "cursor": 3, "synced": ["b1"] }, "again": false }
+    },
+    {
+      "name": "지운 표시인데 로컬에 이미 없으면 할 일 없음",
+      "state": { "userId": "u1", "cursor": 3, "synced": ["b1"] },
+      "request": { "cursor": 3, "puts": [], "dels": [], "more": false },
+      "localNow": ["b1"],
+      "response": { "cursor": 4, "changes": [{ "id": "b9", "deleted": true }], "rejected": [], "reset": false },
+      "expect": { "merge": { "puts": [], "dels": [] }, "state": { "userId": "u1", "cursor": 4, "synced": ["b1"] }, "again": false }
+    },
+    {
+      "name": "내 삭제가 서버에 반영되면 synced에서 뺀다",
+      "state": { "userId": "u1", "cursor": 4, "synced": ["b1", "b2"] },
+      "request": { "cursor": 4, "puts": [], "dels": ["b2"], "more": false },
+      "localNow": ["b1"],
+      "response": { "cursor": 5, "changes": [], "rejected": [], "reset": false },
+      "expect": { "merge": { "puts": [], "dels": [] }, "state": { "userId": "u1", "cursor": 5, "synced": ["b1"] }, "again": false }
+    },
+    {
+      "name": "로컬 파서가 버리는 빌드는 넣지도, synced에 넣지도 않는다",
+      "state": { "userId": "u1", "cursor": 5, "synced": ["b1"] },
+      "request": { "cursor": 5, "puts": [], "dels": [], "more": false },
+      "localNow": ["b1"],
+      "response": { "cursor": 6, "changes": [{ "id": "x1", "mode": "arena" }], "rejected": [], "reset": false },
+      "expect": { "merge": { "puts": [], "dels": [] }, "state": { "userId": "u1", "cursor": 6, "synced": ["b1"] }, "again": false }
+    },
+    {
+      "name": "요청 뒤에 사용자가 지운 빌드는 되살리지 않고 synced에 남겨 다음 sync가 지우게 한다",
+      "state": { "userId": "u1", "cursor": 6, "synced": ["b1", "b2"] },
+      "request": { "cursor": 6, "puts": [], "dels": [], "more": false },
+      "localNow": ["b1"],
+      "response": { "cursor": 7, "changes": [{ "id": "b2" }], "rejected": [], "reset": false },
+      "expect": { "merge": { "puts": [], "dels": [] }, "state": { "userId": "u1", "cursor": 7, "synced": ["b1", "b2"] }, "again": false }
+    },
+    {
+      "name": "요청 뒤에 새로 만든 빌드는 아직 synced에 넣지 않는다",
+      "state": { "userId": "u1", "cursor": 7, "synced": ["b1"] },
+      "request": { "cursor": 7, "puts": [], "dels": [], "more": false },
+      "localNow": ["b1", "n1"],
+      "response": { "cursor": 7, "changes": [], "rejected": [], "reset": false },
+      "expect": { "merge": { "puts": [], "dels": [] }, "state": { "userId": "u1", "cursor": 7, "synced": ["b1"] }, "again": false }
+    },
+    {
+      "name": "서버가 거부한 빌드도 synced에 넣는다(무한 재시도 방지)",
+      "state": { "userId": "u1", "cursor": 7, "synced": ["b1"] },
+      "request": { "cursor": 7, "puts": ["big", "b3"], "dels": [], "more": false },
+      "localNow": ["b1", "big", "b3"],
+      "response": { "cursor": 8, "changes": [], "rejected": [{ "id": "big", "code": "too_large" }], "reset": false },
+      "expect": { "merge": { "puts": [], "dels": [] }, "state": { "userId": "u1", "cursor": 8, "synced": ["b1", "b3", "big"] }, "again": false }
+    },
+    {
+      "name": "로그인 직후 합집합 — 서버에 이미 있던 빌드는 synced에만, 없던 건 받는다",
+      "state": { "userId": "u1", "cursor": 0, "synced": [] },
+      "request": { "cursor": 0, "puts": ["b1"], "dels": [], "more": false },
+      "localNow": ["b1"],
+      "response": { "cursor": 9, "changes": [{ "id": "b1" }, { "id": "b5" }], "rejected": [], "reset": false },
+      "expect": { "merge": { "puts": ["b5"], "dels": [] }, "state": { "userId": "u1", "cursor": 9, "synced": ["b1", "b5"] }, "again": false }
+    },
+    {
+      "name": "reset — 아무것도 적용하지 않고 상태를 비운 뒤 곧바로 다시",
+      "state": { "userId": "u1", "cursor": 50, "synced": ["b1"] },
+      "request": { "cursor": 50, "puts": [], "dels": [], "more": false },
+      "localNow": ["b1"],
+      "response": { "cursor": 3, "changes": [], "rejected": [], "reset": true },
+      "expect": { "merge": { "puts": [], "dels": [] }, "state": { "userId": "u1", "cursor": 0, "synced": [] }, "again": true }
+    },
+    {
+      "name": "more였으면 곧바로 한 번 더",
+      "state": { "userId": "u1", "cursor": 0, "synced": [] },
+      "request": { "cursor": 0, "puts": ["b3", "b2"], "dels": [], "more": true },
+      "localNow": ["b3", "b2", "b1"],
+      "response": { "cursor": 2, "changes": [], "rejected": [], "reset": false },
+      "expect": { "merge": { "puts": [], "dels": [] }, "state": { "userId": "u1", "cursor": 2, "synced": ["b2", "b3"] }, "again": true }
+    }
+  ]
+}

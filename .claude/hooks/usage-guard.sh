@@ -13,7 +13,7 @@ marker="$state/usage-guard-$sid"
 if awk -v p="$pct" 'BEGIN { exit !(p >= 95) }'; then
   [ -e "$marker" ] && exit 0
   touch "$marker"
-  msg="[5시간 한도 ${pct}%] 새 단계를 시작하지 말 것. ① 지금 하던 체크리스트 한 줄까지만 끝낸다(못 끝내면 그대로 둔다) ② 작업 파일 '진행 기록'에 마친 줄·진행 중이던 줄과 상태·다음에 할 첫 행동·주의점을 적는다 ③ 커밋 'wip(<ID>): …' ④ git push -u origin <브랜치>(native/<ID> 또는 web/<ID>) ⑤ 사용자에게 '한도 95% — 기록·push 완료. 리셋 후 \"<ID> 이어서\". PR·리뷰가 필요하면 /ship' 이라고 알리고 멈춘다. (docs/migration/README.md §4) 마이그레이션 작업이 아니면 진행 상황만 요약하고 멈춘다."
+  msg="[5시간 한도 ${pct}%] 새 단계를 시작하지 말 것. ① 지금 하던 체크리스트 한 줄까지만 끝낸다(못 끝내면 그대로 둔다) ② 작업 파일 '진행 기록'에 마친 줄·진행 중이던 줄과 상태·다음에 할 첫 행동·주의점을 적는다 ③ 커밋 'wip(<ID>): …' ④ git push -u origin <브랜치>(native/<ID>·web/<ID>·server/<ID>) ⑤ 사용자에게 '한도 95% — 기록·push 완료. 리셋 후 \"<ID> 이어서\". PR·리뷰가 필요하면 /ship' 이라고 알리고 멈춘다. (docs/migration/README.md §4) 마이그레이션 작업이 아니면 진행 상황만 요약하고 멈춘다."
   jq -n --arg e "$event" --arg m "$msg" \
     '{systemMessage: "5시간 한도 95% — 기록·push 후 멈춥니다", hookSpecificOutput: {hookEventName: $e, additionalContext: $m}}'
 else

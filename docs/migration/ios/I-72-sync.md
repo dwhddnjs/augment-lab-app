@@ -1,0 +1,43 @@
+---
+id: I-72
+title: iOS 빌드 동기화
+wave: C1
+status: todo
+depends: I-70
+owns: native/ios/AugmentCore/Sources/AugmentCore/Sync/, native/ios/AugmentCore/Tests/AugmentCoreTests/Sync/, native/ios/AugmentCore/Sources/AugmentCore/Storage/BuildStore.swift, native/ios/AugmentCore/Tests/AugmentCoreTests/Storage/, native/ios/AugmentLab/Infra/Sync/, native/ios/AugmentLab/Features/DataManage/
+spec: sync.md 전체, sync-cases.json, storage.md §2.3
+app: A-72, W-72
+---
+
+# I-72 iOS 빌드 동기화
+
+> 시작 전에 `docs/migration/README.md` §세션 규칙과 `docs/migration/server/README.md` §스텁 계약을 읽는다. 브랜치 `native/<ID>`를 `origin/dev`에서 만든다(웹 README §멀티 세션의 선점·보드·자동 머지 방식). 수정은 `owns` 경로와 이 파일만 한다. 새 SPM 의존성 금지.
+
+## 목표
+로그인한 기기끼리 빌드가 같아진다. 데이터를 잃지 않는 규칙(`sync.md` §3)이 핵심이다.
+
+## 체크리스트
+- [ ] `AugmentCore/Sync/SyncLogic.swift` — `prepareSync`·`applySync` 순수 함수(`sync.md` §3.1·§3.2), `SyncState` Codable
+- [ ] 테스트: `docs/migration/spec/sync-cases.json`을 저장소 경로로 읽어 20개 시나리오 전부(기존 테스트가 `data/`를 읽는 방식 그대로)
+- [ ] `BuildStore` — `corrupt` 플래그(원문이 있는데 JSON 배열이 아님) 노출, `merge(puts:dels:)`(id·createdAt 그대로, 있으면 건너뜀, 최신순, 기존 readForWrite·commit·롤백 경로). 기존 API·테스트는 그대로. merge 테스트 추가
+- [ ] `Infra/Sync/SyncService.swift` — 스텁 채우기: 로그인 상태일 때만, 한 번에 하나(도는 중 계기 → 끝나고 한 번 더), 2초 디바운스(`withObservationTracking`으로 BuildStore 변경 감지), 포그라운드 30초 규칙, 백그라운드는 보낼 게 있을 때만 `beginBackgroundTask`, `again`이면 연속(최대 20), 429 `Retry-After`, 적용 순서 = merge 먼저 → `sync:state` 나중(`sync.md` §3.3), `sync:state`는 작은 값 저장소
+- [ ] 로그인 직후 바로 1회(AccountStore 상태 변화 감지), 로그아웃·401·탈퇴 때 `reset()` = `sync:state` 삭제(빌드는 안 지움)
+- [ ] `Features/DataManage/` — 로그인 중이면 복원·초기화 확인 문구에 "계정의 모든 기기에 적용됩니다"(ko·en)
+
+## 사용자 확인
+- [ ] 웹에서 저장한 빌드가 앱을 앞으로 가져오면 보인다
+- [ ] 앱에서 지운 빌드가 웹에서 사라진다
+- [ ] 비행기 모드에서 저장 → 켜고 앱을 다시 열면 다른 기기에 보인다
+
+## 완료 기준
+- [ ] `make -C native/ios build && make -C native/ios test` 통과(시뮬레이터는 띄우지 않는다 — 사용자가 본다)
+- [ ] 사용자 노출 문구는 파일 상단 `L10n(ko:en:)`, 색·간격은 디자인 토큰만
+- [ ] `bash docs/migration/status.sh diff I-72` → owns 밖 변경 없음
+- [ ] frontmatter `status: done`, 진행 기록 → 커밋 → push → PR → 머지
+
+## 승격 후보
+<!-- 공용 파일(다른 작업 소유)을 바꿔야 했던 것. 임시로 자기 폴더에 구현하고 여기에 적는다. -->
+- 없음
+
+## 진행 기록
+<!-- 세션마다 아래에 추가: ### YYYY-MM-DD · 한 일 / 공개 API / 주의점 / 사용자가 볼 것 -->

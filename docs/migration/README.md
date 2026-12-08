@@ -14,7 +14,7 @@ git checkout dev && git pull
 bash docs/migration/status.sh      # 완료 / 진행중 / 시작가능 / 대기
 ```
 
-- **진행중** = `native/<ID>`·`web/<ID>` 브랜치가 있다(다른 세션이 작업 중이거나 PR 대기).
+- **진행중** = `native/<ID>`·`web/<ID>`·`server/<ID>` 브랜치가 있다(다른 세션이 작업 중이거나 PR 대기).
 - **시작가능** = 의존 작업이 전부 dev에 머지됐다.
 - 작업마다 자세한 상태는 각 작업 파일의 **진행 기록**에 있다.
 
@@ -29,6 +29,7 @@ bash docs/migration/status.sh      # 완료 / 진행중 / 시작가능 / 대기
 | Android | A-00에서 iOS 교훈을 반영해 작업 파일 생성 → 같은 구조로 진행 (`android/README.md`) | 같음 |
 | 마무리 R-01 | RN 제거, JSON을 `data/`로 이동, 스크립트·스킬·CLAUDE.md 갱신 | 직렬 |
 | 웹 W-00~W-52 | 같은 기능 + 랜딩·SEO를 TanStack Start 정적 사이트로. 웹에서 다른 점·작업 표: `web/README.md` | W-00 이후 병렬, W4 직렬 |
+| 서버 S-00~S-50 | 계정(이메일·구글·애플)·빌드 동기화·원격 게임 데이터 + 클라이언트 연동 I/A/W-70~73. 서버에서 다른 점·작업 표: `server/README.md`, 쉬운 설명서: `docs/server/` | S-01 이후 병렬, S-50 직렬 |
 
 iOS 작업 45개: `ios/`. 동작 명세(정답지): `spec/` — RN 코드에서 뽑았고 iOS·Android가 함께 쓴다.
 

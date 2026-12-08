@@ -49,3 +49,6 @@ web/test-results/
 web/playwright-report/
 web/.wrangler/
 web/.tanstack/
+
+# 서버 빌드 산출물
+server/dist/

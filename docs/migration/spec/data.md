@@ -1,7 +1,7 @@
 # 데이터 명세 (번들 JSON · 파생 인덱스 · 순수 계산)
 
 RN 원본: `src/features/*/data/`, `src/features/*/hooks/`, `src/lib/{ddragon,hangul,augment-text,arrays,i18n}.ts`, `src/features/items/{stats,item-filters,text}.ts`, `src/features/tierlist/tiers.ts`, `src/features/headliners/marked.ts`.
-네트워크로 데이터를 받지 않는다. 전부 앱에 번들한다. JSON 파일은 옮기지 않고 세 앱이 같은 경로를 읽는다(README 결정 2).
+앱은 번들 JSON으로 시작하고, 웹 배포가 함께 발행한 새 데이터(`/data/v1/`)를 받아 **다음 실행 때** 바꿔 끼운다(`data-release.md`). 형태는 번들과 똑같다. 원본은 저장소 `data/`이고 세 앱이 같은 파일을 읽는다(README 결정 2).
 
 ## 1. 파일과 형태
 
