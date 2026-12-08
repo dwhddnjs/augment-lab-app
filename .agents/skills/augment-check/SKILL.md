@@ -184,3 +184,14 @@ UI 가 아니라 데이터에서 맞춘다 — `rarity-card-frame.tsx` 가 `numb
 `apply-mayhem-patch.mjs` 는 20MB 짜리 `map30.bin.json` 을 `.cache/augment-data`(gitignore) 에
 캐시한다. 하루가 지나면 자동으로 다시 받고, 새 패치가 떴는데 즉시 갱신하려면 `--refresh` 를 붙인다.
 캐시가 깨졌으면 스크립트가 스스로 지우고 재실행을 안내한다.
+
+## 데이터 PR은 main 기준 — 머지하면 앱 사용자에게 바로 간다
+
+서버 트랙(`docs/migration/server/README.md`) 이후로 `data/`는 앱 출시 없이 발행된다(`docs/migration/spec/data-release.md`).
+
+- `data/`·검수 페이지(`docs/index.html`·`docs/augment-diff.json`·`docs/desc-edited.json`) 변경은 **main을 기준으로 한 PR에서만** 한다. dev에서 고치지 않는다 — dev→main 승격 때 data에서 충돌이 나지 않게.
+  코드가 같이 바뀌어야 하는 데이터 변경은 코드를 먼저 main에 올린 뒤 데이터 PR.
+- 크론(`.github/workflows/data-sync.yml`)이 라이엇 패치 일정(패치일 +1·+2·+7일)에 맞춰 `data/auto` 브랜치로 PR을 만든다. 티어리스트만 바뀐 PR은 자동 머지, 나머지는 `data:review` 라벨 — 이 스킬의 절차(설명 손보기·스냅샷 테스트·검수 페이지)대로 고쳐 머지한다.
+- main에 머지되면 웹 배포가 `/data/v1/`을 새로 발행하고, 앱은 **다음 실행 때** 새 데이터를 쓴다. 되돌리려면 `git revert` → 다시 발행.
+- **옛 앱이 깨질 변경은 `/v1`에 올리지 않는다**: 필드 이름 바꾸기·빼기, 타입 바꾸기, 파일 이름 바꾸기. 항목 추가·삭제·값 변경·필드 추가만 된다(`data-release.md` §1.1).
+- 원본 CDN에 컬러 아이콘이 없는 새 증강은 앱 에셋에 넣지 말고 `data/img/<id>.png`에 두면 증강 JSON의 `iconUrl`로 발행된다(S-10 이후).

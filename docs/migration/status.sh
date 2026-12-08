@@ -3,11 +3,11 @@
 #   bash docs/migration/status.sh            → 전체 상태 (완료 / 진행중 / 시작가능 / 대기)
 #   bash docs/migration/status.sh diff <ID>  → 이 브랜치에서 <ID>의 owns 밖을 건드린 파일 (있으면 exit 1)
 #   bash docs/migration/status.sh origin     → origin/dev의 작업 파일 기준(체크아웃을 건드리지 않는다 — 병렬 세션용)
-# 상태는 지금 체크아웃된 브랜치의 작업 파일 frontmatter 기준이다. 진행중 = 로컬(모든 워크트리 공유)·원격에 web/<ID> 브랜치가 있음.
+# 상태는 지금 체크아웃된 브랜치의 작업 파일 frontmatter 기준이다. 진행중 = 로컬(모든 워크트리 공유)·원격에 native/·web/·server/<ID> 브랜치가 있음.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 dir=docs/migration
-tasks() { ls "$dir"/ios/[I]-*.md "$dir"/android/[A]-*.md "$dir"/[R]-*.md "$dir"/web/[W]-*.md 2>/dev/null || true; }
+tasks() { ls "$dir"/ios/[I]-*.md "$dir"/android/[A]-*.md "$dir"/[R]-*.md "$dir"/web/[W]-*.md "$dir"/server/[S]-*.md 2>/dev/null || true; }
 if [ "${1:-}" = origin ]; then   # origin/dev의 작업 파일을 임시 폴더에 풀어서 읽는다
   git fetch -q origin; t=$(mktemp -d); git archive origin/dev "$dir" | tar -x -C "$t"; dir=$t/$dir
 fi
@@ -37,7 +37,7 @@ if [ "${1:-}" = diff ]; then
   exit $bad
 fi
 
-active=$(git branch -a --list '*native/*' '*web/*' --format='%(refname:short)' | sed -E 's#.*(native|web)/##' | sort -u)
+active=$(git branch -a --list '*native/*' '*web/*' '*server/*' --format='%(refname:short)' | sed -E 's#.*(native|web|server)/##' | sort -u)
 done_ids=" $(for f in $(tasks); do if [ "$(field "$f" status)" = done ]; then field "$f" id; fi; done | tr '\n' ' ') "
 printf '%-7s %-8s %s\n' ID 상태 제목
 for f in $(tasks); do
