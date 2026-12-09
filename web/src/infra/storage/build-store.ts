@@ -6,11 +6,21 @@ import { kv as defaultKv, type Kv } from '../kv.ts'
 
 export type BuildStore = ReturnType<typeof createBuildStore>
 
+const isJsonArray = (raw: string) => {
+  try {
+    return Array.isArray(JSON.parse(raw))
+  } catch {
+    return false
+  }
+}
+
 export function createBuildStore(kv: Kv, now: () => number = Date.now, random: () => number = Math.random) {
   /** null = 아직 읽기 전. 항상 최신순 */
   let cache: SavedBuild[] | null = null
   /** 저장소를 못 읽어 빈 목록으로 폴백한 상태. 이대로 쓰면 디스크의 빌드를 통째로 덮어쓴다 */
   let readFailed = false
+  /** 원문이 있는데 JSON 배열이 아니다(깨진 JSON). "[]"는 아니다 — 동기화가 "전부 지움"으로 읽지 않게(sync.md §3.1) */
+  let corrupt = false
   const listeners = new Set<() => void>()
   let offStorage: (() => void) | null = null
   const emit = () => listeners.forEach((l) => l())
@@ -20,6 +30,7 @@ export function createBuildStore(kv: Kv, now: () => number = Date.now, random: (
     // 깨진 JSON은 readFailed가 아니다 — parseBuilds가 삼키고 다음 저장이 덮어쓴다
     cache = r.ok ? sortBuildsDesc(parseBuilds(r.value)) : []
     readFailed = !r.ok
+    corrupt = r.ok && r.value != null && !isJsonArray(r.value)
     return cache
   }
 
@@ -73,6 +84,19 @@ export function createBuildStore(kv: Kv, now: () => number = Date.now, random: (
         before,
       )
     },
+    /**
+     * 서버에서 온 빌드를 합친다(sync.md §3.3) — id·createdAt 그대로 넣고(이미 있으면 건너뜀) dels를 뺀 뒤 최신순으로 한 번에 쓴다.
+     * save와 같은 다시 읽기·롤백 경로. 바뀔 게 없으면 쓰지 않는다
+     */
+    merge(puts: readonly SavedBuild[], dels: readonly string[]): void {
+      const before = readForWrite()
+      const gone = new Set(dels)
+      const have = new Set(before.map((b) => b.id))
+      const added = puts.filter((b) => !have.has(b.id) && !gone.has(b.id))
+      const kept = before.filter((b) => !gone.has(b.id))
+      if (added.length === 0 && kept.length === before.length) return
+      commit(sortBuildsDesc([...added, ...kept]), before)
+    },
     /** useSyncExternalStore용 스냅샷. 처음 부르면 알리지 않고 읽는다(렌더 중 emit 금지). 참조는 바뀔 때만 바뀐다 */
     getSnapshot: (): SavedBuild[] => cache ?? load(),
     /** 첫 구독자가 생기면 다른 탭의 변경(storage 이벤트)도 따라간다 */
@@ -89,6 +113,9 @@ export function createBuildStore(kv: Kv, now: () => number = Date.now, random: (
     },
     get readFailed() {
       return readFailed
+    },
+    get corrupt() {
+      return corrupt
     },
   }
 }
