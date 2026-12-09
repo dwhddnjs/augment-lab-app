@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,6 +29,8 @@ import com.augmentlab.core.settings.L10n
 import com.augmentlab.core.storage.BuildStore
 import com.augmentlab.core.storage.Builds
 import com.augmentlab.core.storage.FileKeyValueStore
+import com.augmentlab.infra.account.AccountState
+import com.augmentlab.infra.account.LocalAccountStore
 import com.augmentlab.infra.settings.SharedPreferencesStore
 import com.augmentlab.infra.settings.t
 import com.augmentlab.app.shell.LocalTabBarInset
@@ -60,6 +63,7 @@ private val L = L10n(
         "resetConfirmBody" to "저장된 빌드와 테마·언어 설정이 모두 지워집니다. 되돌릴 수 없어요.",
         "resetOk" to "삭제", "resetDone" to "삭제했습니다",
         "cancel" to "취소", "ok" to "확인",
+        "allDevices" to "로그인 중이라 계정의 모든 기기에 적용됩니다.",
     ),
     en = mapOf(
         "backupSection" to "Backup & Restore",
@@ -77,6 +81,7 @@ private val L = L10n(
         "resetConfirmBody" to "Saved builds and theme/language settings will be deleted. This can't be undone.",
         "resetOk" to "Erase", "resetDone" to "Erased",
         "cancel" to "Cancel", "ok" to "OK",
+        "allDevices" to "You're signed in, so this applies to every device on your account.",
     ),
 )
 
@@ -96,6 +101,9 @@ fun DataManageScreen() {
     val context = LocalContext.current
     val p = LocalPalette.current
     val t = L.t()
+    // 로그인 중이면 복원·초기화가 동기화로 계정의 모든 기기에 퍼진다(spec sync.md §5)
+    val signedIn = LocalAccountStore.current.account.collectAsState().value is AccountState.SignedIn
+    fun synced(body: String) = if (signedIn) body + "\n\n" + t("allDevices") else body
     // 앱 루트(MainActivity)와 같은 저장소 위치. ponytail: 루트가 위치를 바꾸면 여기도 — Router가 BackupStorage를 들면 지운다(승격 후보).
     val storage = remember {
         BackupStorage(FileKeyValueStore(context.filesDir), SharedPreferencesStore(context.applicationContext), router.builds, router.settings)
@@ -131,7 +139,7 @@ fun DataManageScreen() {
             return@rememberLauncherForActivityResult
         }
         val count = Builds.parse(file.data[BuildStore.KEY]).size
-        dialog = Dialog(t("restoreConfirmTitle"), t("restoreConfirmBody").replace("{n}", "$count"), t("restoreOk"), destructive = true) {
+        dialog = Dialog(t("restoreConfirmTitle"), synced(t("restoreConfirmBody").replace("{n}", "$count")), t("restoreOk"), destructive = true) {
             restoreConfirmed(file)
         }
     }
@@ -161,7 +169,7 @@ fun DataManageScreen() {
         IosSection(t("resetSection"), t("resetFooter")) {
             SettingsRow(t("reset"), Sf("trash"), p.status.danger, description = t("resetDesc"), labelColor = p.status.danger) {
                 if (busy) return@SettingsRow
-                dialog = Dialog(t("resetConfirmTitle"), t("resetConfirmBody"), t("resetOk"), destructive = true) {
+                dialog = Dialog(t("resetConfirmTitle"), synced(t("resetConfirmBody")), t("resetOk"), destructive = true) {
                     // 실패는 RN처럼 조용히
                     runCatching { storage.reset() }.onSuccess { dialog = Dialog(t("resetDone")) }
                 }
