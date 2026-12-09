@@ -2,7 +2,7 @@
 id: S-08
 title: CI — PR마다 서버·웹·iOS·Android 테스트
 wave: S2
-status: todo
+status: done
 depends: S-01
 owns: .github/workflows/ci-
 spec: docs/server/cicd.md
@@ -24,9 +24,9 @@ PR을 열면 로봇이 바뀐 쪽 테스트를 돌리고, 깨지면 머지를 �
 - [x] 진행 기록에 "main 브랜치 보호에 필수 체크로 넣을 이름 4개"를 적는다(설정은 사용자, `setup-accounts.md` §6)
 
 ## 완료 기준
-- [ ] 이 작업의 PR에서 4개 워크플로가 실제로 돌아 초록(경로 필터 때문에 안 도는 건 `workflow_dispatch`로 한 번씩)
-- [ ] `bash docs/migration/status.sh diff S-08` → owns 밖 변경 없음
-- [ ] frontmatter `status: done`, 진행 기록 → 커밋 → push → PR → 머지
+- [x] 이 작업의 PR에서 4개 워크플로가 실제로 돌아 초록(경로 필터 때문에 안 도는 건 `workflow_dispatch`로 한 번씩)
+- [x] `bash docs/migration/status.sh diff S-08` → owns 밖 변경 없음
+- [x] frontmatter `status: done`, 진행 기록 → 커밋 → push → PR → 머지
 
 ## 승격 후보
 <!-- 공용 파일(다른 작업 소유)을 바꿔야 했던 것. 임시로 자기 폴더에 구현하고 여기에 적는다. -->
@@ -62,3 +62,9 @@ PR을 열면 로봇이 바뀐 쪽 테스트를 돌리고, 깨지면 머지를 �
 - `web`은 기존 e2e 하나만 실패: `[iphone-landscape] smoke.spec.ts:37 없는 주소·모르는 로케일·없는 챔피언/증강은 404` — React #418(hydration 불일치) pageerror. 워크플로가 아니라 기존 웹 테스트의 WebKit 문제로 보인다. 재실행으로 재현되는지 확인 필요
 - **다음 첫 행동**: `gh pr checks 286` → `server` 초록 확인. `web`이 또 같은 테스트로 실패하면 보드에 "웹 404 페이지 WebKit hydration #418"로 남기고(웹 쪽 후속 작업) S-08은 머지 → frontmatter `status: done` → 보드에 머지 한 줄 → 워크트리 정리 → S-02(#288)
 - 재실행 결과(dev 병합 뒤): `server` **초록(PostgreSQL 17)**, `android`·`ios` 초록. `web`은 이번엔 `npm test`의 단위 테스트 하나가 5초 타임아웃(CI 러너가 느림)으로 실패 — 앞 실행과 다른 테스트다. 웹 기존 테스트가 CI 속도에서 흔들린다 → 실패한 테스트 이름을 `gh run view 48176877460 --log-failed`로 확인하고, 웹 쪽 후속(타임아웃 늘리기·WebKit 404 hydration)으로 보드에 넘길지 정한다
+
+### 2026-12-09 · 완료 — 4개 초록
+
+- 웹 단위 테스트 `src/core/headliners/rules.test.ts`의 통계 테스트(20만 회)가 CI 러너에서 기본 5초를 넘겨 `ci-web.yml`만 `--testTimeout=30000`. e2e는 `--retries=1`(재시도로 통과하면 로그에 flaky로 나온다)
+- 세 번째 실행: `server`(PostgreSQL 17, 43초)·`web`(단위 291개 + e2e 90개, flaky 없음, 3분 22초)·`android`(2분)·`ios`(33초) 모두 초록. 첫 실행의 WebKit 404 e2e 실패(React #418)는 재현되지 않았다 — 또 나오면 웹 404 페이지 hydration 쪽을 본다
+
