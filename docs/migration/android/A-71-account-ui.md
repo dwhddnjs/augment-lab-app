@@ -33,7 +33,7 @@ I-71과 같은 화면. Android는 Apple 로그인이 없다(애플로 가입한 
 
 ## 승격 후보
 <!-- 공용 파일(다른 작업 소유)을 바꿔야 했던 것. 임시로 자기 폴더에 구현하고 여기에 적는다. -->
-- 로그아웃 전 `SyncService.flush()`: SyncService가 MainActivity 안에만 있어 화면에서 못 잡는다 → `LocalSyncService`(MainActivity `CompositionLocalProvider`)를 두면 `AccountSection`의 로그아웃 행에서 `flush()` 한 줄. 지금은 생략 — 빌드는 기기에 남고 다음 로그인의 합집합이 올린다. 놓치는 건 "로그아웃 2초 안에 지운 빌드"의 삭제 전파뿐
+- ✅ 반영됨(2026-12-09, `infra/server-promote`) — 로그아웃 전 `SyncService.flush()`: SyncService가 MainActivity 안에만 있어 화면에서 못 잡는다 → `LocalSyncService`(MainActivity `CompositionLocalProvider`)를 두면 `AccountSection`의 로그아웃 행에서 `flush()` 한 줄. 지금은 생략 — 빌드는 기기에 남고 다음 로그인의 합집합이 올린다. 놓치는 건 "로그아웃 2초 안에 지운 빌드"의 삭제 전파뿐
 
 ## 진행 기록
 <!-- 세션마다 아래에 추가: ### YYYY-MM-DD · 한 일 / 공개 API / 주의점 / 사용자가 볼 것 -->

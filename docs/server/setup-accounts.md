@@ -47,7 +47,9 @@ Claude가 대신할 수 없는 가입·결제 수단·콘솔 설정이다. 해�
 
 ## 6. GitHub
 1. Settings → Environments → `production` 만들기 → Deployment branches: `main`만. 여기에 Secrets:
-   - `DEPLOY_SSH_KEY`(VM 배포 전용 키), `DEPLOY_HOST`
+   - `DEPLOY_SSH_KEY`(VM 배포 전용 키), `DEPLOY_HOST`(`호스트` 또는 `사용자@호스트`, 사용자가 없으면 `ubuntu@`)
+   - `DEPLOY_KNOWN_HOSTS` — 내 컴퓨터에서 `ssh-keyscan -t ed25519 <호스트>` 결과 그대로(없으면 CD가 첫 접속 키를 믿고 경고를 남긴다)
+   - Variable(Secret 아님) `API_URL` = `https://<이름>.duckdns.org` — 배포 뒤 `/healthz` 확인에 쓴다
    - `CLOUDFLARE_API_TOKEN`(Pages 편집 권한만), `CLOUDFLARE_ACCOUNT_ID`
 2. 크론용 **fine-grained PAT**: Settings(개인) → Developer settings → Fine-grained tokens → 저장소 = 이 저장소만, 권한 Contents·Pull requests·Issues = Read and write, 만료 1년 → 저장소 Secret `DATA_BOT_TOKEN`.
 3. 저장소 Settings → General → **Allow auto-merge** 켜기.

@@ -14,6 +14,7 @@ import com.augmentlab.infra.account.AccountState
 import com.augmentlab.infra.account.LocalAccountStore
 import com.augmentlab.infra.settings.SharedPreferencesStore
 import com.augmentlab.infra.settings.t
+import com.augmentlab.infra.sync.LocalSyncService
 import com.augmentlab.ui.common.IosAlert
 import com.augmentlab.ui.common.IosSection
 import com.augmentlab.ui.common.IosSeparator
@@ -31,6 +32,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun AccountSection() {
     val account = LocalAccountStore.current
+    val sync = LocalSyncService.current
     val state by account.account.collectAsState()
     val callback by account.authCallback.collectAsState()
     val context = LocalContext.current
@@ -88,7 +90,7 @@ fun AccountSection() {
                     if (busy) return@SettingsRow
                     busy = true
                     scope.launch {
-                        // ponytail: 마지막 동기화(flush)는 SyncService를 여기서 못 잡아 생략 — 빌드는 기기에 남고 다음 로그인 때 합집합으로 올라간다(승격 후보)
+                        sync.flush() // 마지막 동기화(실패해도 진행)
                         account.signOut()
                         busy = false
                         toast("signedOut")

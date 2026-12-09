@@ -10,11 +10,11 @@ COPY package.json package-lock.json prisma.config.ts ./
 COPY prisma ./prisma
 RUN npm ci
 COPY . .
-RUN npm run build
+# 빌드 뒤 dev 의존성을 뺀다 — 런타임과 `prisma migrate deploy`(prisma CLI는 dependencies)에 필요한 것만 남긴다
+RUN npm run build && npm prune --omit=dev
 
 FROM base
 ENV NODE_ENV=production PORT=3000
-# ponytail: dev 의존성까지 실린다(prisma CLI가 devDependencies라서). prisma를 dependencies로 옮기면 `npm prune --omit=dev`로 줄일 수 있다
 COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
 COPY --from=build --chown=node:node /app/prisma ./prisma

@@ -41,6 +41,7 @@ const MCI = {
   'hand-back-left-outline': 0xf182c,
   'tray-arrow-up': 0xf011d,
   'tray-arrow-down': 0xf0120,
+  logout: 0xf0343,
 } as const
 
 /** MaterialIcons — 탭바·`+`만 */

@@ -37,7 +37,7 @@ spec: docs/server/deploy.md
 
 ## 승격 후보
 <!-- 공용 파일(다른 작업 소유)을 바꿔야 했던 것. 임시로 자기 폴더에 구현하고 여기에 적는다. -->
-- `server/package.json`: `prisma`를 devDependencies → dependencies로 옮기면 Dockerfile에서 `npm prune --omit=dev`를 해 이미지를 수백 MB 줄일 수 있다(S-01 소유)
+- ✅ 반영됨(2026-12-09, `infra/server-promote`) — `server/package.json`: `prisma`를 devDependencies → dependencies로 옮기면 Dockerfile에서 `npm prune --omit=dev`를 해 이미지를 수백 MB 줄일 수 있다(S-01 소유)
 
 ## 진행 기록
 <!-- 세션마다 아래에 추가: ### YYYY-MM-DD · 한 일 / 공개 API / 주의점 / 사용자가 볼 것 -->

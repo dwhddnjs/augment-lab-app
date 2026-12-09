@@ -14,13 +14,6 @@ import { errorText, L } from './strings.ts'
 const ICON = 'var(--text-primary)'
 const DANGER = 'var(--status-danger)' // 데이터 관리의 초기화 행과 같은 색
 
-/** 로그아웃 기호(Material "logout") — 아이콘 표에 없어서 직접. 21 칸 */
-const LogoutGlyph = (
-  <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">
-    <path fill="currentColor" d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
-  </svg>
-)
-
 /** 구글 로그인에서 돌아오면 주소의 #ticket을 바로 지우고 세션으로 바꾼다 */
 function useGoogleReturn(t: ReturnType<typeof L.t>) {
   useEffect(() => {
@@ -89,7 +82,7 @@ export function AccountSection() {
       {account.status === 'signedIn' ? (
         <SettingsSection header={t('account')}>
           <SettingsRow label={account.user.email} icon={{ kind: 'sf', name: 'envelope' }} iconColor={ICON} />
-          <SettingsRow label={t('signOut')} icon={LogoutGlyph} iconColor={ICON} onClick={() => void signOut()} />
+          <SettingsRow label={t('signOut')} icon={{ kind: 'mci', name: 'logout' }} iconColor={ICON} onClick={() => void signOut()} />
           <SettingsRow label={t('deleteAccount')} icon={{ kind: 'sf', name: 'trash' }} iconColor={DANGER} labelColor={DANGER} onClick={() => setConfirmDelete(true)} />
         </SettingsSection>
       ) : (

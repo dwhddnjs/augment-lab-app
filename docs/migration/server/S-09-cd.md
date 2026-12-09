@@ -32,9 +32,9 @@ main에 머지되면 사람 손 없이 배포된다. 웹 배포가 곧 게임 �
 
 ## 승격 후보
 <!-- 공용 파일(다른 작업 소유)을 바꿔야 했던 것. 임시로 자기 폴더에 구현하고 여기에 적는다. -->
-- `docs/migration/web/README.md` §배포(W-52 기록 포함): "수동 `npm run deploy` 금지 — main 머지 → `deploy-web.yml`로만. 급하면 Actions 탭 Run workflow"
-- `docs/server/setup-accounts.md` §6: `production` 환경에 Secret `DEPLOY_KNOWN_HOSTS`(`ssh-keyscan -t ed25519 <호스트>` 결과)와 Variable `API_URL`(`https://<이름>.duckdns.org`) 추가. `DEPLOY_HOST`는 `호스트` 또는 `사용자@호스트`(없으면 `ubuntu@`)
-- `deploy/deploy.sh`(S-07): VM의 `deploy/` 파일(compose·Caddyfile)은 CD가 갱신하지 않는다 — 이미지 태그만 바꾼다. `deploy/**` 변경을 VM에 반영하려면 deploy.sh 앞에 `git -C .. pull --ff-only`를 넣거나 런북에 "deploy/ 바뀌면 VM에서 git pull" 한 줄
+- ✅ 반영됨(2026-12-09, `infra/server-promote`) — `docs/migration/web/README.md` §배포(W-52 기록 포함): "수동 `npm run deploy` 금지 — main 머지 → `deploy-web.yml`로만. 급하면 Actions 탭 Run workflow"
+- ✅ 반영됨(2026-12-09, `infra/server-promote`) — `docs/server/setup-accounts.md` §6: `production` 환경에 Secret `DEPLOY_KNOWN_HOSTS`(`ssh-keyscan -t ed25519 <호스트>` 결과)와 Variable `API_URL`(`https://<이름>.duckdns.org`) 추가. `DEPLOY_HOST`는 `호스트` 또는 `사용자@호스트`(없으면 `ubuntu@`)
+- ✅ 반영됨(2026-12-09, `infra/server-promote`) — `deploy/deploy.sh`(S-07): VM의 `deploy/` 파일(compose·Caddyfile)은 CD가 갱신하지 않는다 — 이미지 태그만 바꾼다. `deploy/**` 변경을 VM에 반영하려면 deploy.sh 앞에 `git -C .. pull --ff-only`를 넣거나 런북에 "deploy/ 바뀌면 VM에서 git pull" 한 줄
 
 ## 진행 기록
 <!-- 세션마다 아래에 추가: ### YYYY-MM-DD · 한 일 / 공개 API / 주의점 / 사용자가 볼 것 -->

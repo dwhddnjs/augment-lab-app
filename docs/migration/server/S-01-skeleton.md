@@ -45,8 +45,8 @@ stubs: server/src/account/ (→ S-02), server/src/email/ (→ S-03), server/src/
 
 ## 승격 후보
 <!-- 공용 파일(다른 작업 소유)을 바꿔야 했던 것. 임시로 자기 폴더에 구현하고 여기에 적는다. -->
-- `docs/migration/spec/api.md` §0 오류 표에 **503 `not_configured`** 한 줄(메일·구글·애플 키가 서버에 없을 때 그 기능만. S-03·04·05가 쓴다). `/v1` 필드 추가라 클라이언트 영향 없음
-- `docs/migration/server/README.md` 명령 주석의 `server/aliases.ts` → `server/aliases.mts`, "Docker가 없으면 `PG_ADMIN_URL`" 한 줄
+- ✅ 반영됨(2026-12-09, `infra/server-promote`) — `docs/migration/spec/api.md` §0 오류 표에 **503 `not_configured`** 한 줄(메일·구글·애플 키가 서버에 없을 때 그 기능만. S-03·04·05가 쓴다). `/v1` 필드 추가라 클라이언트 영향 없음
+- ✅ 반영됨(2026-12-09, `infra/server-promote`) — `docs/migration/server/README.md` 명령 주석의 `server/aliases.ts` → `server/aliases.mts`, "Docker가 없으면 `PG_ADMIN_URL`" 한 줄
 
 ## 진행 기록
 <!-- 세션마다 아래에 추가: ### YYYY-MM-DD · 한 일 / 공개 API / 주의점 / 사용자가 볼 것 -->

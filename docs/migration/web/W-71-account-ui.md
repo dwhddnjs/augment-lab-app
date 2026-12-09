@@ -35,8 +35,8 @@ app: I-71, A-71
 
 ## 승격 후보
 <!-- 공용 파일(다른 작업 소유)을 바꿔야 했던 것. 임시로 자기 폴더에 구현하고 여기에 적는다. -->
-- `design/Icon.tsx`: 로그아웃 기호(`rectangle.portrait.and.arrow.right` → MCI `logout`)가 표에 없어 `AccountSection`에 SVG로 직접 그렸다
-- Google 로고(브랜드 색) — 색 리터럴 검사 때문에 `design/` 쪽에 두어야 한다
+- ✅ 반영됨(2026-12-09, `infra/server-promote`) — `design/Icon.tsx`: 로그아웃 기호(`rectangle.portrait.and.arrow.right` → MCI `logout`)가 표에 없어 `AccountSection`에 SVG로 직접 그렸다
+- (보류 — 앱에도 없는 에셋이라 만들지 않음) Google 로고(브랜드 색) — 색 리터럴 검사 때문에 `design/` 쪽에 두어야 한다
 
 ## 진행 기록
 <!-- 세션마다 아래에 추가: ### YYYY-MM-DD · 한 일 / 공개 API / 주의점 / 사용자가 볼 것 -->

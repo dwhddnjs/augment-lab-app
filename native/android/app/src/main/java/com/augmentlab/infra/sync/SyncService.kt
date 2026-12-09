@@ -1,6 +1,7 @@
 package com.augmentlab.infra.sync
 
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
 import com.augmentlab.core.settings.KeyValueStore
 import com.augmentlab.core.storage.BuildStore
 import com.augmentlab.core.storage.SavedBuild
@@ -144,3 +145,6 @@ class SyncService(
         const val MAX_ROUNDS = 20
     }
 }
+
+/** 화면이 로그아웃 직전 `flush()`를 부르려고(spec/auth.md §6). MainActivity가 넣는다 */
+val LocalSyncService = staticCompositionLocalOf<SyncService> { error("MainActivity가 넣는다") }

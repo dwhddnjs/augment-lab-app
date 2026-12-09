@@ -197,7 +197,7 @@ npm --prefix web run deploy -- --branch main                               # bui
 
 ### 3. 이후 업데이트
 
-`dev` → `main` 머지 후 `main`에서 `npm --prefix web run deploy -- --branch main`. 데이터 패치(`data/` 갱신)도 웹은 다시 배포해야 반영된다. 되돌리기는 Cloudflare 대시보드 → Pages → augmentlab → Deployments에서 이전 배포 "Rollback".
+`dev` → `main` 머지 → `.github/workflows/deploy-web.yml`이 빌드·업로드한다(S-09). **손으로 `npm run deploy` 하지 않는다** — 급하면 Actions 탭 → deploy-web → Run workflow. 데이터 패치(`data/` 갱신)도 main에 들어가면 같은 길로 다시 배포되고, 그때 앱이 받는 `/data/v1/` 발행본도 바뀐다. 되돌리기는 Cloudflare 대시보드 → Pages → augmentlab → Deployments에서 이전 배포 "Rollback".
 
 ### 4. 검색 등록 — Google만
 

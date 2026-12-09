@@ -50,8 +50,8 @@ npm --prefix web run e2e         # Playwright — build 뒤, wrangler pages dev(
 
 npm --prefix server ci           # 서버 의존성(처음 한 번). 새 npm 패키지는 S-01에서만 추가
 npm --prefix server run db:up    # 개발 Postgres(docker compose 프로젝트 aal-dev, 워크트리마다 DB만 따로)
-npm --prefix server run start:dev   # API 개발 서버 — 포트는 워크트리마다 다름(server/aliases.ts)
-npm --prefix server test         # 단위(DB 없이) + 통합(실제 Postgres)
+npm --prefix server run start:dev   # API 개발 서버 — 포트는 워크트리마다 다름(server/aliases.mts)
+npm --prefix server test         # 단위(DB 없이) + 통합(실제 Postgres). Docker가 없으면 PG_ADMIN_URL=<npx prisma dev 주소>
 
 node scripts/fetch-data/fetch-ddragon.ts    # 패치 데이터 갱신 — data/*.json·검수 페이지를 고친다(Node 22.18+, 설치할 패키지 없음)
 node scripts/fetch-data/fetch-tierlist.ts   # 칼바람 티어리스트 갱신
@@ -147,4 +147,5 @@ deploy/        # compose.prod.yml·Caddyfile·배포·백업 스크립트·런�
 
 - 서버가 하는 일은 **사람마다 다른 데이터**(계정·빌드)뿐이다. 게임 데이터·이미지는 CDN(웹 배포 `/data/v1/`, DDragon·CDragon)이 준다.
 - 계약(엔드포인트·오류 형식·동기화 규칙)은 `docs/migration/spec/`이 정답지다. 세 클라이언트가 같은 `sync-cases.json`으로 테스트한다.
+- **배포는 main 머지로만**: 웹 `deploy-web.yml`(게임 데이터 `/data/v1/` 발행 포함), 서버 `deploy-server.yml`(이미지 → VM `deploy.sh`). 손으로 `npm run deploy` 하지 않는다. `deploy/`가 바뀌면 VM에서 `git pull`(런북 `deploy/README.md`).
 - 비밀값은 `server/.env`·VM의 `deploy/.env`에만(git 무시). 로그에 이메일·코드·토큰을 찍지 않는다(공개 저장소).
