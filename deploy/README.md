@@ -80,7 +80,8 @@ df -h / && docker system df                                                     
 set -a; . ./.env; set +a
 docker run --rm -v /tmp:/b -e AWS_ACCESS_KEY_ID="$BACKUP_S3_KEY_ID" -e AWS_SECRET_ACCESS_KEY="$BACKUP_S3_SECRET" -e AWS_DEFAULT_REGION="$BACKUP_S3_REGION" \
   amazon/aws-cli s3 cp "s3://$BACKUP_BUCKET/weekly/" /b/ --recursive --endpoint-url "$BACKUP_S3_ENDPOINT"
-# 맥에서: scp ubuntu@<VM>:/tmp/augmentlab-*.dump.gpg ~/Backups/
+# 맥에서 — 지난달 사본을 지우고 받는다(개인정보처리방침: 맥 사본은 다음 달 사본으로 바꿀 때 삭제, 최대 약 2개월)
+# rm -f ~/Backups/augmentlab-*.dump.gpg && scp ubuntu@<VM>:/tmp/augmentlab-*.dump.gpg ~/Backups/ && ssh ubuntu@<VM> 'rm -f /tmp/augmentlab-*.dump.gpg'
 ```
 
 ## 5. 복원 (리허설은 처음 한 번 꼭)
