@@ -57,8 +57,8 @@ Claude가 대신할 수 없는 가입·결제 수단·콘솔 설정이다. 해�
 
 ## 7. 개인정보·스토어
 1. 개인정보처리방침에 추가: 수집 항목(이메일, 로그인 수단 식별자, 빌드 데이터), 목적(로그인·기기 간 동기화), 보관(탈퇴 즉시 삭제, 백업은 최대 4주 뒤 사라짐), 삭제 방법(앱·웹 마이페이지 "계정 삭제").
-2. App Store Connect → 앱 개인정보: 이메일 주소·사용자 ID — 앱 기능, 사용자와 연결됨, 추적 아님.
-3. Play Console → 데이터 보안: 같은 내용 + **계정 삭제 URL**(웹 마이페이지).
+2. App Store Connect → 앱 개인정보: `native/ios/RELEASE.md` §7 표 그대로(이메일·사용자 ID·빌드 추가).
+3. Play Console → 데이터 보안: `native/android/RELEASE.md` §7 표 그대로 + **계정 삭제 URL** `https://augmentlab.pages.dev/mypage`.
 
 ## 8. 앱 출시
 로그인·동기화·원격 데이터가 들어간 버전을 한 번 출시한다(iOS·Android RELEASE.md). **그 뒤 패치부터는 출시 없이** 데이터가 갱신된다.

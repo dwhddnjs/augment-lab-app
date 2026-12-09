@@ -22,7 +22,7 @@ spec: docs/server/setup-accounts.md, docs/server/deploy.md
 - [ ] 첫 데이터 PR — 밀린 패치(16.16.1 → 최신) 반영, 스냅샷 테스트·증강 설명 손보기, 검수 페이지(`augment-check`) → main 머지 → 발행 확인(`manifest.json`) — dev까지 반영(16.24.1), main 머지·발행 확인 남음
 - [ ] 다음 해 패치 일정이 나왔으면 `patch-schedule.json`에 추가
 - [x] 승격 후보 모아 반영(각 작업 파일의 승격 후보 절), 웹 README §배포 "수동 배포 금지", CLAUDE.md 갱신
-- [ ] 개인정보처리방침(이메일 수집·계정 삭제·보관 기간) — 개정안 PR #311(gh-pages, 시행일 채워 출시 7일 전 머지), App Store 개인정보·Play 데이터 보안(사용자), 계정 삭제 웹 경로 URL = `https://augmentlab.pages.dev/mypage`(en `/en/mypage`)
+- [ ] 개인정보처리방침(이메일 수집·계정 삭제·보관 기간) — 개정안 PR #311(gh-pages, 시행일 채워 출시 7일 전 머지), App Store 개인정보·Play 데이터 보안(사용자 — 답안은 iOS·Android `RELEASE.md` §7), 계정 삭제 웹 경로 URL = `https://augmentlab.pages.dev/mypage`(en `/en/mypage`)
 - [ ] 앱 버전 올려 출시(iOS·Android RELEASE.md)
 
 ## 완료 기준
@@ -58,3 +58,8 @@ spec: docs/server/setup-accounts.md, docs/server/deploy.md
 - 확인: 웹 vitest 350·`run build`(check-dist 838장, data-release 15개 patch 26.24), iOS test 115·build, Android test·build.
 - 주의: 이 데이터는 main 머지 → `deploy-web.yml`이 돌아야 `/data/v1/`로 발행된다(지금 Secrets 없음). 원격 데이터는 **이 코드가 들어간 앱**만 받는다 — `ITEM_ID_ALIASES`는 코드라서 옛 앱이 원격 데이터만 받으면 옛 빌드의 폭풍갈퀴가 빈칸.
 
+
+### 2026-12-09 · 스토어 개인정보 답안
+- iOS `PrivacyInfo.xcprivacy`에 기타 사용자 콘텐츠(동기화 빌드, 연결됨·앱 기능) 추가 — 이메일·사용자 ID는 I-70에서 이미 있음.
+- 콘솔에 그대로 옮길 표: iOS `RELEASE.md` §7(앱 개인정보 라벨), Android `RELEASE.md` §7(데이터 보안 — "계정·로그인 없음"이던 표를 이메일·사용자 ID·빌드·계정 삭제 URL로 고침). setup-accounts §7은 두 표를 가리킨다.
+- 분석(PostHog·Sentry)은 계정 ID를 받지 않아 "사용자와 연결 안 됨" 그대로.
