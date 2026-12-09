@@ -45,7 +45,9 @@ public final class BuildStore {
     /// 최신순. nil = 아직 디스크에서 읽기 전.
     public private(set) var builds: [SavedBuild]?
     /// 디스크를 못 읽어 빈 목록으로 폴백한 상태(깨진 JSON은 아니다 — 그건 다음 저장이 덮어쓴다)
-    @ObservationIgnored private(set) var readFailed = false
+    @ObservationIgnored public private(set) var readFailed = false
+    /// 원문이 있는데 JSON 배열이 아니다(깨진 JSON). "[]"는 아니다 — 동기화가 "전부 지움"으로 읽지 않게(sync.md §3.1)
+    @ObservationIgnored public private(set) var corrupt = false
     @ObservationIgnored private let store: KeyValueStore
     @ObservationIgnored private let now: () -> Date
 
@@ -60,11 +62,14 @@ public final class BuildStore {
         if let builds { return builds }
         let loaded: [SavedBuild]
         do {
-            loaded = Builds.sortedDesc(Builds.parse(try store.get(Self.key)))
+            let raw = try store.get(Self.key)
+            loaded = Builds.sortedDesc(Builds.parse(raw))
             readFailed = false
+            corrupt = raw != nil && JSONValue.parse(raw!)?.array == nil
         } catch {
             loaded = []
             readFailed = true
+            corrupt = false
         }
         builds = loaded
         return loaded
@@ -101,6 +106,18 @@ public final class BuildStore {
     public func remove(id: String) throws {
         let before = try readForWrite()
         try commit(before.filter { $0.id != id }, rollback: before)
+    }
+
+    /// 서버에서 온 빌드를 합친다(sync.md §3.3) — id·createdAt 그대로 넣고(이미 있으면 건너뜀) dels를 뺀 뒤 최신순으로 한 번에 쓴다.
+    /// save와 같은 readForWrite·롤백 경로. 바뀔 게 없으면 쓰지 않는다.
+    public func merge(puts: [SavedBuild], dels: [String]) throws {
+        let before = try readForWrite()
+        let gone = Set(dels)
+        let have = Set(before.map(\.id))
+        let added = puts.filter { !have.contains($0.id) && !gone.contains($0.id) }
+        let kept = before.filter { !gone.contains($0.id) }
+        guard !added.isEmpty || kept.count != before.count else { return }
+        try commit(Builds.sortedDesc(added + kept), rollback: before)
     }
 
     /// 지난 읽기가 실패했으면 다시 읽고, 또 실패하면 던진다.

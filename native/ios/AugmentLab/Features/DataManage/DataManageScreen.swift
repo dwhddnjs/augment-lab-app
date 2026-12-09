@@ -25,6 +25,8 @@ private let L = L10n(
         "backupFailBody": "잠시 후 다시 시도해 주세요.",
         "resetConfirmTitle": "모든 데이터를 삭제할까요?",
         "resetConfirmBody": "저장된 빌드와 테마·언어 설정이 모두 지워집니다. 되돌릴 수 없어요.",
+        // 로그인 중이면 복원·초기화로 사라진 빌드가 계정의 다른 기기에서도 지워진다(spec sync.md §5)
+        "accountNote": "계정의 모든 기기에 적용됩니다.",
         "resetOk": "삭제",
         "resetDone": "삭제했습니다",
         "cancel": "취소",
@@ -52,6 +54,7 @@ private let L = L10n(
         "backupFailBody": "Please try again in a moment.",
         "resetConfirmTitle": "Erase all data?",
         "resetConfirmBody": "Saved builds and theme/language settings will be deleted. This can't be undone.",
+        "accountNote": "This applies to every device on your account.",
         "resetOk": "Erase",
         "resetDone": "Erased",
         "cancel": "Cancel",
@@ -63,6 +66,7 @@ private let L = L10n(
 struct DataManageScreen: View {
     @Environment(AppSettings.self) private var settings
     @Environment(BuildStore.self) private var builds
+    @Environment(AccountStore.self) private var account
     @Environment(\.palette) private var palette
 
     /// 파일 선택기·공유 시트·복원 확인이 떠 있는 동안 다른 행을 막는다. RN과 달리 복원은 적용이 끝날 때까지 막는다.
@@ -79,6 +83,11 @@ struct DataManageScreen: View {
     /// 루트와 같은 위치를 가리킨다(빌드 = 앱 지원 폴더 파일, 설정 = UserDefaults).
     private var storage: BackupStorage {
         BackupStorage(buildFile: FileKeyValueStore(), settingsStore: UserDefaultsStore(), builds: builds, settings: settings)
+    }
+
+    /// 로그인 중이면 확인 문구 끝에 "계정의 모든 기기에 적용됩니다"
+    private func withAccount(_ body: String) -> String {
+        if case .signedIn = account.state { "\(body) \(L.t(settings.locale)("accountNote"))" } else { body }
     }
 
     var body: some View {
@@ -139,9 +148,9 @@ struct DataManageScreen: View {
         } message: { d in
             switch d {
             case .restoreConfirm(let file):
-                Text(t("restoreConfirmBody").replacingOccurrences(of: "{n}", with: String(Builds.parse(file.data[BuildStore.key]).count)))
+                Text(withAccount(t("restoreConfirmBody").replacingOccurrences(of: "{n}", with: String(Builds.parse(file.data[BuildStore.key]).count))))
             case .resetConfirm:
-                Text(t("resetConfirmBody"))
+                Text(withAccount(t("resetConfirmBody")))
             case .message(_, let body):
                 if let body { Text(body) }
             }
