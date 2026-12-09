@@ -35,8 +35,9 @@
   npm --prefix server run test:unit   # DB 없이
   npm --prefix server run test:int    # 워크트리 전용 DB aal_<slot>_test 를 만들고 마이그레이션 후 실행
   npm --prefix server test            # 둘 다
-  npm --prefix server run start:dev   # 포트는 워크트리마다 다름(server/aliases.ts, 출력에 주소)
+  npm --prefix server run start:dev   # 포트는 워크트리마다 다름(server/aliases.mts, 출력에 주소)
   ```
+  Docker가 없으면 `db:up` 대신 다른 Postgres 주소를 `PG_ADMIN_URL`로 넘긴다(예: `npx prisma dev`가 준 주소).
 - Postgres 컨테이너는 모든 워크트리가 같이 쓴다. **DB 이름만 워크트리별**(`aal_<slot>`·`aal_<slot>_test`). `docker compose down -v`처럼 공용 볼륨을 지우는 명령은 쓰지 않는다.
 - 비밀값은 `server/.env`(git 무시)에만. 테스트는 비밀값 없이 돈다(가짜 키·테스트 메일함).
 - 로그에 이메일·코드·토큰을 찍지 않는다(공개 저장소의 CI 로그도 공개다).

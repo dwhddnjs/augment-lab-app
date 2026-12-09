@@ -55,6 +55,7 @@ import com.augmentlab.BuildConfig
 import com.augmentlab.infra.account.AccountStore
 import com.augmentlab.infra.account.ApiError
 import com.augmentlab.infra.account.Session
+import com.augmentlab.infra.analytics.analyticsPrivate
 import com.augmentlab.infra.settings.LocalAppSettings
 import com.augmentlab.infra.settings.t
 import com.augmentlab.ui.design.Glyph
@@ -171,7 +172,7 @@ internal fun LoginSheet(account: AccountStore, pending: PendingVerifier, onSigne
         contentWindowInsets = { WindowInsets(0) },
     ) {
         Column(
-            Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(Spacing.four),
+            Modifier.fillMaxWidth().analyticsPrivate().navigationBarsPadding().imePadding().padding(Spacing.four),
             verticalArrangement = Arrangement.spacedBy(Spacing.three),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {

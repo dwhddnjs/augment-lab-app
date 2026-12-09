@@ -21,6 +21,7 @@ import com.augmentlab.infra.analytics.Analytics
 import com.augmentlab.infra.data.DataUpdater
 import com.augmentlab.infra.settings.ProvideAppSettings
 import com.augmentlab.infra.settings.SharedPreferencesStore
+import com.augmentlab.infra.sync.LocalSyncService
 import com.augmentlab.infra.sync.SyncService
 
 /**
@@ -59,7 +60,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             // 데이터(챔피언·증강·아이템 이름)는 로케일을 따라 다시 읽는다
             LaunchedEffect(settings.locale) { gameData.setLocale(settings.locale) }
-            CompositionLocalProvider(LocalAccountStore provides account) {
+            CompositionLocalProvider(LocalAccountStore provides account, LocalSyncService provides sync) {
                 ProvideAppSettings(settings) { AppRoot(router) }
             }
         }

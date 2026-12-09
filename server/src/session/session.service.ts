@@ -24,6 +24,9 @@ export class SessionService {
     const token = newToken()
     const now = this.clock.now()
     const expiresAt = new Date(now.getTime() + SESSION_TTL_MS)
+    // 다시 안 쓰여 남은 만료 세션 정리(개인정보처리방침: 마지막 사용 후 90일)
+    // ponytail: 로그인 때만 치운다 — 로그인이 뜸하면 그만큼 늦게. 정확한 기한이 필요하면 하루 한 번 크론
+    await this.db.session.deleteMany({ where: { expiresAt: { lt: now } } })
     const s = await this.db.session.create({
       data: { userId, platform: PLATFORMS[platform], tokenHash: hashToken(token, this.cfg.sessionPepper), lastUsedAt: now, expiresAt },
       select: { user: { select: { id: true, email: true } } },

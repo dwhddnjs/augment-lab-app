@@ -56,6 +56,13 @@ describe('이메일 코드', () => {
     expect(await t.db.emailCode.count()).toBe(0)
   })
 
+  it('만료된 남의 코드는 다음 발송 때 지워진다(가입 안 한 이메일을 남기지 않는다)', async () => {
+    await start('stale@example.com').expect(204)
+    t.clock.advance(10 * MIN + 1)
+    await start('fresh@example.com').expect(204)
+    expect((await t.db.emailCode.findMany({ select: { email: true } })).map((r) => r.email)).toEqual(['fresh@example.com'])
+  })
+
   it('4번 틀려도 맞히면 통과, 5번 틀리면 코드가 지워진다', async () => {
     await start('e@example.com').expect(204)
     const e = await mailbox('e@example.com')

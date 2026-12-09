@@ -123,4 +123,11 @@ describe('계정', () => {
       await t.http().delete('/v1/me').expect(401)
     })
   })
+
+  it('만료 세션은 다음 로그인 때 지워진다', async () => {
+    await signIn(t, 'old@example.com')
+    t.clock.advance(90 * 24 * 3_600_000 + 1)
+    await signIn(t, 'new@example.com')
+    expect(await t.db.session.count()).toBe(1)
+  })
 })

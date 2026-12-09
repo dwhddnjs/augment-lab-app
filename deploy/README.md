@@ -49,6 +49,7 @@ command="/home/ubuntu/augment-lab-app/deploy/deploy.sh",no-port-forwarding,no-X1
 ## 2. 배포·되돌리기
 
 - 보통은 자동(CD: main 머지 → 이미지 → `deploy.sh <sha>`).
+- **CD는 이미지 태그만 바꾼다** — `deploy/`의 compose·Caddyfile이 바뀐 커밋이 main에 들어가면 VM에서 `git -C ~/augment-lab-app pull --ff-only` 뒤 `API_TAG=$(cat .deployed-tag) docker compose -f compose.prod.yml up -d`.
 - 손으로: `./deploy.sh <sha>`. 되돌리기도 같다: `./deploy.sh <이전 sha>` — 지금 태그는 `cat .deployed-tag`.
 - **마이그레이션은 되돌리지 않는다.** 그래서 스키마 변경은 이전 이미지도 돌 수 있게 **추가만**(열·표 추가) 한다. 지우기는 그 코드가 다 빠진 다음 배포에서.
 - 서버 재부팅 뒤엔 컨테이너가 스스로 다시 뜬다(`restart: unless-stopped`). 손으로 띄울 땐 `API_TAG=$(cat .deployed-tag) docker compose -f compose.prod.yml up -d`.

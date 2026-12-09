@@ -27,6 +27,7 @@ struct AccountSection: View {
                 }
             case .signedIn(let user):
                 SettingsRow(user.email, description: t("loginEmail"), icon: "person.crop.circle.fill", iconColor: icon, rowBackground: row)
+                    .analyticsPrivate()
                 SettingsRow(t("signOut"), icon: "rectangle.portrait.and.arrow.right", iconColor: icon, rowBackground: row) { signOut() }
                 SettingsRow(t("deleteAccount"), icon: "person.crop.circle.badge.xmark", iconColor: palette.status.danger,
                             labelColor: palette.status.danger, rowBackground: row) {
@@ -35,7 +36,7 @@ struct AccountSection: View {
             }
         }
         .sheet(isPresented: $loginShown) {
-            AccountLoginSheet().providesPalette()
+            AccountLoginSheet().providesPalette().analyticsPrivate()
         }
         .alert(t("deleteTitle"), isPresented: $confirmDelete) {
             Button(t("cancel"), role: .cancel) {}
