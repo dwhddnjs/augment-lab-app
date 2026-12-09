@@ -1,0 +1,68 @@
+# 계정·동기화 e2e(S-11) — compose로 실제 서버(+빈 Postgres)를 띄우고, API 주소를 넣은 웹 빌드를 Playwright로 굴린다
+name: e2e
+
+on:
+  pull_request:
+    paths:
+      - 'server/**'
+      - 'web/**'
+      - 'deploy/compose.e2e.yml'
+      - '.github/workflows/e2e.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  account:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+      E2E_API_PORT: '4300'
+      E2E_API_URL: http://localhost:4300
+      E2E_WEB_PORT: '8800'
+      E2E_WEB_ORIGIN: http://localhost:8800
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 서버 띄우기(마이그레이션 포함)
+        run: docker compose -f deploy/compose.e2e.yml up -d --build --wait
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - name: Playwright 브라우저 캐시
+        id: pw
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('web/package-lock.json') }}
+      - if: steps.pw.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium webkit
+        working-directory: web
+      - if: steps.pw.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium webkit
+        working-directory: web
+      - run: npx playwright test -c playwright.account.config.ts --retries=1
+        working-directory: web
+      - name: 실패하면 서버 로그
+        if: failure()
+        run: docker compose -f deploy/compose.e2e.yml logs api
+      - name: 실패하면 trace
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: account-e2e-trace
+          path: web/test-results/
+          retention-days: 7
+      - if: always()
+        run: docker compose -f deploy/compose.e2e.yml down -v
