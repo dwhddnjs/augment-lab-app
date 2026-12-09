@@ -1,0 +1,54 @@
+# 웹: 타입 검사 → 테스트 → 빌드 → Playwright e2e. 웹 빌드가 Android 이미지·폰트를 복사하므로 그 폴더도 본다
+name: ci-web
+
+on:
+  pull_request:
+    paths:
+      - 'web/**'
+      - 'data/**'
+      - 'native/android/app/src/main/res/drawable-nodpi/**'
+      - 'native/android/app/src/main/res/font/**'
+      - 'native/android/app/src/main/assets/glyphmaps/**'
+      - '.github/workflows/ci-web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: web
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test -- --testTimeout=30000 # 통계 테스트(20만 회)가 CI 러너에선 5초를 넘긴다
+      - run: npm run build
+      - name: Playwright 브라우저 캐시
+        id: pw
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('web/package-lock.json') }}
+      - if: steps.pw.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium webkit
+      - if: steps.pw.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium webkit
+      - run: npm run e2e -- --retries=1 # 재시도로 통과하면 "flaky"로 보고된다(로그에서 확인)
