@@ -4,6 +4,7 @@ import com.augmentlab.core.data.Augment
 import com.augmentlab.core.headliners.HeadlinerId
 import com.augmentlab.core.storage.BuildHeadliner
 import com.augmentlab.core.storage.GameMode
+import com.augmentlab.infra.account.AuthCallback
 import java.net.URLDecoder
 import kotlinx.serialization.json.Json
 
@@ -86,6 +87,8 @@ sealed interface Route {
     data object ModeSelect : Route
     data class StartDraft(val draft: Draft) : Route
     data class Items(val params: ItemSelectParams) : Route
+    /** 구글 로그인에서 돌아옴 `augmentlab://auth?ticket=…|error=…` — 계정 저장소로 넘긴다(A-71이 교환) */
+    data class Auth(val callback: AuthCallback) : Route
 
     companion object {
         private val json = Json { ignoreUnknownKeys = true }
@@ -120,6 +123,8 @@ sealed interface Route {
                 "tierlist-champion-modal" to 1 -> q["key"]?.takeIf { it.isNotEmpty() }?.let { ShowSheet(Sheet.TierlistChampion(it)) }
                 "aram" to 1 -> StartDraft(Draft.Aram(AramParams(q["championId"].orEmpty(), mode, headliner)))
                 "custom" to 1 -> StartDraft(Draft.Custom(q["championId"].orEmpty()))
+                "auth" to 1 -> AuthCallback(q["ticket"]?.takeIf { it.isNotEmpty() }, q["error"]?.takeIf { it.isNotEmpty() })
+                    .takeIf { it.ticket != null || it.error != null }?.let(::Auth)
                 "aram-items" to 1 -> Items(
                     ItemSelectParams(
                         picked = q["picked"]?.let { runCatching { json.decodeFromString<List<Augment>>(it) }.getOrNull() }.orEmpty(),

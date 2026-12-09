@@ -1,5 +1,6 @@
 package com.augmentlab.feature.mypage
 
+import com.augmentlab.ui.account.AccountSection
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -93,6 +94,7 @@ fun MyPageScreen() {
             .padding(start = Spacing.three, end = Spacing.three, top = LocalHeaderInset.current + IosList.ListTopLarge, bottom = LocalTabBarInset.current + Spacing.three),
         verticalArrangement = Arrangement.spacedBy(IosList.SectionGap),
     ) {
+        AccountSection()
         IosSection(t("general")) {
             PickerRow(
                 Sf("circle.lefthalf.filled"), t("theme"), settings.theme, rowsBelow = 2,

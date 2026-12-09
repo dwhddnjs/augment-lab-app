@@ -12,6 +12,7 @@ import com.augmentlab.core.data.GameDataStore
 import com.augmentlab.core.headliners.HeadlinerId
 import com.augmentlab.core.settings.AppSettings
 import com.augmentlab.core.storage.BuildStore
+import com.augmentlab.infra.account.AuthCallback
 
 /** 탭 스택 한 칸. `key`는 화면 상태 보존용 고유 번호, `animated = false`면 push 전환 없이 나타난다(CloseDraft.openBuild). */
 data class StackEntry(val route: StackRoute, val animated: Boolean, val key: Long)
@@ -36,6 +37,9 @@ class Router(val settings: AppSettings, val gameData: GameDataStore, val builds:
     private var nextKey = 0L
 
     val drafts by lazy { DraftPresenter(this) }
+
+    /** 로그인 딥링크를 받을 곳 — MainActivity가 계정 저장소로 잇는다 */
+    var onAuthCallback: (AuthCallback) -> Unit = {}
 
     fun entries(tab: AppTab): List<StackEntry> = stacks.getValue(tab)
 
@@ -114,6 +118,11 @@ class Router(val settings: AppSettings, val gameData: GameDataStore, val builds:
             Route.ModeSelect -> showModeSelect()
             is Route.StartDraft -> startDraft(route.draft)
             is Route.Items -> pushItems(route.params)
+            // 로그인은 마이페이지에서 시작한다 — 돌아오면 그 탭
+            is Route.Auth -> {
+                selectTab(AppTab.MyPage)
+                onAuthCallback(route.callback)
+            }
         }
     }
 

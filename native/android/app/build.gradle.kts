@@ -21,6 +21,9 @@ android {
         targetSdk = 36
         versionCode = 19 // Play 프로덕션 2.0.0(17) 뒤. 18(2.0.1)은 올렸을 수도 있어 건너뜀. 올릴 때마다 +1
         versionName = "2.0.2" // iOS와 같게
+        // 서버 API 주소(spec/api.md) — S-50에서 실제 DuckDNS 주소. 비어 있으면 로그인·동기화가 not_configured
+        // (남의 서브도메인을 자리표시로 두면 이메일·토큰이 거기로 간다)
+        buildConfigField("String", "API_URL", "\"\"")
     }
 
     signingConfigs {
@@ -39,9 +42,16 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfigs.findByName("upload")?.let { signingConfig = it }
         }
+        // 로컬 서버 확인: ./gradlew assembleDebug -PapiUrl=http://10.0.2.2:<서버 dev 포트> (에뮬레이터에서 맥 = 10.0.2.2, debug만 평문 허용 — src/debug)
+        debug {
+            providers.gradleProperty("apiUrl").orNull?.let { buildConfigField("String", "API_URL", "\"$it\"") }
+        }
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
 }
 
 // 데이터 JSON은 iOS와 공용(저장소 data/) → assets/data/ 로 넣는다(srcDirs는 assets 루트에 깔려서 복사 태스크로).
