@@ -1,0 +1,66 @@
+# 서버 배포. main에 server·deploy가 들어오면 ARM 러너에서 이미지 → GHCR(:<커밋>) → SSH 강제 명령으로 VM의 deploy.sh <커밋>
+# (pull → migrate → api 교체 → /healthz 30초, 실패면 이전 태그로 되돌리고 non-zero). 실패하면 GitHub 기본 메일이 온다.
+name: deploy-server
+
+on:
+  push:
+    branches: [main]
+    paths: ['server/**', 'deploy/**', '.github/workflows/deploy-server.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-server
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/dwhddnjs/augmentlab-server # deploy/compose.prod.yml과 같은 이름
+
+jobs:
+  image:
+    # ponytail: arm64(Oracle VM)만 올린다. 플랜 B(집 PC, amd64)로 옮기면 ubuntu-24.04 러너 잡을 더해 매니페스트를 합친다
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: GHCR 로그인
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: 빌드·push
+        run: |
+          docker build --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t "$IMAGE:$GITHUB_SHA" server
+          docker push "$IMAGE:$GITHUB_SHA"
+
+  deploy:
+    needs: image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - name: SSH 키
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          if [ -n "$KNOWN_HOSTS" ]; then printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts; else echo "::warning::DEPLOY_KNOWN_HOSTS 없음 — 첫 접속 키를 믿는다(ssh-keyscan 결과를 Secret에 넣을 것)"; fi
+      - name: deploy.sh <커밋> (강제 명령이라 보낸 글자 = 태그)
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          dest="$HOST"; [[ "$dest" == *@* ]] || dest="ubuntu@$dest"
+          ssh -i ~/.ssh/deploy -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o BatchMode=yes "$dest" "$GITHUB_SHA"
+      - name: 바깥에서 /healthz
+        if: vars.API_URL != ''
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: curl -fsS --retry 5 --retry-delay 3 --retry-all-errors "$API_URL/healthz"
