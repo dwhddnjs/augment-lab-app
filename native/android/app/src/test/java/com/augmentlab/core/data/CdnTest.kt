@@ -58,4 +58,11 @@ class CdnTest {
         assertEquals("$cd/plugins/rcp-fe-lol-static-assets/global/default/npe-ft-role-icon-marksman.png", Cdn.championClassIconUrl("Marksman"))
         assertNull(Cdn.championClassIconUrl("Foo"))
     }
+
+    @Test fun dataIconUrlGoesFirst() {
+        val path = "/lol-game-data/assets/ASSETS/UX/Cherry/Augments/Icons/E2eOnlyNew_small.png"
+        val before = Cdn.augmentImageUrls(path)
+        Cdn.registerAugmentIcons(listOf(Augment("x", "x", "", Rarity.values().first(), path, iconUrl = "/data/v1/img/e2eonlynew.png")))
+        assertEquals(listOf("https://augmentlab.pages.dev/data/v1/img/e2eonlynew.png") + before, Cdn.augmentImageUrls(path))
+    }
 }

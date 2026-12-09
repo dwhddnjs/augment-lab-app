@@ -58,11 +58,27 @@ object ImagePrefetch {
 class PrewarmService(context: Context, data: GameData, private val store: KeyValueStore) {
     private val context = context.applicationContext
     private val chains = prewarmChains(data)
-    /** ddragon 버전이 바뀌면(에셋 교체) 다시 받도록 버전을 키에 넣는다. */
+    /** 버전별 완료 플래그(옛 규칙) — 지금 버전으로 받아 둔 기록 */
     private val flagKey = "prewarm:done:${data.version.ddragonVersion}"
 
-    /** 완료 플래그가 없다 = 첫 설치. 읽기 실패는 "아직 안 받음"으로(RN과 같음). 동기로 읽어 첫 프레임부터 정해진다. */
-    val isFirstRun = runCatching { store.get(flagKey) }.getOrNull() == null
+    /**
+     * 완료 플래그가 둘 다 없다 = 정말 첫 설치(spec data-release.md §3). 원격 데이터로 ddragon 버전이 올라도 설치 화면이
+     * 다시 뜨지 않는다 — 바뀐 이미지는 DataUpdater가 미리 받았고, 놓친 건 [topUp]이 뒤에서 채운다.
+     * 읽기 실패는 "아직 안 받음"으로(RN과 같음). 동기로 읽어 첫 프레임부터 정해진다.
+     */
+    val isFirstRun = flag(DONE_KEY) == null && flag(flagKey) == null
+
+    init {
+        // 기존 사용자(버전 플래그만 있음)는 버전 없는 플래그도 써 둔다
+        if (!isFirstRun && flag(DONE_KEY) == null) markDone()
+    }
+
+    private fun flag(key: String) = runCatching { store.get(key) }.getOrNull()
+
+    private fun markDone() {
+        runCatching { store.set(DONE_KEY, "1") }
+        runCatching { store.set(flagKey, "1") }
+    }
 
     /** 0~1. 실패·시간 초과도 끝난 것으로 센다 → 오프라인이어도 100%에 닿아 앱이 잠기지 않는다. */
     var progress by mutableFloatStateOf(0f)
@@ -85,7 +101,7 @@ class PrewarmService(context: Context, data: GameData, private val store: KeyVal
             var done = 0
             fetchAll(chains) { progress = ++done / chains.size.toFloat() }
             progress = 1f
-            runCatching { store.set(flagKey, "1") }
+            markDone()
         }
     }
 
@@ -95,24 +111,39 @@ class PrewarmService(context: Context, data: GameData, private val store: KeyVal
         job = scope.launch {
             val missing = withContext(Dispatchers.IO) { chains.filterNot { ImagePrefetch.isCached(context, it) } }
             fetchAll(missing)
+            markDone()
         }
     }
 
-    /** 작업자 [CONCURRENCY]개로 받는다. 체인 하나가 끝날 때마다(성공·실패 무관) [onEach]. */
-    private suspend fun fetchAll(list: List<List<String>>, onEach: () -> Unit = {}) = coroutineScope {
-        var next = 0
-        repeat(minOf(CONCURRENCY, list.size)) {
-            launch {
-                while (next < list.size) {
-                    ImagePrefetch.prefetch(context, list[next++])
-                    onEach()
-                }
-            }
-        }
-    }
+    private suspend fun fetchAll(list: List<List<String>>, onEach: () -> Unit = {}) = fetchChains(context, list, CONCURRENCY, onEach)
 
     companion object {
         const val CONCURRENCY = 12
+        /** 버전 없는 완료 플래그 — 첫 설치 프리웜·보충이 끝날 때 쓴다 */
+        const val DONE_KEY = "prewarm:done"
+
+        /**
+         * 새로 받은 데이터 릴리스의 이미지 중 캐시에 없는 것만 조용히 받는다(spec data-release.md §2.3-4). 동시 4개,
+         * 실패는 무시(다음 [topUp]이 채운다). 다음 실행에 새 데이터로 바뀌어도 아이콘이 비어 보이지 않게.
+         */
+        suspend fun prepare(context: Context, data: GameData) {
+            val app = context.applicationContext
+            val missing = withContext(Dispatchers.IO) { prewarmChains(data).filterNot { ImagePrefetch.isCached(app, it) } }
+            withContext(Dispatchers.Main) { fetchChains(app, missing, 4) }
+        }
+    }
+}
+
+/** 작업자 [concurrency]개로 받는다. 체인 하나가 끝날 때마다(성공·실패 무관) [onEach]. 메인 스레드에서 — 카운터에 잠금이 없다 */
+private suspend fun fetchChains(context: Context, list: List<List<String>>, concurrency: Int, onEach: () -> Unit = {}) = coroutineScope {
+    var next = 0
+    repeat(minOf(concurrency, list.size)) {
+        launch {
+            while (next < list.size) {
+                ImagePrefetch.prefetch(context, list[next++])
+                onEach()
+            }
+        }
     }
 }
 

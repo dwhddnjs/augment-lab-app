@@ -29,6 +29,7 @@ class PrewarmChainsTest {
                 .map { "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/npe-ft-role-icon-$it.png" } +
             data.itemPool.map { data.cdn.itemImageUrl(it.imageKey) }
         assertEquals(tail, chains.takeLast(tail.size).map { it.single() })
-        assertTrue(chains.dropLast(tail.size).all { it.size == 3 }) // 증강: large → base → small
+        // 증강: (데이터 iconUrl →) large → base → small
+        assertTrue(chains.dropLast(tail.size).all { it.size == 3 || it.size == 4 && it[0].startsWith("https://augmentlab.pages.dev/") })
     }
 }

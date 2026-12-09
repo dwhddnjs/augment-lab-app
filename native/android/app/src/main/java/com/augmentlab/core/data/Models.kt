@@ -35,6 +35,8 @@ data class Augment(
     val modes: List<String> = emptyList(),
     /** 전환 증강으로 얻었다. 드래프트 결과에만 붙고 데이터 JSON에는 없다. */
     val transmuted: Boolean = false,
+    /** 원본 CDN에 없는 컬러 아이콘(우리 발행 `/data/v1/img/…`, spec data-release.md §1). 있으면 이미지 체인 맨 앞 */
+    val iconUrl: String? = null,
 )
 
 @Serializable
