@@ -56,7 +56,7 @@ I-70과 같은 바닥과 연결 지점. 이후 A-71·72·73은 셸을 건드리�
 - `MyPageScreen` 맨 위에 `AccountSection()` 한 줄
 - `build.gradle.kts`: `buildConfig = true`, `API_URL` 기본 **빈 문자열**(자리표시로 남의 DuckDNS 이름을 두면 이메일·토큰이 거기로 간다 → S-50에서 실제 주소). debug만 `-PapiUrl=`이 있으면 그 값
 - `src/debug/`: `networkSecurityConfig` — `10.0.2.2`·`localhost`만 평문 허용(debug 빌드에만 합쳐진다)
-- 테스트 11개(`infra/account`): 오류 해석·Session 직렬화(모르는 필드 무시, 세 키만)·저장/복원/깨진 값·Bearer/JSON/204·네트워크/주소 없음/실패 응답·로그아웃(서버 실패에도, 빌드 남김)·로컬 로그아웃·탈퇴 실패/성공·401 expired + 요청 도중 계정이 바뀐 경우·콜백 받기/소비·딥링크 파싱·Router가 마이페이지로 가서 콜백. `RouteTest`는 owns 밖이라 딥링크 테스트를 `infra/account/AuthRouteTest.kt`에 뒀다
+- 테스트 12개(`infra/account`): 오류 해석·Session 직렬화(모르는 필드 무시, 세 키만)·저장/복원/깨진 값·Bearer/JSON/204·네트워크/주소 없음/실패 응답·로그아웃(서버 실패에도, 빌드 남김)·로컬 로그아웃·탈퇴 실패/성공·401 expired + 요청 도중 계정이 바뀐 경우·콜백 받기/소비·딥링크 파싱·Router가 마이페이지로 가서 콜백. `RouteTest`는 owns 밖이라 딥링크 테스트를 `infra/account/AuthRouteTest.kt`에 뒀다
 
 **확인**
 - `make build`·`make test`(실패 0)·`./gradlew :app:assembleRelease`(R8) 통과. 에뮬레이터는 띄우지 않았다(사용자가 본다)
