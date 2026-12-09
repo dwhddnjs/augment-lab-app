@@ -9,6 +9,18 @@
 /fonts/*
   Cache-Control: public, max-age=604800
 
+# 앱용 게임 데이터(spec data-release.md §1). 해시 파일은 영원히, 매니페스트는 매번 재검증, 원본 CDN에 없는 증강 아이콘은 1주.
+# 겹치는 규칙은 값이 합쳐지므로 manifest는 앞 규칙의 Cache-Control을 떼고(!) 다시 단다.
+/data/v1/*
+  Access-Control-Allow-Origin: *
+/data/v1/*.json
+  Cache-Control: public, max-age=31536000, immutable
+/data/v1/manifest.json
+  ! Cache-Control
+  Cache-Control: no-cache
+/data/v1/img/*
+  Cache-Control: public, max-age=604800
+
 /og/*
   Cache-Control: public, max-age=86400
 

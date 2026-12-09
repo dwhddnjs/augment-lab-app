@@ -11,6 +11,7 @@ import {
   championSquareUrl,
   itemImageUrl,
   localAugmentIcon,
+  registerAugmentIconUrls,
   spellImageUrl,
 } from './cdn.ts'
 
@@ -30,6 +31,13 @@ describe('증강 아이콘', () => {
     expect(augmentImageUrls(path)).toEqual([])
     expect(localAugmentIcon('/x/ADAPt_small.png')).toBeUndefined()
     expect(localAugmentIcon('/x/Bees.png')).toBeUndefined()
+  })
+  it('iconUrl이 있으면 체인 맨 앞, 없는 증강은 그대로', () => {
+    const path = '/lol-game-data/assets/ASSETS/UX/Cherry/Augments/Icons/NewOne_small.png'
+    const before = augmentImageUrls(path)
+    registerAugmentIconUrls([{ iconPath: path, iconUrl: 'https://augmentlab.pages.dev/data/v1/img/newone.png' }])
+    expect(augmentImageUrls(path)).toEqual(['https://augmentlab.pages.dev/data/v1/img/newone.png', ...before])
+    expect(augmentImageUrls('/x/ADAPt_small.png')).toHaveLength(3)
   })
   it('로컬 아이콘 표 = Android 에셋 augments_*.png', () => {
     const dir = new URL('../../../../native/android/app/src/main/res/drawable-nodpi/', import.meta.url)
