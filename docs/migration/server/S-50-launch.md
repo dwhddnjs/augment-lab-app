@@ -71,3 +71,10 @@ spec: docs/server/setup-accounts.md, docs/server/deploy.md
 - DuckDNS `augmentlab-api.duckdns.org` — 만들 때 접속한 PC의 IP(=집 IP)가 들어간다 → VM IP 전까지 `127.0.0.1`.
 - 백업 버킷 `augmentlab-backup`(비공개) + 수명 주기 `daily/` 7일·`weekly/` 28일. 수명 주기는 서비스 권한이 있어야 걸린다 → IAM 정책 `augmentlab-backup-lifecycle`: `Allow service objectstorage-ap-osaka-1 to manage object-family in tenancy where target.bucket.name='augmentlab-backup'`(런북 §4에 없던 단계). Customer Secret Key는 만든 뒤 몇 분 지나야 S3 서명이 통한다.
 - VM `.env` 값(비밀값 포함)은 사용자 맥에만 모아 둠. 남은 것: VM 확보 → 런북 §1, Gmail·구글·애플·GitHub 콘솔.
+
+### 2026-12-10 · Gmail·구글·애플·GitHub 콘솔(VM은 여전히 자리 대기)
+- 발신 Gmail은 전용 계정(앱 비밀번호, SMTP NOOP 확인). 구글 OAuth는 그 계정 소유 프로젝트 `augmentlab` — 웹 클라이언트, 리디렉션 `https://augmentlab-api.duckdns.org/v1/auth/google/callback`, 앱 게시 상태 Production(기본 범위만이라 검증 불필요).
+- 애플: `com.augmentlab`에 Sign in with Apple(기본 App ID), 키 1개(Sign in with Apple), 이메일 소스에 발신 Gmail(SPF 통과). 웹엔 애플 로그인이 없어 Services ID는 만들지 않음.
+- GitHub: `production` 환경(배포 브랜치 `main`), Variable `API_URL`, Secrets `CLOUDFLARE_API_TOKEN`(이 계정 Pages 편집만)·`CLOUDFLARE_ACCOUNT_ID`, 저장소 Secret `DATA_BOT_TOKEN`(fine-grained, 이 저장소만, 2027-12-09 만료 — 그 전에 갱신), Allow auto-merge.
+- main 보호 필수 체크는 **3개**(`android`·`ios`·`web`) — `server`는 데이터 PR에 안 돌아서 뺐다(S-08 주의점). `setup-accounts.md` §6 고침.
+- 남은 것: VM 확보 → 런북 §1·첫 배포 → `DEPLOY_SSH_KEY`·`DEPLOY_HOST`·`DEPLOY_KNOWN_HOSTS`, UptimeRobot·healthchecks.io.
