@@ -2,7 +2,7 @@
 
 ## 1. 어디에 띄우나 — 결론
 
-**Oracle Cloud "Always Free" VM 1대** (ARM 2코어·12GB 메모리·디스크 100GB, 서울 또는 춘천). 0원.
+**Oracle Cloud "Always Free" VM 1대** (ARM 2코어·12GB 메모리·디스크 100GB, 홈 리전 오사카 `ap-osaka-1`). 0원.
 집 Windows PC는 **플랜 B**: Oracle 가입이 안 되거나(카드 인증·리전 용량 부족) 무료 정책이 또 바뀔 때. 둘 다 같은 `docker compose` 파일로 돈다.
 
 ### 1.1 집 PC 24시간 — 솔직한 계산
