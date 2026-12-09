@@ -9,6 +9,7 @@
 import { execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
+import { patchFromVersion } from './patch.ts';
 
 const DATA = path.resolve(import.meta.dirname, '../../data');
 const LOCALES = ['ko_KR', 'en_US'] as const;
@@ -83,12 +84,12 @@ async function main() {
     console.log(`  → ${items.length} items written`);
   }
 
-  // patch(게임 패치, 마이페이지 표시)는 손으로 올리는 값이라 덮어쓰지 않고 남긴다.
+  // patch(마이페이지 "패치 버전")는 DDragon 버전에서 유도한다(16.24.1 → 26.24) — 크론이 사람 손 없이 올린다.
   const versionPath = path.join(DATA, 'version.json');
   const prev = JSON.parse(fs.readFileSync(versionPath, 'utf8'));
   fs.writeFileSync(
     versionPath,
-    JSON.stringify({ ...prev, ddragonVersion: version, generatedAt: new Date().toISOString() }, null, 2)
+    JSON.stringify({ ...prev, ddragonVersion: version, patch: patchFromVersion(version), generatedAt: new Date().toISOString() }, null, 2)
   );
   // 스킬 파일명은 새 버전을 따라야 하고, raw stats는 파싱해야 앱이 읽는다 — 빠뜨리지 않게 여기서 이어 돌린다.
   for (const next of ['fetch-champion-spells.ts', '../parse-item-stats.mjs', '../gen-data-check.mjs']) {

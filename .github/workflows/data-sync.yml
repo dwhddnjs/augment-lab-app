@@ -1,0 +1,91 @@
+# 데이터 크론 (spec data-release.md §4). 매일 13:17 KST에 깨어나 라이엇 패치일 +1·+2·+7일(일정표 밖이면 목요일)만 수집한다.
+# 바뀌면 data/auto → PR(base main). 티어리스트만이면 CI 통과 뒤 자동 머지, 나머지는 data:review(사람이 확인·머지).
+# PR·머지·이슈는 DATA_BOT_TOKEN(fine-grained PAT) — GITHUB_TOKEN으로 만든 PR은 CI·배포를 띄우지 않는다.
+name: data-sync
+
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 수집일이 아니어도 실행(긴급 핫픽스)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ secrets.DATA_BOT_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: node --test scripts/data-watch/*.test.ts scripts/fetch-data/*.test.ts
+      - id: day
+        env:
+          FORCE: ${{ inputs.force }}
+        run: node scripts/data-watch/schedule.ts | tee -a "$GITHUB_OUTPUT"
+
+      - name: 일정표 갱신 이슈(열린 게 있으면 그대로)
+        if: steps.day.outputs.schedule_update == 'true'
+        run: |
+          title='다음 해 패치 일정표 갱신'
+          open="$(gh issue list --state open --search "\"$title\" in:title" --json number -q '.[].number')"
+          [ -n "$open" ] && exit 0
+          gh issue create --title "$title" --body "라이엇 패치 일정표의 마지막 날짜가 30일 안이거나 지났습니다. 그동안 크론은 매주 목요일에 돕니다.
+
+          1. https://support.riotgames.com/en-us/league-of-legends/gameplay/patch-schedule-league-of-legends 에서 새 해 날짜를 확인
+          2. \`scripts/data-watch/patch-schedule.json\`의 \`patches\`에 추가(미국 서부 날짜 그대로) · \`checked\` 갱신
+          3. \`node --test scripts/data-watch/schedule.test.ts\` — 개수 테스트(24)도 새 해에 맞게"
+
+      - id: sync
+        if: steps.day.outputs.run == 'true'
+        env:
+          REASON: ${{ steps.day.outputs.reason }}
+          BODY_FILE: ${{ runner.temp }}/pr-body.md
+        run: node scripts/data-watch/sync.ts
+
+      - name: data/auto → PR
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          REASON: ${{ steps.day.outputs.reason }}
+          REVIEW: ${{ steps.sync.outputs.review }}
+          BODY_FILE: ${{ runner.temp }}/pr-body.md
+        run: |
+          pr="$(gh pr list --head data/auto --base main --state open --json number -q '.[0].number')"
+          # 사람이 손보는 중인 data:review PR은 덮지 않는다(브랜치를 main에서 새로 만들기 때문)
+          if [ -n "$pr" ] && gh pr view "$pr" --json labels -q '.labels[].name' | grep -qx 'data:review'; then
+            gh pr comment "$pr" --body "새 수집 결과가 있지만($REASON) 확인 중인 PR이라 덮지 않았습니다. 머지 뒤 Actions → data-sync → Run workflow."
+            exit 0
+          fi
+          git config user.name 'augmentlab-data-bot'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c data/auto
+          git commit -q -m "data: 자동 수집 — $REASON"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data/auto
+          if [ -z "$pr" ]; then
+            gh pr create --base main --head data/auto --title "data: 자동 수집 — $REASON" --body-file "$BODY_FILE"
+            pr="$(gh pr list --head data/auto --base main --state open --json number -q '.[0].number')"
+          else
+            gh pr edit "$pr" --title "data: 자동 수집 — $REASON" --body-file "$BODY_FILE"
+          fi
+          if [ "$REVIEW" = true ]; then
+            gh label create data:review --color D93F0B --description '데이터 PR — 사람 확인 후 머지' --force
+            gh pr edit "$pr" --add-label data:review
+          else
+            gh pr merge "$pr" --auto --merge
+          fi

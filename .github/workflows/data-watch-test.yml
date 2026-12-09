@@ -1,0 +1,23 @@
+# 데이터 크론 스크립트 테스트(Node 내장 test, 패키지 없음) — 크론은 하루 한 번이라 PR에서 미리 깨짐을 잡는다
+name: data-watch-test
+
+on:
+  pull_request:
+    paths: ['scripts/data-watch/**', 'scripts/fetch-data/**', '.github/workflows/data-*.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: node --test scripts/data-watch/*.test.ts scripts/fetch-data/*.test.ts
