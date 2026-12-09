@@ -9,6 +9,7 @@ import { useSetLocale, useThemePreference } from '../../infra/settings/settings.
 import { GITHUB_URL, privacyUrl, STORE } from '../../seo/site.ts'
 import { SettingsRow, SettingsSection } from '../../ui/common/Common.tsx'
 import type { IconRef } from '../../ui/surface/Glass.tsx'
+import { AccountSection } from './account/AccountSection.tsx'
 import s from './mypage.module.css'
 
 const FEEDBACK_URL = 'mailto:syd1215no@gmail.com' // RN mypage-screen.tsx FEEDBACK_EMAIL 그대로(iOS·Android와 같음)
@@ -65,6 +66,7 @@ export function MypagePage() {
   return (
     <main className={s.page}>
       <h1 className={`t-title ${s.title}`}>{t('title')}</h1>
+      <AccountSection />
       <SettingsSection header={t('general')}>
         <PickerRow label={t('theme')} icon={sf('circle.lefthalf.filled')} value={preference} options={themes} onChange={setPreference} />
         <PickerRow label={t('language')} icon={sf('globe')} value={locale} options={locales} onChange={(l) => void setLocale(l)} />

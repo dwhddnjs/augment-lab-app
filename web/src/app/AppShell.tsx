@@ -8,6 +8,7 @@ import type { Locale } from '../core/data/locale.ts'
 import { L10n } from '../core/settings/l10n.ts'
 import { Icon } from '../design/Icon.tsx'
 import { localeSwitch, useSetLocale } from '../infra/settings/settings.ts'
+import { useSync } from '../infra/sync/useSync.ts'
 import { ConfirmDialog } from '../ui/common/Modal.tsx'
 import { springEasing } from '../ui/common/spring.ts'
 import { useHideOnScroll } from '../ui/common/useHideOnScroll.ts'
@@ -94,6 +95,7 @@ export function draftMayLeaveTo(next: { pathname: string; search: unknown }): bo
 // ── 셸 ──
 
 export function AppShell() {
+  useSync() // 빌드 동기화(W-72) — 효과만 있어서 프리렌더에선 아무것도 안 한다
   const route = appRoute(useLocation({ select: (l) => l.pathname }))
   // 없는 주소(/en/nope)는 레이아웃 Outlet에 404가 그려진다 — 404.html처럼 셸 없이
   const notFound = useMatch({ strict: false, select: (m) => !!m._notFound })
