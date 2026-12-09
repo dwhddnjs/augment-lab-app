@@ -136,4 +136,39 @@ describe('빌드 저장소', () => {
     expect(store.get(saved.id)?.headliner).toEqual(headliner)
     expect(store.list()[0]?.id).toBe(saved.id)
   })
+
+  it('corrupt — 깨진 JSON·배열 아님만, 빈 배열·없음은 아니다', () => {
+    const check = (init: Record<string, string>) => {
+      const { store } = setup(init)
+      store.reload()
+      return store.corrupt
+    }
+    expect(check({ [KEY]: '{깨짐' })).toBe(true)
+    expect(check({ [KEY]: '{"a":1}' })).toBe(true)
+    expect(check({ [KEY]: '[]' })).toBe(false)
+    expect(check({})).toBe(false)
+  })
+
+  it('merge — 서버 빌드를 id·createdAt 그대로 넣고 dels를 빼고 최신순, 있던 건 건너뛴다', () => {
+    const { store, onDisk } = setup()
+    const mine = store.save(draft)
+    const remote = { ...draft, id: 'r1', createdAt: '2030-01-01T00:00:00.000Z' }
+    const old = { ...draft, id: 'r0', createdAt: '2020-01-01T00:00:00.000Z' }
+    store.merge([old, remote, { ...mine, championId: 'Other' }], [])
+    expect(onDisk().map((b) => b.id)).toEqual(['r1', mine.id, 'r0'])
+    expect(store.get(mine.id)?.championId).toBe('Garen')
+    store.merge([], ['r1', 'nope'])
+    expect(onDisk().map((b) => b.id)).toEqual([mine.id, 'r0'])
+  })
+
+  it('merge — 바뀔 게 없으면 쓰지 않고(쓰기 실패여도 조용), 쓰기 실패는 되돌리고 던진다', () => {
+    const { store, fail, disk } = setup()
+    const mine = store.save(draft)
+    const before = disk.get(KEY)
+    fail.write = true
+    expect(() => store.merge([mine], ['nope'])).not.toThrow()
+    expect(() => store.merge([{ ...draft, id: 'r1', createdAt: '2030-01-01T00:00:00.000Z' }], [])).toThrow()
+    expect(disk.get(KEY)).toBe(before)
+    expect(store.get('r1')).toBeNull()
+  })
 })

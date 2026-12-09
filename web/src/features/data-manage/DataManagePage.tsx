@@ -7,6 +7,7 @@ import { toLocale, type Locale } from '../../core/data/locale.ts'
 import { L10n } from '../../core/settings/l10n.ts'
 import { LOCALE_KEY } from '../../core/settings/theme.ts'
 import { parseBuilds } from '../../core/storage/builds.ts'
+import { useAccount } from '../../infra/account/account-store.ts'
 import { useSetLocale } from '../../infra/settings/settings.ts'
 import { applyBackup, downloadBackup, readBackupFile, resetAllData } from '../../infra/storage/backup.ts'
 import { SettingsRow, SettingsSection } from '../../ui/common/Common.tsx'
@@ -38,6 +39,8 @@ const L = L10n({
     backupFailBody: '잠시 후 다시 시도해 주세요.',
     resetConfirmTitle: '모든 데이터를 삭제할까요?',
     resetConfirmBody: '저장된 빌드와 테마·언어 설정이 모두 지워집니다. 되돌릴 수 없어요.',
+    // 로그인 중이면 복원·초기화로 사라진 빌드가 계정의 다른 기기에서도 지워진다(spec sync.md §5)
+    accountNote: '계정의 모든 기기에 적용됩니다.',
     resetOk: '삭제',
     resetDone: '삭제했습니다',
     cancel: '취소',
@@ -67,6 +70,7 @@ const L = L10n({
     backupFailBody: 'Please try again in a moment.',
     resetConfirmTitle: 'Erase all data?',
     resetConfirmBody: "Saved builds and theme/language settings will be deleted. This can't be undone.",
+    accountNote: 'This applies to every device on your account.',
     resetOk: 'Erase',
     resetDone: 'Erased',
     cancel: 'Cancel',
@@ -87,6 +91,7 @@ export function restoredLocale(file: BackupFile, current: Locale): Locale | null
 export function DataManagePage() {
   const locale = useLocale()
   const t = L.t(locale)
+  const signedIn = useAccount().status === 'signedIn'
   const nav = useAppNav()
   const setLocale = useSetLocale()
   const input = useRef<HTMLInputElement>(null)
@@ -153,6 +158,7 @@ export function DataManagePage() {
   }
 
   const close = () => setDialog(null)
+  const withAccount = (body: string) => (signedIn ? `${body} ${t('accountNote')}` : body)
   const n = dialog?.kind === 'restoreConfirm' ? parseBuilds(dialog.file.data['builds:v1']).length : 0
 
   return (
@@ -200,7 +206,7 @@ export function DataManagePage() {
       <ConfirmDialog
         open={dialog?.kind === 'restoreConfirm'}
         title={t('restoreConfirmTitle')}
-        message={t('restoreConfirmBody').replace('{n}', String(n))}
+        message={withAccount(t('restoreConfirmBody').replace('{n}', String(n)))}
         cancelLabel={t('cancel')}
         onCancel={() => {
           setBusy(false)
@@ -213,7 +219,7 @@ export function DataManagePage() {
       <ConfirmDialog
         open={dialog?.kind === 'resetConfirm'}
         title={t('resetConfirmTitle')}
-        message={t('resetConfirmBody')}
+        message={withAccount(t('resetConfirmBody'))}
         cancelLabel={t('cancel')}
         onCancel={close}
         confirmLabel={t('resetOk')}
