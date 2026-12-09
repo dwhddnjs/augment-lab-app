@@ -54,7 +54,9 @@ public struct GameData: Sendable {
         let order = itemStatKeyOrder(try Data(contentsOf: url("items.\(l).json")))
         if order.count == items.count { for i in items.indices { items[i].statOrder = order[i] } }
         self.items = items
-        itemsById = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        var itemsById = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        for (old, new) in itemIdAliases where itemsById[old] == nil { itemsById[old] = itemsById[new] }
+        self.itemsById = itemsById
         let poolIds = Set(try load("aram-item-ids.json") as [String])
         itemPool = items.filter { poolIds.contains($0.id) }
 
@@ -117,3 +119,7 @@ public final class GameDataStore {
         data = next
     }
 }
+
+/// 라이엇이 id를 바꾼 아이템(옛 → 새) — 옛 id로 저장된 빌드도 새 아이템으로 읽는다. 웹·Android GameData와 같은 표
+// ponytail: 코드에 둔 표라 원격 데이터만으론 못 늘린다. id 변경이 잦아지면 data/ JSON으로
+let itemIdAliases = ["3097": "3095"] // 16.24.1 폭풍갈퀴

@@ -13,11 +13,11 @@ const draft = (data = ko) => new CustomDraft(data, data.champions[0]!.id)
 
 describe('증강 목록 정렬 (RN 골든)', () => {
   it.each<[string, CustomSortKey, AugmentRarity | null, string, number, string, string]>([
-    ['ko', 'name', null, '', 233, '01fe824cb23abbbb', 'tripleshot'],
-    ['ko', 'rarity', null, '', 233, '5d17fa165776c8ca', 'tripleshot'],
+    ['ko', 'name', null, '', 234, '2174dc69044ae022', 'tripleshot'],
+    ['ko', 'rarity', null, '', 234, '50cd5c3acfd7d5ec', 'tripleshot'],
     ['ko', 'name', 'gold', 'ㄱ', 35, '4603002f5e103bc0', 'pursuit-of-haste'],
-    ['en', 'name', null, '', 233, '92626f19ad1162cf', 'adapt'],
-    ['en', 'rarity', null, '', 233, '66ecc4370cfa42c7', 'archmage'],
+    ['en', 'name', null, '', 234, '6e4aa78e99f4b885', 'adapt'],
+    ['en', 'rarity', null, '', 234, '9f1c30a27b60decc', 'archmage'],
     ['en', 'name', 'gold', 'b', 23, '074f8155ab638147', 'bees'],
   ])('%s · %s · %s · "%s"', (locale, sort, tier, query, count, hash, first) => {
     const d = draft(locale === 'ko' ? ko : en)

@@ -1929,7 +1929,7 @@
     "description": "선택한 스킬을 강화합니다. 시전 시 커서 방향으로 최대 500 이동하는 분신을 소환하며, 분신이 0.25초 후 그 스킬을 다시 시전합니다.",
     "rarity": "prismatic",
     "iconPath": "/lol-game-data/assets/ASSETS/UX/Kiwi/Augments/Icons/GenericAbilityAugmentIcon_Prismatic.png",
-    "augmentNameId": "Ability_SelfAOE_DoubleCast",
+    "augmentNameId": "EchoCast",
     "modes": [
       "aram"
     ]
@@ -2263,11 +2263,13 @@
   {
     "id": "surge-field",
     "name": "방출 역장",
-    "description": "궁극기 사용 시 스킬 가속과 이동 속도를 주는 구역을 만듭니다. 구역 안에서 적에게 준 피해의 20%를 추가 마법 피해로 발사합니다.",
+    "description": "소환사 주문 하나를 방출 역장으로 바꿉니다. 10초 동안 구역을 만들어, 안에서 스킬 가속 150·이동 속도 40%를 얻고 챔피언에게 준 피해의 30%를 추가 마법 피해로 발사합니다.",
     "rarity": "prismatic",
     "iconPath": "/lol-game-data/assets/ASSETS/UX/Kiwi/Augments/Icons/SurgeField_small.png",
     "augmentNameId": "SurgeField",
-    "modes": []
+    "modes": [
+      "aram"
+    ]
   },
   {
     "id": "stay-resolute",

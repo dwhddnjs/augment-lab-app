@@ -39,6 +39,7 @@ describe('data/ 정합성', () => {
   it('aram-item-ids는 전부 items에 있다', async () => {
     const [ko] = await both()
     expect(ko.aramItemIds.every((id) => ko.itemsById.has(id))).toBe(true)
+    expect(ko.itemsById.get('3097')?.id).toBe('3095') // 바뀐 id — 옛 빌드도 읽힌다
   })
 
   it('티어리스트 행: 챔피언 key 유효·유일, 티어순, 수치 범위', async () => {
