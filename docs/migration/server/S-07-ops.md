@@ -55,7 +55,7 @@ spec: docs/server/deploy.md
 
 **확인한 것 / 못 한 것**
 - `bash -n` 세 스크립트 통과, compose YAML 파싱 통과, `.env.example`을 bash로 읽어 값이 맞게 들어오는지 확인
-- Dockerfile 빌드(amd64)는 이 PR의 `ci-server`가 한다. arm64는 S-09 배포 워크플로가 ARM 러너로 처음 빌드한다
+- Dockerfile 빌드(amd64)는 PR #292의 `ci-server`에서 통과(이미지 빌드 약 30초). arm64는 S-09 배포 워크플로가 ARM 러너로 처음 빌드한다
 - **못 함: 맥에서 `compose.prod.yml` 기동·`/healthz`·백업→복원 왕복** — 이 맥에 Docker가 없다. Docker를 설치한 뒤(또는 S-50에서 VM에서) 런북 §1·§4·§5대로 한 번 돌려 보고 이 줄을 채운다
 
 **주의점**
