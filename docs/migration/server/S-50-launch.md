@@ -2,7 +2,7 @@
 id: S-50
 title: 첫 배포·첫 발행·스토어 준비
 wave: S3
-status: todo
+status: doing
 depends: S-09, S-10, S-11, I-71, I-72, I-73, A-71, A-72, A-73, W-71, W-72
 owns: (직렬)
 spec: docs/server/setup-accounts.md, docs/server/deploy.md
@@ -21,8 +21,8 @@ spec: docs/server/setup-accounts.md, docs/server/deploy.md
 - [ ] 백업 1회 + 복원 리허설
 - [ ] 첫 데이터 PR — 밀린 패치(16.16.1 → 최신) 반영, 스냅샷 테스트·증강 설명 손보기, 검수 페이지(`augment-check`) → main 머지 → 발행 확인(`manifest.json`)
 - [ ] 다음 해 패치 일정이 나왔으면 `patch-schedule.json`에 추가
-- [ ] 승격 후보 모아 반영(각 작업 파일의 승격 후보 절), 웹 README §배포 "수동 배포 금지", CLAUDE.md 갱신
-- [ ] 개인정보처리방침(이메일 수집·계정 삭제·보관 기간), App Store 개인정보·Play 데이터 보안, 계정 삭제 웹 경로 URL
+- [x] 승격 후보 모아 반영(각 작업 파일의 승격 후보 절), 웹 README §배포 "수동 배포 금지", CLAUDE.md 갱신
+- [ ] 개인정보처리방침(이메일 수집·계정 삭제·보관 기간) — 개정안 PR #311(gh-pages, 시행일 채워 출시 7일 전 머지), App Store 개인정보·Play 데이터 보안(사용자), 계정 삭제 웹 경로 URL = `https://augmentlab.pages.dev/mypage`(en `/en/mypage`)
 - [ ] 앱 버전 올려 출시(iOS·Android RELEASE.md)
 
 ## 완료 기준
@@ -40,3 +40,12 @@ spec: docs/server/setup-accounts.md, docs/server/deploy.md
 
 ## 진행 기록
 <!-- 세션마다 아래에 추가: ### YYYY-MM-DD · 한 일 / 공개 API / 주의점 / 사용자가 볼 것 -->
+
+### 2026-12-09 · 콘솔 없이 되는 것 먼저(PR: 이 브랜치)
+- 승격 후보 반영: Android `LocalSyncService`(로그아웃 전 `flush()`, A-71) · 웹 아이콘 표에 `logout`·`rectangle.portrait.and.arrow.right`(W-71, 직접 그린 SVG 삭제) · api.md 503 `not_configured`(S-01) · server README `aliases.mts`·`PG_ADMIN_URL`(S-01) · prisma를 dependencies로 + Dockerfile `npm prune --omit=dev`(S-07, lock은 npm 10 lock에서 dev 표시만 고침 — npm 10 `ci` 확인) · 웹 README "수동 배포 금지"·setup-accounts §6 `DEPLOY_KNOWN_HOSTS`·`API_URL`·deploy 런북 "deploy/ 바뀌면 VM git pull"(S-09). W-71의 Google 로고는 앱(iOS·Android)에도 없어 넣지 않음.
+- **개인정보 누출 막음**: 세션 리플레이가 `maskAllTextInputs = false`라 로그인 시트의 이메일·코드, 마이페이지 이메일이 녹화될 수 있었다 → iOS·Android `analyticsPrivate()`(PostHog `postHogMask` + 보이는 동안 Sentry `beforeCaptureScreenshot` false). 로그인 시트 전체·이메일 행에 붙임.
+- **보관 기간 지킴**: 만료된 이메일 코드(가입 안 한 사람의 이메일)와 다시 안 쓰인 만료 세션이 DB에 영영 남았다 → 코드 발송 때 만료 코드 전체, 로그인 때 만료 세션 전체 삭제(통합 테스트 2개).
+- 개인정보처리방침 개정안(ko·en): PR #311 → gh-pages. 시행일·공지일 `2026-MM-DD`를 출시 7일 전에 채워 머지.
+- 확인: 서버 typecheck·단위 40·통합 68(PGlite), 웹 vitest 350, `make -C native/ios build`·`make -C native/android build` 통과. 시뮬레이터 확인은 안 함(리플레이 가림은 출시 빌드에서만 동작 — 출시 후 PostHog 리플레이에서 로그인 시트가 가려졌는지 사용자가 본다).
+- 남은 것: 사용자 콘솔 작업(setup-accounts §1~§6 — 지금 GitHub에 Secrets·`production` 환경 없음) → VM·첫 배포 → 백업 리허설 → 첫 데이터 PR(16.16.1 → 16.24.1, 8패치 밀림) → 스토어 개인정보 항목 → 앱 출시. `patch-schedule.json`은 2027년 일정 아직 없음(12-09 확인).
+

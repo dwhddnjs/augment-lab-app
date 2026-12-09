@@ -57,7 +57,8 @@ export class EmailService {
 
     const code = newCode()
     await this.db.$transaction([
-      this.db.emailCode.deleteMany({ where: { email } }),
+      // 이 이메일의 이전 코드 + 누구 것이든 만료된 코드(가입 안 한 사람의 이메일을 남기지 않는다 — 개인정보처리방침 10분)
+      this.db.emailCode.deleteMany({ where: { OR: [{ email }, { expiresAt: { lt: now } }] } }),
       this.db.emailCode.create({
         data: { email, codeHmac: codeHmac(this.cfg.codePepper, email, code), expiresAt: new Date(now.getTime() + CODE_TTL_MS) },
       }),

@@ -2,7 +2,7 @@
 
 이 파일은 Claude Code(claude.ai/code)가 이 저장소에서 작업할 때 참고하는 가이드입니다.
 
-네이티브 앱 두 개 — **iOS = SwiftUI(`native/ios`)**, **Android = Kotlin + Jetpack Compose(`native/android`)** — 와 **웹 = TanStack Start 정적 사이트(`web/`, 제작 중)**. 셋은 같은 데이터(`data/`)를 읽고 동작을 똑같이 맞춘다. **서버 = NestJS + PostgreSQL(`server/`, 제작 중)** 이 계정·빌드 동기화를 맡고, 게임 데이터는 웹 배포가 `/data/v1/`로 함께 발행해 앱이 출시 없이 받는다. RN(Expo) 앱은 R-01에서 지웠다(마지막 RN 코드는 태그 `rn-final`).
+네이티브 앱 두 개 — **iOS = SwiftUI(`native/ios`)**, **Android = Kotlin + Jetpack Compose(`native/android`)** — 와 **웹 = TanStack Start 정적 사이트(`web/`)**. 셋은 같은 데이터(`data/`)를 읽고 동작을 똑같이 맞춘다. **서버 = NestJS + PostgreSQL(`server/`)** 이 계정·빌드 동기화를 맡고, 게임 데이터는 웹 배포가 `/data/v1/`로 함께 발행해 앱이 출시 없이 받는다. RN(Expo) 앱은 R-01에서 지웠다(마지막 RN 코드는 태그 `rn-final`).
 
 ## 작업 ID(`I-xx`·`A-xx`·`R-xx`·`W-xx`·`S-xx`)
 
@@ -50,14 +50,14 @@ npm --prefix web run e2e         # Playwright — build 뒤, wrangler pages dev(
 
 npm --prefix server ci           # 서버 의존성(처음 한 번). 새 npm 패키지는 S-01에서만 추가
 npm --prefix server run db:up    # 개발 Postgres(docker compose 프로젝트 aal-dev, 워크트리마다 DB만 따로)
-npm --prefix server run start:dev   # API 개발 서버 — 포트는 워크트리마다 다름(server/aliases.ts)
-npm --prefix server test         # 단위(DB 없이) + 통합(실제 Postgres)
+npm --prefix server run start:dev   # API 개발 서버 — 포트는 워크트리마다 다름(server/aliases.mts)
+npm --prefix server test         # 단위(DB 없이) + 통합(실제 Postgres). Docker 없으면 PG_ADMIN_URL(server/README.md)
 
 node scripts/fetch-data/fetch-ddragon.ts    # 패치 데이터 갱신 — data/*.json·검수 페이지를 고친다(Node 22.18+, 설치할 패키지 없음)
 node scripts/fetch-data/fetch-tierlist.ts   # 칼바람 티어리스트 갱신
 ```
 
-출시 절차: `native/ios/RELEASE.md`, `native/android/RELEASE.md`.
+출시 절차: `native/ios/RELEASE.md`, `native/android/RELEASE.md`. 서버·웹 배포는 `main`에 머지하면 CD(`deploy-server.yml`·`deploy-web.yml`)가 한다 — **웹 수동 `npm run deploy` 금지**. VM 런북 `deploy/README.md`, 콘솔 작업 `docs/server/setup-accounts.md`.
 
 ## 데이터 (`data/`)
 
@@ -129,7 +129,7 @@ web/src/
 - 저장 키·`.alab` 형식은 앱과 바이트 단위로 같다.
 - 디자인은 iOS 26 근사(Android와 같은 유리 값)를 `backdrop-filter`로 낸다. 시안: Design 아티팩트 "증강연구소 웹 디자인".
 
-## 서버 아키텍처 (`server/`, 제작 중)
+## 서버 아키텍처 (`server/`)
 
 NestJS 11 + Prisma 7 + PostgreSQL 17. Oracle Cloud 무료 VM에서 docker compose(Caddy·API·Postgres), 주소는 DuckDNS 무료 서브도메인. 쉬운 설명서(구조·ERD·배포·CI/CD): `docs/server/`. 작업 체계: `docs/migration/server/README.md`.
 
@@ -148,3 +148,5 @@ deploy/        # compose.prod.yml·Caddyfile·배포·백업 스크립트·런�
 - 서버가 하는 일은 **사람마다 다른 데이터**(계정·빌드)뿐이다. 게임 데이터·이미지는 CDN(웹 배포 `/data/v1/`, DDragon·CDragon)이 준다.
 - 계약(엔드포인트·오류 형식·동기화 규칙)은 `docs/migration/spec/`이 정답지다. 세 클라이언트가 같은 `sync-cases.json`으로 테스트한다.
 - 비밀값은 `server/.env`·VM의 `deploy/.env`에만(git 무시). 로그에 이메일·코드·토큰을 찍지 않는다(공개 저장소).
+- 앱에서 이메일·로그인 코드가 보이는 뷰엔 `analyticsPrivate()`(iOS View·Android Modifier)를 붙인다 — 세션 리플레이에서 가리고 그동안 Sentry 화면 캡처를 끈다(개인정보처리방침 약속).
+- 개인정보 항목·보관 기간을 바꾸면 개인정보처리방침(`gh-pages` 브랜치 `privacy/`)도 같이 고친다.

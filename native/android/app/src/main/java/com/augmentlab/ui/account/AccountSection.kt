@@ -9,11 +9,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.augmentlab.infra.account.AccountState
 import com.augmentlab.infra.account.LocalAccountStore
+import com.augmentlab.infra.analytics.analyticsPrivate
 import com.augmentlab.infra.settings.SharedPreferencesStore
 import com.augmentlab.infra.settings.t
+import com.augmentlab.infra.sync.LocalSyncService
 import com.augmentlab.ui.common.IosAlert
 import com.augmentlab.ui.common.IosSection
 import com.augmentlab.ui.common.IosSeparator
@@ -31,6 +34,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun AccountSection() {
     val account = LocalAccountStore.current
+    val sync = LocalSyncService.current
     val state by account.account.collectAsState()
     val callback by account.authCallback.collectAsState()
     val context = LocalContext.current
@@ -82,13 +86,13 @@ fun AccountSection() {
     IosSection(t("account")) {
         when (val s = state) {
             is AccountState.SignedIn -> {
-                SettingsRow(s.user.email, Sf("envelope"), icon)
+                SettingsRow(s.user.email, Sf("envelope"), icon, Modifier.analyticsPrivate())
                 IosSeparator()
                 SettingsRow(t("signOut"), Mci("logout"), icon) {
                     if (busy) return@SettingsRow
                     busy = true
                     scope.launch {
-                        // ponytail: 마지막 동기화(flush)는 SyncService를 여기서 못 잡아 생략 — 빌드는 기기에 남고 다음 로그인 때 합집합으로 올라간다(승격 후보)
+                        sync.flush()
                         account.signOut()
                         busy = false
                         toast("signedOut")
