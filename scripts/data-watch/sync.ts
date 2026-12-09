@@ -6,7 +6,7 @@
  *
  * Run: BODY_FILE=/tmp/body.md node scripts/data-watch/sync.ts [--all]
  */
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { detect, type Step, type WatchState } from './detect.ts';
@@ -20,19 +20,16 @@ const AUTO_MERGE = /^(data\/tierlist[\w.-]*\.json|scripts\/data-watch\/state\.js
 const readJson = (file: string) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const git = (...args: string[]) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' });
 
-/** node <스크립트> — 출력은 로그로 흘리고 실패하면 던진다. capture면 출력을 돌려준다 */
-function node(script: string, args: string[] = [], capture = false): string {
+/** node <스크립트> — 출력은 로그로 흘린다. 실패하면 stderr의 첫 오류 줄(스택 제외)을 메시지로 던진다 */
+function node(script: string, args: string[] = []): string {
   console.log(`\n▶ ${script} ${args.join(' ')}`);
-  const out = execFileSync(process.execPath, [path.join(ROOT, script), ...args], {
-    cwd: ROOT,
-    encoding: 'utf8',
-    stdio: capture ? ['ignore', 'pipe', 'pipe'] : 'inherit',
-  });
-  if (capture) console.log(out);
-  return out ?? '';
+  const r = spawnSync(process.execPath, [path.join(ROOT, script), ...args], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 });
+  process.stdout.write(r.stdout ?? '');
+  process.stderr.write(r.stderr ?? '');
+  if (r.status === 0) return r.stdout;
+  const lines = `${r.stderr ?? ''}\n${r.stdout ?? ''}`.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('at '));
+  throw Object.assign(new Error((lines[0] ?? `exit ${r.status}`).slice(0, 200)), { output: `${r.stdout ?? ''}${r.stderr ?? ''}` });
 }
-
-const firstLine = (e: unknown) => String((e as { stderr?: string }).stderr || (e as Error).message || e).trim().split('\n')[0]!.slice(0, 200);
 
 const STEPS: Record<Step, () => void> = {
   // 챔피언·아이템·스킬·아이템 스탯·검수 페이지까지 이어서 돈다. version.json patch도 여기서
@@ -73,7 +70,7 @@ async function main() {
       STEPS[step]();
       if (step === 'augments') fs.writeFileSync(STATE, `${JSON.stringify({ ...state, augmentsHash: found.augmentsHash }, null, 2)}\n`);
     } catch (e) {
-      unverified.push(`${step}: ${firstLine(e)}`);
+      unverified.push(`${step}: ${(e as Error).message}`);
     }
   }
   node('scripts/fetch-data/augment-icon-urls.ts');
@@ -82,10 +79,9 @@ async function main() {
   if (steps.some((s) => s !== 'tierlist')) {
     for (const [script, args] of [['scripts/check-augment-data.mjs', []], ['scripts/tidy-augment-text.mjs', ['--selftest']]] as const) {
       try {
-        checks += `$ node ${script} ${args.join(' ')}\n${node(script, [...args], true)}\n`;
+        checks += `$ node ${script} ${args.join(' ')}\n${node(script, [...args])}\n`;
       } catch (e) {
-        const out = e as { stdout?: string; stderr?: string };
-        checks += `$ node ${script} ${args.join(' ')}  ← 실패\n${out.stdout ?? ''}${out.stderr ?? ''}\n`;
+        checks += `$ node ${script} ${args.join(' ')}  ← 실패\n${(e as { output?: string }).output ?? ''}\n`;
         unverified.push(`검사 실패: ${script}`);
       }
     }
@@ -106,7 +102,7 @@ async function main() {
     '',
     '## 바뀐 파일',
     '```',
-    git('diff', '--cached', '--stat').trim() || '(없음)',
+    git('diff', '--cached', '--stat').trimEnd() || '(없음)',
     '```',
     ...(newIds.length ? ['', `## 새 증강 ${newIds.length}개`, newIds.map((id) => `- \`${id}\``).join('\n')] : []),
     ...(unverified.length ? ['', '## 미확인 (외부 출처 실패 — 다음 수집일에 다시 시도하거나 손으로 돌린다)', ...unverified.map((u) => `- ${u}`)] : []),
