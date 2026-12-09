@@ -1,0 +1,59 @@
+# 운영 — Oracle VM(또는 집 PC)에서: Caddy(HTTPS) → api → postgres. 값은 같은 폴더 .env(.env.example 참고)
+# 이미지 태그는 deploy.sh가 API_TAG로 넘긴다. 손으로 띄울 땐: API_TAG=$(cat .deployed-tag) docker compose -f compose.prod.yml up -d
+name: augmentlab
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '3'
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+    environment:
+      API_HOST: ${API_HOST:?API_HOST}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./site:/srv:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+    logging: *logging
+
+  api:
+    image: ghcr.io/dwhddnjs/augmentlab-server:${API_TAG:?API_TAG}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: '3000'
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD}@postgres:5432/augmentlab
+    depends_on:
+      postgres:
+        condition: service_healthy
+    logging: *logging
+
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD}
+      POSTGRES_DB: augmentlab
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 5s
+      retries: 30
+    logging: *logging
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

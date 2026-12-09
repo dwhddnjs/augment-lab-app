@@ -1,0 +1,24 @@
+# API_HOST(예: augmentlab-api.duckdns.org)로 HTTPS 인증서를 자동으로 받고 api로 넘긴다.
+# 접근 로그는 남기지 않는다(토큰·구글 code가 실릴 수 있다). Caddy는 Authorization 헤더를 로그에서 기본으로 가린다
+{$API_HOST} {
+	encode gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		-Server
+	}
+
+	# Google Search Console 소유 확인 파일(deploy/site/google*.html, 커밋하지 않고 VM에만)
+	@verify path /google*.html
+	handle @verify {
+		root * /srv
+		file_server
+	}
+
+	handle {
+		reverse_proxy api:3000
+	}
+}
