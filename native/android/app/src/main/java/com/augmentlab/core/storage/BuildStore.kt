@@ -8,6 +8,8 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import kotlin.random.Random
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 
 /** 키 하나 = 파일 하나. `builds:v1`처럼 커질 수 있는 값을 원자적으로 쓴다(storage.md §1). 앱은 `context.filesDir`을 넘긴다. */
 class FileKeyValueStore(private val directory: File) : KeyValueStore {
@@ -52,11 +54,17 @@ class BuildStore(
     var readFailed = false
         private set
 
+    /** 원문이 있는데 JSON 배열로 안 읽힘(깨진 JSON). `"[]"`는 아니다 — 동기화가 "전부 지움"으로 읽지 않게(spec sync.md §3.1) */
+    var corrupt = false
+        private set
+
     /** RN `readAll`. 캐시가 있으면 그대로. 읽기 예외(저장소 오류)면 빈 목록 + readFailed. */
     fun load(): List<SavedBuild> {
         builds?.let { return it }
         val loaded = try {
-            Builds.sortedDesc(Builds.parse(store.get(KEY))).also { readFailed = false }
+            val raw = store.get(KEY)
+            corrupt = !raw.isNullOrEmpty() && runCatching { Json.parseToJsonElement(raw) }.getOrNull() !is JsonArray
+            Builds.sortedDesc(Builds.parse(raw)).also { readFailed = false }
         } catch (_: Exception) {
             readFailed = true
             emptyList()
@@ -97,6 +105,21 @@ class BuildStore(
         commit(before.filter { it.id != id }, rollback = before)
     }
 
+    /**
+     * 서버에서 온 빌드를 **id·createdAt 그대로** 넣고(이미 있으면 건너뜀) [dels]를 뺀 뒤 최신순으로 한 번에 쓴다(spec sync.md §3.3).
+     * [save]는 새 id를 만들어서 이 용도로 못 쓴다. 바뀔 게 없으면 쓰지 않는다. 실패하면 되돌리고 던진다.
+     */
+    fun merge(puts: List<SavedBuild>, dels: List<String>) {
+        if (puts.isEmpty() && dels.isEmpty()) return
+        val before = readForWrite()
+        val gone = dels.toSet()
+        val kept = before.filter { it.id !in gone }
+        val have = kept.mapTo(HashSet()) { it.id }
+        val added = puts.filter { have.add(it.id) }
+        if (added.isEmpty() && kept.size == before.size) return
+        commit(Builds.sortedDesc(kept + added), rollback = before)
+    }
+
     /** 지난 읽기가 실패했으면 다시 읽고, 또 실패하면 던진다. */
     private fun readForWrite(): List<SavedBuild> {
         if (readFailed) builds = null
@@ -110,6 +133,7 @@ class BuildStore(
         builds = next
         try {
             store.set(KEY, Builds.stringify(next))
+            corrupt = false
         } catch (e: Exception) {
             builds = rollback
             throw e
