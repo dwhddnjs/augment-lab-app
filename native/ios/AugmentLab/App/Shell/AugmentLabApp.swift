@@ -9,6 +9,9 @@ struct AugmentLabApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @State private var settings: AppSettings
     @State private var router: Router
+    @State private var account: AccountStore
+    @State private var sync: SyncService
+    private let updater = DataUpdater()
 
     init() {
         Analytics.start()
@@ -18,13 +21,21 @@ struct AugmentLabApp: App {
         Self.styleNavigationBars()
         let gameData: GameDataStore
         do {
-            gameData = try GameDataStore(locale: settings.locale)
+            // 받아 둔 데이터 릴리스(I-73)가 있으면 그것, 없으면 번들
+            gameData = try GameDataStore(locale: settings.locale) { try DataRelease.load(locale: $0) ?? GameData.bundled(locale: $0) }
         } catch {
             // 번들 JSON이 깨졌다 = 빌드가 잘못됐다. 데이터 없이 띄울 화면이 없다.
             fatalError("번들 게임 데이터를 읽지 못함: \(error)")
         }
+        let builds = BuildStore()
+        let account = AccountStore()
+        let sync = SyncService(account: account, builds: builds)
         _settings = State(initialValue: settings)
-        _router = State(initialValue: Router(settings: settings, gameData: gameData, builds: BuildStore()))
+        _router = State(initialValue: Router(settings: settings, gameData: gameData, builds: builds))
+        _account = State(initialValue: account)
+        _sync = State(initialValue: sync)
+        updater.start()
+        sync.start()
         #if DEBUG
         Route.selfCheck()
         #endif
@@ -35,14 +46,21 @@ struct AugmentLabApp: App {
             RootView()
                 .appEnvironment(router)
                 .appSettings(settings)
+                .environment(account)
+                .environment(sync)
                 // 데이터(챔피언·증강·아이템 이름)는 로케일을 따라 다시 읽는다
                 .onChange(of: settings.locale) { _, locale in router.gameData.setLocale(locale) }
         }
         // 체류시간에서 백그라운드 시간을 뺀다 (§7 screen_left)
         .onChange(of: scenePhase) { _, phase in
             switch phase {
-            case .background: Analytics.appDidEnterBackground()
-            case .active: Analytics.appDidBecomeActive()
+            case .background:
+                Analytics.appDidEnterBackground()
+                sync.onBackground()
+            case .active:
+                Analytics.appDidBecomeActive()
+                sync.onForeground()
+                updater.onForeground()
             default: break
             }
         }
