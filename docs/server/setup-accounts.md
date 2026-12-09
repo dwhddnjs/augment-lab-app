@@ -53,7 +53,7 @@ Claude가 대신할 수 없는 가입·결제 수단·콘솔 설정이다. 해�
    - `CLOUDFLARE_API_TOKEN`(Pages 편집 권한만), `CLOUDFLARE_ACCOUNT_ID`
 2. 크론용 **fine-grained PAT**: Settings(개인) → Developer settings → Fine-grained tokens → 저장소 = 이 저장소만, 권한 Contents·Pull requests·Issues = Read and write, 만료 1년 → 저장소 Secret `DATA_BOT_TOKEN`.
 3. 저장소 Settings → General → **Allow auto-merge** 켜기.
-4. Branches → main 보호 규칙: 필수 상태 체크에 CI 이름 4개(S-08이 알려 줌).
+4. Branches → main 보호 규칙: 필수 상태 체크 `android`·`ios`·`web`(GitHub Actions 앱), 관리자 우회 허용, 강제 푸시·삭제 금지. `server`는 넣지 않는다 — 데이터 자동 PR(`data/`만 바꿈)에선 돌지 않아 그 PR이 영원히 대기한다.
 
 ## 7. 개인정보·스토어
 1. 개인정보처리방침에 추가: 수집 항목(이메일, 로그인 수단 식별자, 빌드 데이터), 목적(로그인·기기 간 동기화), 보관(탈퇴 즉시 삭제, 백업은 최대 4주 뒤 사라짐), 삭제 방법(앱·웹 마이페이지 "계정 삭제").
