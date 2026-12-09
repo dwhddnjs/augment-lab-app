@@ -37,6 +37,7 @@ struct MyPageScreen: View {
         let row = palette.surface.raised
         let icon = palette.text.primary
         List {
+            AccountSection()
             // Picker 스타일은 RN처럼 기본(automatic) — 리스트 안에선 행 어디를 눌러도 메뉴가 열린다. `.menu`를 박으면 오른쪽 값만 눌린다.
             Section(t("general")) {
                 Picker(selection: Binding { settings.theme } set: { settings.setTheme($0) }) {
