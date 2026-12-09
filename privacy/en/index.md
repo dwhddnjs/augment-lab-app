@@ -54,7 +54,7 @@ The providers below process data on our behalf. Data is sent over the internet w
 
 | Provider | Service | Location | Data | Retention |
 |---|---|---|---|---|
-| Oracle Corporation (Oracle Cloud) | Server and database hosting, backup storage | Republic of Korea | Section 2 data | As in section 2. Backups up to 4 weeks after creation |
+| Oracle Corporation (Oracle Cloud) | Server and database hosting, backup storage | Republic of Korea | Section 2 data | As in section 2. Backups up to 4 weeks after creation (operator copy: see section 6) |
 | Google LLC (Gmail) | Sending sign-in code emails | United States | Email address, sign-in code | Per Google's policy |
 | Cloudflare, Inc. | Delivering the website and game data | United States and other Cloudflare data centers | Connection data (IP address) | Per Cloudflare's policy |
 | PostHog, Inc. | App usage analytics and session replay | United States | Section 4 usage, session replay, device, app and connection data | 1 year from collection (session replays 30 days) |
@@ -64,7 +64,7 @@ If you do not sign in, nothing is sent to Oracle or Gmail. If you do not want th
 
 ### 6. Retention and deletion
 - **Deleting your account**: My Page → "Delete account" in the App or on the web ([augmentlab.pages.dev/en/mypage](https://augmentlab.pages.dev/en/mypage)). Your account, sign-in methods, builds and sign-in records are deleted from our server immediately, and Sign in with Apple is revoked. Builds on your device remain.
-- Copies in server backups (stored encrypted) are deleted automatically within 4 weeks of creation.
+- Copies in server backups (stored encrypted) are deleted automatically within 4 weeks of creation. An encrypted monthly copy kept on the operator's computer in case of server failure is deleted when the next month's copy is taken, so it remains for up to about 2 months.
 - If you cannot delete your account yourself (for example, you removed the App), email us below and we will delete it.
 - Data held by the providers in section 5 is deleted automatically after the periods listed there. Data on your device is deleted immediately when you delete the App.
 
