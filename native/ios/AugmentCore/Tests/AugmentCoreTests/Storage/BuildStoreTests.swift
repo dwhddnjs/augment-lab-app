@@ -175,3 +175,51 @@ struct BuildStoreTests {
         #expect(try file.get(BuildStore.key) == nil)
     }
 }
+
+/// I-72: 동기화가 쓰는 corrupt·merge
+@MainActor
+struct BuildStoreSyncTests {
+    let disk = MemoryKeyValueStore()
+    var onDiskIds: [String] { (JSONValue.parse(disk.values[BuildStore.key] ?? "[]")?.array ?? []).compactMap { v in
+        if case .object(let o) = v { o["id"]?.string } else { nil }
+    } }
+
+    func remote(_ id: String, _ createdAt: String) -> SavedBuild {
+        SavedBuild(id: id, championId: "Garen", augmentIds: [], itemIds: [], createdAt: createdAt)
+    }
+
+    @Test func corruptOnlyForBrokenJSON() {
+        for (raw, want) in [("{깨짐", true), (#"{"a":1}"#, true), ("[]", false)] {
+            disk.values[BuildStore.key] = raw
+            let store = BuildStore(store: disk)
+            store.load()
+            #expect(store.corrupt == want, "\(raw)")
+        }
+        disk.values[BuildStore.key] = nil
+        let store = BuildStore(store: disk)
+        store.load()
+        #expect(store.corrupt == false)
+    }
+
+    @Test func mergeKeepsIdAndCreatedAt() throws {
+        let store = BuildStore(store: disk)
+        let mine = try store.save(championId: "Garen", augmentIds: [], itemIds: [])
+        var dup = mine
+        dup.championId = "Other"
+        try store.merge(puts: [remote("r0", "2020-01-01T00:00:00.000Z"), remote("r1", "2099-01-01T00:00:00.000Z"), dup], dels: [])
+        #expect(onDiskIds == ["r1", mine.id, "r0"])
+        #expect(store.get(mine.id)?.championId == "Garen")
+        try store.merge(puts: [], dels: ["r1", "nope"])
+        #expect(onDiskIds == [mine.id, "r0"])
+    }
+
+    @Test func mergeNoopDoesNotWriteAndFailureRollsBack() throws {
+        let store = BuildStore(store: disk)
+        let mine = try store.save(championId: "Garen", augmentIds: [], itemIds: [])
+        disk.failWrites = true
+        try store.merge(puts: [mine], dels: ["nope"]) // 바뀔 게 없으면 쓰지 않는다 → 실패도 없다
+        #expect(throws: (any Error).self) { try store.merge(puts: [remote("r1", "2099-01-01T00:00:00.000Z")], dels: []) }
+        #expect(store.get("r1") == nil)
+        #expect(onDiskIds == [mine.id])
+    }
+}
