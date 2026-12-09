@@ -41,6 +41,7 @@ public struct GameData: Sendable {
         cdn = CDN(ddragonVersion: version.ddragonVersion)
 
         augments = try load("augments.\(l).json")
+        CDN.registerAugmentIconURLs(augments)
         augmentsById = Dictionary(augments.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         augmentPool = augments.filter { $0.modes.contains("aram") }
 

@@ -11,6 +11,8 @@ public struct Augment: Codable, Hashable, Identifiable, Sendable {
     public var rarity: Rarity
     /// CDragon 상대 경로. URL은 `CDN.augmentImageURLs(_:)`.
     public var iconPath: String
+    /// 원본 CDN에 없는 아이콘의 발행 주소(…/data/v1/img/…). 있으면 이미지 체인 맨 앞(data-release.md §1)
+    public var iconUrl: String?
     /// 값이 없는 항목이 1개 있다(`one-trick`은 빈 문자열).
     public var augmentNameId: String?
     /// 빈 배열이면 어느 풀에도 없다(미출시·제거). 조회용으로만 남는다.
@@ -19,7 +21,7 @@ public struct Augment: Codable, Hashable, Identifiable, Sendable {
     public var transmuted: Bool
 
     enum CodingKeys: String, CodingKey {
-        case id, name, description, rarity, iconPath, augmentNameId, modes, transmuted
+        case id, name, description, rarity, iconPath, iconUrl, augmentNameId, modes, transmuted
     }
 
     public init(from decoder: Decoder) throws {
@@ -29,6 +31,7 @@ public struct Augment: Codable, Hashable, Identifiable, Sendable {
         description = try c.decode(String.self, forKey: .description)
         rarity = try c.decode(Rarity.self, forKey: .rarity)
         iconPath = try c.decode(String.self, forKey: .iconPath)
+        iconUrl = try c.decodeIfPresent(String.self, forKey: .iconUrl)
         augmentNameId = try c.decodeIfPresent(String.self, forKey: .augmentNameId)
         modes = try c.decodeIfPresent([String].self, forKey: .modes) ?? []
         transmuted = try c.decodeIfPresent(Bool.self, forKey: .transmuted) ?? false

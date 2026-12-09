@@ -29,12 +29,23 @@ public struct CDN: Hashable, Sendable {
         url("\(cdragonBase)/plugins/rcp-be-lol-game-data/global/default\(stripAssetPrefix(iconPath))")
     }
 
-    /// 증강 아이콘 폴백 순서 large → base → small. 로더·프리웜이 같은 순서를 쓴다.
+    /// iconPath → iconUrl(증강 JSON의 선택 필드). GameData가 읽을 때 채운다 — 비어 있으면 체인은 예전 그대로
+    private static let iconURLLock = NSLock()
+    nonisolated(unsafe) private static var iconURLs: [String: URL] = [:]
+
+    public static func registerAugmentIconURLs(_ augments: [Augment]) {
+        let pairs = augments.compactMap { a in a.iconUrl.flatMap(URL.init(string:)).map { (a.iconPath, $0) } }
+        guard !pairs.isEmpty else { return }
+        iconURLLock.withLock { for (k, v) in pairs { iconURLs[k] = v } }
+    }
+
+    /// 증강 아이콘 폴백 순서 [iconUrl?] → large → base → small. 로더·프리웜이 같은 순서를 쓴다.
     /// 앱에 넣어 둔 아이콘(`localAugmentIcon`)이면 받을 게 없어 빈 목록.
     public static func augmentImageURLs(_ iconPath: String) -> [URL] {
         if localAugmentIcon(iconPath) != nil { return [] }
         let game = "\(cdragonBase)/game\(stripAssetPrefix(iconPath))"
-        return [
+        let published = iconURLLock.withLock { iconURLs[iconPath] }
+        return (published.map { [$0] } ?? []) + [
             url(regexReplace(game, #"_small(\.\w+)$"#, "_large$1", ignoreCase: true)),
             url(regexReplace(game, #"_small(\.\w+)$"#, "$1", ignoreCase: true)),
             cdragonIconURL(iconPath),
