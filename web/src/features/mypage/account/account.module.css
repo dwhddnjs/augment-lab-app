@@ -1,0 +1,136 @@
+/* 로그인 시트 — 모바일은 아래에서 올라오는 시트, 데스크톱은 가운데 패널(내용 높이만큼) */
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-three);
+  padding: var(--space-four) var(--space-four) calc(var(--space-five) + env(safe-area-inset-bottom));
+}
+/* 모바일: 위까지 차는 큰 시트 대신 내용 높이만큼 아래에서(모달 기본 .sheetPanel의 top을 풀려고 두 번) */
+@media (max-width: 767px) {
+  .sheet.sheet {
+    top: auto;
+    max-height: calc(100dvh - max(env(safe-area-inset-top), var(--space-double)));
+  }
+}
+@media (min-width: 768px) {
+  /* 모달 기본 .sheetPanel(높이 860)보다 앞서려고 두 번 — 로그인 패널은 내용 높이, 폭 440 */
+  .sheet.sheet {
+    width: min(440px, calc(100vw - 2 * var(--space-five)));
+    height: auto;
+    max-height: calc(100dvh - 2 * var(--space-five));
+    padding-bottom: var(--space-four);
+  }
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-two);
+}
+.title {
+  margin: 0;
+  color: var(--text-primary);
+}
+.close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.lead,
+.note {
+  margin: 0;
+  color: var(--text-secondary);
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-two);
+}
+.label {
+  color: var(--text-secondary);
+}
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 50px;
+  padding: 0 var(--space-three);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font: inherit;
+}
+.input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+.input::placeholder {
+  color: var(--text-tertiary);
+}
+/* 6자리 — 글자 사이를 벌려 칸처럼 */
+.code {
+  letter-spacing: 0.5em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.button {
+  height: 50px;
+  padding: 0 var(--space-three);
+  border-radius: var(--radius-full);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.primary {
+  border: none;
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+.secondary {
+  border: 1px solid var(--border-default);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+}
+.or {
+  display: flex;
+  align-items: center;
+  gap: var(--space-two);
+  color: var(--text-tertiary);
+}
+.or::before,
+.or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-subtle);
+}
+.links {
+  display: flex;
+  justify-content: space-between;
+}
+.link {
+  padding: var(--space-one) 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+}
+.link:disabled {
+  color: var(--text-disabled);
+  cursor: default;
+}
+.error {
+  margin: 0;
+  color: var(--status-danger);
+}
