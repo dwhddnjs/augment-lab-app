@@ -70,7 +70,7 @@ cd .claude/worktrees/<ID> && npm --prefix web ci
 3. **작업 파일에 기록**: 체크리스트 `- [x]`(사용자 확인 항목은 `[ ]`로 둔다), `status: done`, 진행 기록(날짜 · 한 일 · 공개 API · 주의점 · 사용자가 볼 것). 커밋.
 4. `git push -u origin web/<ID>` → `gh pr create --base dev` → `gh pr merge --merge`. `--delete-branch`는 쓰지 않는다(워크트리 안에서 브랜치를 바꾸려 한다).
 5. 보드에 머지 한 줄(PR 번호, 새로 시작가능해진 ID). 정리: 저장소 루트로 가서 `git worktree remove .claude/worktrees/<ID> && git branch -D web/<ID> && git push -q origin --delete web/<ID>`.
-6. 다음 시작가능 작업을 골라 1부터 다시(5시간 한도 95% 경고 전까지). 사용자 메인 체크아웃의 `dev`는 사용자가 직접 `git pull` 한다.
+6. 다음 시작가능 작업을 골라 1부터 다시(5시간 한도 97% 경고 전까지). 사용자 메인 체크아웃의 `dev`는 사용자가 직접 `git pull` 한다.
 
 ## 웹 적응 (이것만 앱과 다르고, 나머지는 spec 그대로)
 

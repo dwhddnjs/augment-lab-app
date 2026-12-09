@@ -1,0 +1,24 @@
+# iOS: AugmentCore `swift test`만(앱 빌드·시뮬레이터 없음). 저장소 data/ JSON을 그대로 읽는다
+name: ci-ios
+
+on:
+  pull_request:
+    paths: ['native/ios/**', 'data/**', '.github/workflows/ci-ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: make -C native/ios test
