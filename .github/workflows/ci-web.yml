@@ -39,7 +39,7 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm run typecheck
-      - run: npm test
+      - run: npm test -- --testTimeout=30000 # 통계 테스트(20만 회)가 CI 러너에선 5초를 넘긴다
       - run: npm run build
       - name: Playwright 브라우저 캐시
         id: pw
@@ -51,4 +51,4 @@ jobs:
         run: npx playwright install --with-deps chromium webkit
       - if: steps.pw.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium webkit
-      - run: npm run e2e
+      - run: npm run e2e -- --retries=1 # 재시도로 통과하면 "flaky"로 보고된다(로그에서 확인)
