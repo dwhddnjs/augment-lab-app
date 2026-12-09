@@ -15,7 +15,7 @@ Claude가 대신할 수 없는 가입·결제 수단·콘솔 설정이다. 해�
 | 9 | 1년에 한 번 | – | – |
 
 ## 1. Oracle Cloud
-1. oracle.com/cloud/free 가입(카드 인증 — 무료 한도 안에서는 청구 없음), 홈 리전 **서울** 또는 **춘천**(나중에 못 바꾼다).
+1. oracle.com/cloud/free 가입(카드 인증 — 무료 한도 안에서는 청구 없음), 홈 리전은 나중에 못 바꾼다. 2026-12 신규 무료 가입엔 한국 리전이 없어 **오사카(`ap-osaka-1`)**로 정했다(AD 1개). 한국·해외 사용자 모두 지연은 체감 없음 — 서버엔 로그인·동기화만 오고 웹·데이터는 Cloudflare.
 2. 결제 → **Upgrade to Pay As You Go**. 그다음 **예산(Budget) 1원 알림**을 이메일로.
 3. Compute → Instance 만들기: 이미지 Ubuntu 24.04, Shape `VM.Standard.A1.Flex` 2 OCPU·12GB, 부트 볼륨 100GB, SSH 공개 키 붙여 넣기.
    - "Out of capacity"가 나오면 몇 시간 뒤 다시. 며칠 계속이면 플랜 B(집 PC).

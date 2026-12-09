@@ -66,6 +66,7 @@ df -h / && docker system df                                                     
 ## 4. 백업
 
 1. Oracle 콘솔 → Object Storage → 버킷 `augmentlab-backup`(비공개) → **수명 주기 규칙** 2개: 접두어 `daily/` 7일 뒤 삭제, `weekly/` 28일 뒤 삭제.
+   규칙을 걸기 전에 Identity → Policies에 정책 하나(없으면 `InsufficientServicePermissions`): `Allow service objectstorage-<리전> to manage object-family in tenancy where target.bucket.name='augmentlab-backup'`
 2. 프로필 → **Customer Secret Keys** → 키 생성 → `.env`의 `BACKUP_S3_KEY_ID`·`BACKUP_S3_SECRET`. `BACKUP_S3_ENDPOINT`의 `NAMESPACE`는 테넌시 정보의 "Object Storage 네임스페이스".
 3. `BACKUP_PASSPHRASE`를 정하고 **비밀번호 관리자에도** 적는다(잃으면 백업을 못 연다).
 4. cron(매일 03:17 UTC = 12:17 KST):

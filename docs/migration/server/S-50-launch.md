@@ -63,3 +63,11 @@ spec: docs/server/setup-accounts.md, docs/server/deploy.md
 - iOS `PrivacyInfo.xcprivacy`에 기타 사용자 콘텐츠(동기화 빌드, 연결됨·앱 기능) 추가 — 이메일·사용자 ID는 I-70에서 이미 있음.
 - 콘솔에 그대로 옮길 표: iOS `RELEASE.md` §7(앱 개인정보 라벨), Android `RELEASE.md` §7(데이터 보안 — "계정·로그인 없음"이던 표를 이메일·사용자 ID·빌드·계정 삭제 URL로 고침). setup-accounts §7은 두 표를 가리킨다.
 - 분석(PostHog·Sentry)은 계정 ID를 받지 않아 "사용자와 연결 안 됨" 그대로.
+
+### 2026-12-10 · Oracle 계정·네트워크·백업 버킷(VM은 자리 대기)
+- 홈 리전 **오사카 `ap-osaka-1`**(신규 무료 가입에 한국 리전 없음, AD 1개). 무료 계정 유지 — PAYG 업그레이드는 3일 안에 A1이 안 잡히면 재검토. 문서의 춘천·서울 표기·`.env.example` 백업 리전을 오사카로.
+- VCN `augmentlab-vcn`(VCN 마법사 — 인스턴스 화면의 "새 VCN"은 공인 IP 스위치가 잠긴다), 기본 보안 목록에 TCP 80·443.
+- A1 `VM.Standard.A1.Flex`는 2 OCPU·1 OCPU 모두 "Out of host capacity" → 사용자 맥에서 OCI CLI 재시도 스크립트(2 OCPU → 3분 → 1 OCPU → 2분, 이름 `augmentlab-api`가 생기면 멈춤). 시도 간격 1분이면 `TooManyRequests`.
+- DuckDNS `augmentlab-api.duckdns.org` — 만들 때 접속한 PC의 IP(=집 IP)가 들어간다 → VM IP 전까지 `127.0.0.1`.
+- 백업 버킷 `augmentlab-backup`(비공개) + 수명 주기 `daily/` 7일·`weekly/` 28일. 수명 주기는 서비스 권한이 있어야 걸린다 → IAM 정책 `augmentlab-backup-lifecycle`: `Allow service objectstorage-ap-osaka-1 to manage object-family in tenancy where target.bucket.name='augmentlab-backup'`(런북 §4에 없던 단계). Customer Secret Key는 만든 뒤 몇 분 지나야 S3 서명이 통한다.
+- VM `.env` 값(비밀값 포함)은 사용자 맥에만 모아 둠. 남은 것: VM 확보 → 런북 §1, Gmail·구글·애플·GitHub 콘솔.
