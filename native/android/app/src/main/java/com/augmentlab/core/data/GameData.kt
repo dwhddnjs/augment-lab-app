@@ -43,6 +43,7 @@ class GameData(val locale: AppLocale, read: (String) -> String) {
         augments = json.decodeFromString(read("augments.$l.json"))
         augmentsById = augments.byFirst { it.id }
         augmentPool = augments.filter { "aram" in it.modes }
+        Cdn.registerAugmentIcons(augments)
 
         champions = json.decodeFromString(read("champions.$l.json"))
         championsById = champions.byFirst { it.id }

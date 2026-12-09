@@ -11,6 +11,18 @@ class Cdn(val ddragonVersion: String) {
     companion object {
         const val DDRAGON = "https://ddragon.leagueoflegends.com"
         const val CDRAGON = "https://raw.communitydragon.org/latest"
+        /** 우리 데이터 발행(Cloudflare Pages) — 게임 데이터 릴리스·원본 CDN에 없는 증강 아이콘 */
+        const val DATA_ORIGIN = "https://augmentlab.pages.dev"
+
+        /** iconPath → 우리 CDN 아이콘. GameData가 읽을 때 채운다(백그라운드에서 새 릴리스를 검사할 때도) */
+        private val augmentIcons = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+        fun registerAugmentIcons(augments: List<Augment>) {
+            for (a in augments) {
+                val url = a.iconUrl?.takeIf { it.isNotBlank() } ?: continue
+                augmentIcons[a.iconPath] = if (url.startsWith("/")) DATA_ORIGIN + url else url
+            }
+        }
 
         /** 와이드 스플래시(버전 없음) — 빌드 상세 배너 */
         fun championSplashUrl(championId: String) = "$DDRAGON/cdn/img/champion/splash/${championId}_0.jpg"
@@ -23,12 +35,13 @@ class Cdn(val ddragonVersion: String) {
 
         /**
          * 증강 아이콘 폴백 순서 large → base → small. 로더·프리웜이 같은 순서를 쓴다.
-         * 앱에 넣어 둔 아이콘(`localAugmentIcon`)이면 받을 게 없어 빈 목록.
+         * 앱에 넣어 둔 아이콘(`localAugmentIcon`)이면 받을 게 없어 빈 목록. 데이터에 `iconUrl`이 있으면 그게 맨 앞.
          */
         fun augmentImageUrls(iconPath: String): List<String> {
             if (localAugmentIcon(iconPath) != null) return emptyList()
             val game = "$CDRAGON/game${stripAssetPrefix(iconPath)}"
-            return listOf(game.replace(SMALL, "_large$1"), game.replace(SMALL, "$1"), cdragonIconUrl(iconPath))
+            val cdragon = listOf(game.replace(SMALL, "_large$1"), game.replace(SMALL, "$1"), cdragonIconUrl(iconPath))
+            return augmentIcons[iconPath]?.let { listOf(it) + cdragon } ?: cdragon
         }
 
         /** CDragon에 컬러 원본이 없어 앱에 넣어 둔 증강 아이콘 10개 → drawable 이름(`R.drawable.augments_<이름>`) */
