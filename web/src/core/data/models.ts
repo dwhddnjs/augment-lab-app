@@ -12,6 +12,8 @@ export interface Augment {
   rarity: AugmentRarity
   /** CDragon 상대 경로("/lol-game-data/assets/…_small.png") — cdn.ts의 augmentImageUrls로 바꾼다 */
   iconPath: string
+  /** 원본 CDN에 없는 아이콘의 발행 주소(…/data/v1/img/…). 있으면 이미지 체인 맨 앞(data-release.md §1) */
+  iconUrl?: string
   /** CDragon augmentNameId. 빈 값이 하나 있다(one-trick) */
   augmentNameId?: string
   /** 빈 배열이면 어느 풀에도 없다(옛 빌드 조회용으로만 남김) */

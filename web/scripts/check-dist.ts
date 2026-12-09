@@ -2,9 +2,11 @@
 //  1. HTML 집합 = prerenderPages 집합(챔피언 172×2·증강 233×2·정적·앱 셸·404)
 //  2. 페이지마다 <html lang>·<title>. 색인 페이지: description·canonical·hreflang 3종·og:title·og:image, noindex 없음. 앱 화면: noindex
 //  3. sitemap.xml <loc> 집합 = 색인 페이지 집합
+//  4. 게임 데이터 발행(data/v1/manifest.json + 해시 파일 15개)
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { prerenderPages } from '../src/seo/prerender-pages.ts'
 import { absolute } from '../src/seo/site.ts'
+import { DATA_FILES, type ReleaseManifest } from './emit-data-release.ts'
 
 const dist = new URL('../dist/client/', import.meta.url)
 const errors: string[] = []
@@ -67,8 +69,19 @@ else {
 for (const f of ['robots.txt', '_redirects', '_headers', 'og/ko.png', 'og/en.png'])
   if (!existsSync(new URL(f, dist))) fail(`${f} 없음`)
 
+const manifestFile = new URL('data/v1/manifest.json', dist)
+if (!existsSync(manifestFile)) fail('data/v1/manifest.json 없음 — emit-data-release 확인')
+else {
+  const m = JSON.parse(readFileSync(manifestFile, 'utf8')) as ReleaseManifest
+  for (const name of DATA_FILES) {
+    const f = m.files[name]
+    if (!f) fail(`매니페스트에 ${name} 없음`)
+    else if (!existsSync(new URL(f.path.slice(1), dist))) fail(`발행 파일 없음: ${f.path}`)
+  }
+}
+
 if (errors.length) {
   console.error(`check-dist: ${errors.length}건\n${errors.slice(0, 50).join('\n')}`)
   process.exit(1)
 }
-console.log(`check-dist: HTML ${actual.size}장 · 색인 ${pages.filter((p) => !p.sitemap?.exclude).length}장 통과`)
+console.log(`check-dist: HTML ${actual.size}장 · 색인 ${pages.filter((p) => !p.sitemap?.exclude).length}장 · 데이터 ${DATA_FILES.length}개 통과`)

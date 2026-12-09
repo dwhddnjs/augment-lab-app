@@ -45,15 +45,22 @@ export function localAugmentIcon(iconPath: string): string | undefined {
   return LOCAL_AUGMENT_ICONS.has(name) ? `/img/augments_${name}.png` : undefined
 }
 
+/** iconPath → iconUrl(증강 JSON의 선택 필드). loadGameData가 채운다 — 비어 있으면 체인은 예전 그대로 */
+const iconUrls = new Map<string, string>()
+export function registerAugmentIconUrls(augments: ReadonlyArray<{ iconPath: string; iconUrl?: string }>) {
+  for (const a of augments) if (a.iconUrl) iconUrls.set(a.iconPath, a.iconUrl)
+}
+
 /**
- * 증강 아이콘 폴백 체인 [large, base, small] — 첫 성공 주소를 쓴다.
+ * 증강 아이콘 폴백 체인 [iconUrl?, large, base, small] — 첫 성공 주소를 쓴다.
  * large: CDragon game/ 아래 `_small` → `_large`, base: `_small` 제거, small: cdragonIconUrl.
  * 로컬 아이콘이면 받을 게 없어 []다.
  */
 export function augmentImageUrls(iconPath: string): string[] {
   if (localAugmentIcon(iconPath)) return []
   const game = `${CDRAGON}/game${stripAssetPrefix(iconPath)}`
-  return [game.replace(/_small(\.\w+)$/i, '_large$1'), game.replace(/_small(\.\w+)$/i, '$1'), cdragonIconUrl(iconPath)]
+  const published = iconUrls.get(iconPath)
+  return [...(published ? [published] : []), game.replace(/_small(\.\w+)$/i, '_large$1'), game.replace(/_small(\.\w+)$/i, '$1'), cdragonIconUrl(iconPath)]
 }
 
 const CLASS_ICON_TAGS = new Set(['Fighter', 'Mage', 'Assassin', 'Tank', 'Marksman', 'Support'])
