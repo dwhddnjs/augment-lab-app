@@ -1929,7 +1929,7 @@
     "description": "Upgrades an ability: casting summons an untargetable clone that moves up to 500 toward your cursor and recasts it after 0.25s.",
     "rarity": "prismatic",
     "iconPath": "/lol-game-data/assets/ASSETS/UX/Kiwi/Augments/Icons/GenericAbilityAugmentIcon_Prismatic.png",
-    "augmentNameId": "Ability_SelfAOE_DoubleCast",
+    "augmentNameId": "EchoCast",
     "modes": [
       "aram"
     ]
@@ -2263,11 +2263,13 @@
   {
     "id": "surge-field",
     "name": "Surge Field",
-    "description": "Your ultimate spawns a zone granting ability haste and move speed. Inside, reflect 20% of your damage.",
+    "description": "Replace a summoner spell with Surge Field: a 10s zone granting 150 Ability Haste, 40% Move Speed, +30% champion damage as magic.",
     "rarity": "prismatic",
     "iconPath": "/lol-game-data/assets/ASSETS/UX/Kiwi/Augments/Icons/SurgeField_small.png",
     "augmentNameId": "SurgeField",
-    "modes": []
+    "modes": [
+      "aram"
+    ]
   },
   {
     "id": "stay-resolute",

@@ -498,7 +498,7 @@
   {
     "id": "1086",
     "name": "도란의 활",
-    "description": "<mainText><stats>공격력 <attention>8</attention><br>공격 속도 <attention>15%</attention><br>모든 피해 흡혈 <attention>1.5%</attention></stats><br><br></mainText>",
+    "description": "<mainText><stats>공격력 <attention>7</attention><br>공격 속도 <attention>15%</attention><br>모든 피해 흡혈 <attention>1.5%</attention></stats><br><br></mainText>",
     "plaintext": "",
     "gold": {
       "base": 400,
@@ -513,7 +513,7 @@
       "Lane"
     ],
     "stats": {
-      "attackdamage": 8,
+      "attackdamage": 7,
       "attackspeed": 0.15,
       "omnivamp": 0.015
     },
@@ -624,7 +624,7 @@
   {
     "id": "1120",
     "name": "도란의 투구",
-    "description": "<mainText><stats>체력 <attention>140</attention><br>방어력 <attention>10</attention><br>마법 저항력 <attention>10</attention></stats><br><br><passive>도움의 손길</passive><br>기본 공격 시 미니언에게 <physicalDamage>5의 추가 물리 피해</physicalDamage>를 입힙니다.</mainText>",
+    "description": "<mainText><stats>체력 <attention>150</attention><br>방어력 <attention>8</attention><br>마법 저항력 <attention>8</attention></stats><br><br><passive>도움의 손길</passive><br>기본 공격 시 미니언에게 <physicalDamage>5의 추가 물리 피해</physicalDamage>를 입힙니다.</mainText>",
     "plaintext": "",
     "gold": {
       "base": 450,
@@ -639,9 +639,9 @@
       "Lane"
     ],
     "stats": {
-      "hp": 140,
-      "armor": 10,
-      "spellblock": 10
+      "hp": 150,
+      "armor": 8,
+      "spellblock": 8
     },
     "imageKey": "1120.png"
   },
@@ -958,7 +958,7 @@
   {
     "id": "2501",
     "name": "지배자의 피갑옷",
-    "description": "<mainText><stats>공격력 <attention>30</attention><br>체력 <attention>550</attention></stats><br><br><passive>폭정</passive><br><healing>추가 체력</healing>의 2.5%에 해당하는 <scaleAD>공격력</scaleAD>을 얻습니다. <br><br><passive>응징</passive><br>잃은 체력에 비례해 <scaleAD>공격력</scaleAD>이 12%까지 증가합니다. </mainText>",
+    "description": "<mainText><stats>공격력 <attention>40</attention><br>체력 <attention>550</attention></stats><br><br><passive>폭정</passive><br><healing>추가 체력</healing>의 2.5%에 해당하는 <scaleAD>공격력</scaleAD>을 얻습니다. <br><br><passive>응징</passive><br>잃은 체력에 비례해 <scaleAD>공격력</scaleAD>이 10%까지 증가합니다. </mainText>",
     "plaintext": "",
     "gold": {
       "base": 1000,
@@ -971,7 +971,7 @@
       "Damage"
     ],
     "stats": {
-      "attackdamage": 30,
+      "attackdamage": 40,
       "hp": 550
     },
     "imageKey": "2501.png"
@@ -1144,13 +1144,13 @@
   {
     "id": "2520",
     "name": "요새파괴자",
-    "description": "<mainText><stats>공격력 <attention>55</attention><br>물리 관통력 <attention>22</attention><br>스킬 가속 <attention>15</attention></stats><br><br><passive>성형작약</passive> (0초)<br>챔피언 또는 에픽 몬스터에게 스킬 피해를 입히면 추가로 <trueDamage>0의 고정 피해</trueDamage>를 입힙니다.<br><br><passive>파괴 공작</passive><br>피해를 입힌 후 3초 안에 챔피언 처치에 관여하면 90초 동안 파괴 공작을 얻습니다. 파괴 공작을 보유한 상태에서 에픽 몬스터 또는 포탑을 상대로 다음 기본 공격 시 3초 동안 <trueDamage>0의 고정 피해</trueDamage>를 입힙니다. </mainText>",
+    "description": "<mainText><stats>공격력 <attention>55</attention><br>물리 관통력 <attention>18</attention><br>스킬 가속 <attention>15</attention></stats><br><br><passive>성형작약</passive> (0초)<br>챔피언 또는 에픽 몬스터에게 스킬 피해를 입히면 추가로 <trueDamage>0의 고정 피해</trueDamage>를 입힙니다.<br><br><passive>파괴 공작</passive><br>피해를 입힌 후 3초 안에 챔피언 처치에 관여하면 25000초 동안 파괴 공작을 얻습니다. 파괴 공작을 보유한 상태에서 에픽 몬스터 또는 포탑을 상대로 다음 기본 공격 시 3초 동안 <trueDamage>0의 고정 피해</trueDamage>를 입힙니다. </mainText>",
     "plaintext": "",
     "gold": {
-      "base": 863,
+      "base": 663,
       "purchasable": true,
-      "total": 3200,
-      "sell": 2240
+      "total": 3000,
+      "sell": 2100
     },
     "tags": [
       "Damage",
@@ -1159,7 +1159,7 @@
     ],
     "stats": {
       "attackdamage": 55,
-      "lethality": 22,
+      "lethality": 18,
       "abilityhaste": 15
     },
     "imageKey": "2520.png"
@@ -1241,10 +1241,10 @@
     "description": "<mainText><stats>체력 <attention>600</attention><br>스킬 가속 <attention>20</attention></stats><br><br><passive>생명선</passive> (0초)<br>체력이 30% 아래로 떨어질 만큼 피해를 받으면 5초 동안 <health>최대 체력을 0</health> 얻고 지속시간 동안 <health>체력을 0</health> 회복합니다. 체력을 회복하는 동안 크기가 15% 커지고 이동 속도가 10% 증가하며 강인함을 25% 얻습니다. </mainText>",
     "plaintext": "",
     "gold": {
-      "base": 800,
+      "base": 900,
       "purchasable": true,
-      "total": 2500,
-      "sell": 1750
+      "total": 2600,
+      "sell": 1820
     },
     "tags": [
       "Health",
@@ -1333,7 +1333,7 @@
   {
     "id": "3006",
     "name": "광전사의 군화",
-    "description": "<mainText><stats>공격 속도 <attention>25%</attention><br>이동 속도 <attention>45</attention></stats><br><br></mainText>",
+    "description": "<mainText><stats>공격 속도 <attention>30%</attention><br>이동 속도 <attention>45</attention></stats><br><br></mainText>",
     "plaintext": "이동 속도와 공격 속도가 상승합니다.",
     "gold": {
       "base": 300,
@@ -1346,7 +1346,7 @@
       "Boots"
     ],
     "stats": {
-      "attackspeed": 0.25,
+      "attackspeed": 0.3,
       "movespeedFlat": 45
     },
     "imageKey": "3006.png"
@@ -1357,10 +1357,10 @@
     "description": "<mainText><stats>이동 속도 <attention>45</attention><br>모든 피해 흡혈 <attention>4%</attention></stats><br><br><passive>학살</passive><br>챔피언 처치 관여 시 모든 피해 흡혈이 0.6% 증가합니다. (최대 10회 중첩)</mainText>",
     "plaintext": "최대 마나량에 따라 공격력이 상승합니다.",
     "gold": {
-      "base": 700,
+      "base": 800,
       "purchasable": true,
-      "total": 1000,
-      "sell": 700
+      "total": 1100,
+      "sell": 770
     },
     "tags": [
       "LifeSteal",
@@ -1483,13 +1483,13 @@
   {
     "id": "3032",
     "name": "윤 탈 야생화살",
-    "description": "<mainText><stats>공격력 <attention>50</attention><br>공격 속도 <attention>40%</attention><br>치명타 확률 <attention>0%</attention></stats><br><br><passive>연습이 치명타를 낳는다</passive><br>공격 시 치명타 확률이 영구적으로 최대 25%까지 증가합니다.<br><br><passive>광풍</passive><br>적 챔피언 공격 시 6초 동안 공격 속도가 30% 증가합니다. (재사용 대기시간 30초) <br>기본 공격 시 이 스킬의 재사용 대기시간이 1초 감소합니다. 치명타 적중 시 2초 감소합니다.</mainText>",
+    "description": "<mainText><stats>공격력 <attention>50</attention><br>공격 속도 <attention>45%</attention><br>치명타 확률 <attention>0%</attention></stats><br><br><passive>연습이 치명타를 낳는다</passive><br>공격 시 치명타 확률이 영구적으로 최대 25%까지 증가합니다.<br><br><passive>광풍</passive><br>적 챔피언 공격 시 6초 동안 공격 속도가 30% 증가합니다. (재사용 대기시간 30초) <br>기본 공격 시 이 스킬의 재사용 대기시간이 1초 감소합니다. 치명타 적중 시 2초 감소합니다.</mainText>",
     "plaintext": "",
     "gold": {
-      "base": 850,
+      "base": 750,
       "purchasable": true,
-      "total": 3100,
-      "sell": 2170
+      "total": 3000,
+      "sell": 2100
     },
     "tags": [
       "Damage",
@@ -1498,7 +1498,7 @@
     ],
     "stats": {
       "attackdamage": 50,
-      "attackspeed": 0.4,
+      "attackspeed": 0.45,
       "crit": 0
     },
     "imageKey": "3032.png"
@@ -1821,10 +1821,10 @@
     "description": "<mainText><stats>체력 <attention>350</attention><br>방어력 <attention>50</attention><br>스킬 가속 <attention>10</attention></stats><br><br><passive>불사르기</passive><br>피해를 받거나 입히면 주변 적들에게 3초 동안 매초 <magicDamage>마법 피해</magicDamage>를 입힙니다. </mainText>",
     "plaintext": "방어력이 높고 주변 적에게 지속적으로 피해를 입힙니다. 적을 이동 불가 상태로 만들면 화염을 방출해 피해를 입힙니다.",
     "gold": {
-      "base": 600,
+      "base": 700,
       "purchasable": true,
-      "total": 2700,
-      "sell": 1890
+      "total": 2800,
+      "sell": 1960
     },
     "tags": [
       "Health",
@@ -1862,7 +1862,7 @@
   {
     "id": "3071",
     "name": "칠흑의 양날 도끼",
-    "description": "<mainText><stats>공격력 <attention>40</attention><br>체력 <attention>400</attention><br>스킬 가속 <attention>20</attention></stats><br><br><passive>깎아내기</passive><br>챔피언에게 <physicalDamage>물리 피해</physicalDamage>를 입히면 6초 동안 대상의 <scaleArmor>방어력을 6%</scaleArmor> 감소시킵니다. (5회 중첩)<br><br><passive>열정</passive><br><physicalDamage>물리 피해</physicalDamage>를 입히면 2초 동안 <speed>이동 속도가 20</speed> 증가합니다.</mainText>",
+    "description": "<mainText><stats>공격력 <attention>45</attention><br>체력 <attention>400</attention><br>스킬 가속 <attention>20</attention></stats><br><br><passive>깎아내기</passive><br>챔피언에게 <physicalDamage>물리 피해</physicalDamage>를 입히면 6초 동안 대상의 <scaleArmor>방어력을 6%</scaleArmor> 감소시킵니다. (5회 중첩)<br><br><passive>열정</passive><br><physicalDamage>물리 피해</physicalDamage>를 입히면 2초 동안 <speed>이동 속도가 0</speed> 증가합니다.</mainText>",
     "plaintext": "적 챔피언에게 물리 피해를 입히면 적의 방어력이 감소합니다.",
     "gold": {
       "base": 225,
@@ -1880,7 +1880,7 @@
       "AbilityHaste"
     ],
     "stats": {
-      "attackdamage": 40,
+      "attackdamage": 45,
       "hp": 400,
       "abilityhaste": 20
     },
@@ -2001,7 +2001,7 @@
   {
     "id": "3077",
     "name": "티아맷",
-    "description": "<mainText><stats>공격력 <attention>20</attention></stats><br><br><passive>쪼개기</passive><br>기본 공격 시 주변 적들에게 <physicalDamage>물리 피해</physicalDamage>를 입힙니다.<br><active>초승달</active><br>주변 적에게 <physicalDamage>물리 피해</physicalDamage>를 입힙니다.</mainText>",
+    "description": "<mainText><stats>공격력 <attention>25</attention></stats><br><br><passive>쪼개기</passive><br>기본 공격 시 주변 적들에게 <physicalDamage>물리 피해</physicalDamage>를 입힙니다.<br><active>초승달</active><br>주변 적에게 <physicalDamage>물리 피해</physicalDamage>를 입힙니다.</mainText>",
     "plaintext": "주변 적에게 근접 피해를 입힙니다.",
     "gold": {
       "base": 500,
@@ -2014,7 +2014,7 @@
       "OnHit"
     ],
     "stats": {
-      "attackdamage": 20
+      "attackdamage": 25
     },
     "imageKey": "3077.png"
   },
@@ -2110,7 +2110,7 @@
   {
     "id": "3085",
     "name": "루난의 허리케인",
-    "description": "<mainText><stats>공격 속도 <attention>40%</attention><br>치명타 확률 <attention>25%</attention><br>이동 속도 <attention>4%</attention></stats><br><br><passive>바람의 분노</passive><br>기본 공격 시 대상 근처에 있는 적 2명에게 추가로 탄환을 발사합니다.<br>각 탄환은 <physicalDamage>물리 피해</physicalDamage>를 입히고 <OnHit>적중 시</OnHit> 효과를 적용합니다.</mainText>",
+    "description": "<mainText><stats>공격 속도 <attention>40%</attention><br>치명타 확률 <attention>25%</attention><br>이동 속도 <attention>5%</attention></stats><br><br><passive>바람의 분노</passive><br>기본 공격 시 대상 근처에 있는 적 2명에게 추가로 탄환을 발사합니다.<br>각 탄환은 <physicalDamage>물리 피해</physicalDamage>를 입히고 <OnHit>적중 시</OnHit> 효과를 적용합니다.</mainText>",
     "plaintext": "원거리 공격 시 주변의 적들에게 두 발의 탄환을 발사합니다.",
     "gold": {
       "base": 850,
@@ -2127,7 +2127,7 @@
     "stats": {
       "attackspeed": 0.4,
       "crit": 0.25,
-      "movespeedPercent": 0.04
+      "movespeedPercent": 0.05
     },
     "imageKey": "3085.png"
   },
@@ -2247,10 +2247,10 @@
     "imageKey": "3094.png"
   },
   {
-    "id": "3097",
+    "id": "3095",
     "name": "폭풍갈퀴",
-    "description": "<mainText><stats>공격력 <attention>50</attention><br>공격 속도 <attention>20%</attention><br>치명타 확률 <attention>25%</attention></stats><br><br><passive>충전 상태</passive><br>이동하거나 공격하면 <keyword>충전 상태로 공격</keyword>할 수 있습니다.<br><br><passive>번개</passive><br><keyword>충전 상태로 공격</keyword> 시 <magicDamage>0의 추가 마법 피해</magicDamage>를 입히고 1.5초 동안 <speed>이동 속도가 45%</speed> 증가합니다.<br></mainText>",
-    "plaintext": "주기적으로 적 미니언을 처치하여 근처 아군을 치유하고 골드를 부여합니다.",
+    "description": "<mainText><stats>공격력 <attention>50</attention><br>공격 속도 <attention>25%</attention><br>치명타 확률 <attention>25%</attention></stats><br><br><passive>충전 상태</passive><br>이동하거나 공격하면 <keyword>충전 상태로 공격</keyword>할 수 있습니다.<br><br><passive>번개</passive><br><keyword>충전 상태로 공격</keyword> 시 <magicDamage>0의 추가 마법 피해</magicDamage>를 입히고 1.5초 동안 <speed>이동 속도가 45%</speed> 증가합니다.<br></mainText>",
+    "plaintext": "다른 충전 효과를 크게 강화시킵니다.",
     "gold": {
       "base": 700,
       "purchasable": true,
@@ -2265,10 +2265,10 @@
     ],
     "stats": {
       "attackdamage": 50,
-      "attackspeed": 0.2,
+      "attackspeed": 0.25,
       "crit": 0.25
     },
-    "imageKey": "3097.png"
+    "imageKey": "3095.png"
   },
   {
     "id": "3100",
@@ -2616,7 +2616,7 @@
   {
     "id": "3124",
     "name": "구인수의 격노검",
-    "description": "<mainText><stats>공격력 <attention>30</attention><br>주문력 <attention>30</attention><br>공격 속도 <attention>25%</attention></stats><br><br><passive>분노</passive><br>공격 시 <magicDamage>30의 추가 마법 피해(<OnHit>적중 시</OnHit> )</magicDamage>를 입힙니다.<br><br><passive>들끓는 일격</passive><br>기본 공격 시 3초 동안 <attackSpeed>공격 속도가 8%</attackSpeed> 증가합니다. (4회 중첩) <br>최대 중첩 시 세 번째 기본 공격을 가할 때마다 <OnHit>적중 시</OnHit> 효과를 두 번씩 적용합니다.</mainText>",
+    "description": "<mainText><stats>공격력 <attention>30</attention><br>주문력 <attention>30</attention><br>공격 속도 <attention>25%</attention></stats><br><br><passive>분노</passive><br>공격 시 <magicDamage>30의 추가 마법 피해(<OnHit>적중 시</OnHit> )</magicDamage>를 입힙니다.<br><br><passive>들끓는 일격</passive><br>기본 공격 시 4초 동안 <attackSpeed>공격 속도가 8%</attackSpeed> 증가합니다. (4회 중첩) <br>최대 중첩 시 세 번째 기본 공격을 가할 때마다 <OnHit>적중 시</OnHit> 효과를 두 번씩 적용합니다.</mainText>",
     "plaintext": "",
     "gold": {
       "base": 1025,
@@ -2904,10 +2904,10 @@
   {
     "id": "3152",
     "name": "마법공학 로켓 벨트",
-    "description": "<mainText><stats>주문력 <attention>70</attention><br>체력 <attention>300</attention><br>스킬 가속 <attention>20</attention></stats><br><br><active>초음속</active><br>지정 방향으로 돌진하며 <magicDamage>마법 피해</magicDamage>를 입히는 탄환을 발사합니다.</mainText>",
+    "description": "<mainText><stats>주문력 <attention>60</attention><br>체력 <attention>350</attention><br>스킬 가속 <attention>10</attention></stats><br><br><active>초음속</active><br>지정 방향으로 돌진하며 <magicDamage>마법 피해</magicDamage>를 입히는 탄환을 발사합니다.</mainText>",
     "plaintext": "사용시 앞으로 돌진하며 강력한 폭발을 일으키는 탄환을 발사합니다.",
     "gold": {
-      "base": 300,
+      "base": 350,
       "purchasable": true,
       "total": 2650,
       "sell": 1855
@@ -2921,9 +2921,9 @@
       "AbilityHaste"
     ],
     "stats": {
-      "abilitypower": 70,
-      "hp": 300,
-      "abilityhaste": 20
+      "abilitypower": 60,
+      "hp": 350,
+      "abilityhaste": 10
     },
     "imageKey": "3152.png"
   },
@@ -3090,13 +3090,13 @@
   {
     "id": "3168",
     "name": "불멸의 길",
-    "description": "<mainText><stats>이동 속도 <attention>45</attention><br>모든 피해 흡혈 <attention>4%</attention></stats><br><br><passive>학살</passive><br>챔피언 처치 관여 시 모든 피해 흡혈을 0.6% 획득합니다. (최대 10회 중첩)<br><br><passive>지금부터 영원까지</passive><br>체력이 절반 이상일 때 입히는 피해량이 5% 증가합니다. <br><br>체력이 절반 아래일 때 체력 회복, 보호막, 체력 재생 효과가 15% 증가합니다.</mainText>",
+    "description": "<mainText><stats>이동 속도 <attention>45</attention><br>모든 피해 흡혈 <attention>4%</attention></stats><br><br><passive>학살</passive><br>챔피언 처치 관여 시 모든 피해 흡혈을 0.6% 획득합니다. (최대 10회 중첩)<br><br><passive>지금부터 영원까지</passive><br>체력이 절반 이상일 때 입히는 피해량이 4% 증가합니다. <br><br>체력이 절반 아래일 때 체력 회복, 보호막, 체력 재생 효과가 12% 증가합니다.</mainText>",
     "plaintext": "",
     "gold": {
       "base": 0,
       "purchasable": true,
-      "total": 1000,
-      "sell": 700
+      "total": 1100,
+      "sell": 770
     },
     "tags": [
       "LifeSteal",
@@ -3112,7 +3112,7 @@
   {
     "id": "3170",
     "name": "신속행진",
-    "description": "<mainText><stats>이동 속도 <attention>65</attention></stats><br><br><passive>날쌘 발걸음</passive><br><keyword>둔화</keyword> 효과가 40% 감소합니다.<br><br><passive>녹서스의 열광</passive><br><speed>이동 속도</speed>의 5%만큼 적응형 능력치가 증가합니다.</mainText>",
+    "description": "<mainText><stats>이동 속도 <attention>65</attention></stats><br><br><passive>날쌘 발걸음</passive><br><keyword>둔화</keyword> 효과가 25% 감소합니다.<br><br><passive>녹서스의 열광</passive><br><speed>이동 속도</speed>의 5%만큼 적응형 능력치가 증가합니다.</mainText>",
     "plaintext": "방어력이 증가하고, 방해 효과의 지속시간이 줄어듭니다.",
     "gold": {
       "base": 0,
@@ -3152,7 +3152,7 @@
   {
     "id": "3172",
     "name": "건메탈 군화",
-    "description": "<mainText><stats>공격 속도 <attention>40%</attention><br>이동 속도 <attention>45</attention><br>생명력 흡수 <attention>5%</attention></stats><br><br><passive>녹서스의 걸음</passive><br>챔피언에게 기본 공격 시 <speed>이동 속도</speed>(<OnHit>적중 시</OnHit> )가 증가했다가 2초에 걸쳐 원래대로 돌아옵니다.</mainText>",
+    "description": "<mainText><stats>공격 속도 <attention>45%</attention><br>이동 속도 <attention>45</attention><br>생명력 흡수 <attention>5%</attention></stats><br><br></mainText>",
     "plaintext": "이동 속도가 증가하고 강인함 효과를 받습니다.",
     "gold": {
       "base": 0,
@@ -3166,7 +3166,7 @@
       "NonbootsMovement"
     ],
     "stats": {
-      "attackspeed": 0.4,
+      "attackspeed": 0.45,
       "movespeedFlat": 45,
       "lifesteal": 0.05
     },
@@ -3175,7 +3175,7 @@
   {
     "id": "3173",
     "name": "사슬끈 분쇄자",
-    "description": "<mainText><stats>마법 저항력 <attention>30</attention><br>이동 속도 <attention>45</attention><br>강인함 <attention>30%</attention></stats><br><br><passive>녹서스의 끈기</passive> (0초)<br>챔피언에게 마법 피해를 입은 후 5초 동안 <shield>0</shield>의 <magicDamage>마법</magicDamage> 피해를 흡수하는 <shield>보호막</shield>을 얻습니다.</mainText>",
+    "description": "<mainText><stats>마법 저항력 <attention>25</attention><br>이동 속도 <attention>45</attention><br>강인함 <attention>30%</attention></stats><br><br><passive>녹서스의 끈기</passive> (0초)<br>챔피언에게 마법 피해를 입은 후 5초 동안 <shield>0</shield>의 <magicDamage>마법</magicDamage> 피해를 흡수하는 <shield>보호막</shield>을 얻습니다.</mainText>",
     "plaintext": "이동 속도와 재사용 대기시간 감소율이 증가합니다.",
     "gold": {
       "base": 0,
@@ -3190,7 +3190,7 @@
       "MagicResist"
     ],
     "stats": {
-      "spellblock": 30,
+      "spellblock": 25,
       "movespeedFlat": 45,
       "tenacity": 0.3
     },
@@ -3220,7 +3220,7 @@
   {
     "id": "3175",
     "name": "주문투척자의 신발",
-    "description": "<mainText><stats>마법 관통력 <attention>18</attention><br>마법 관통력 <attention>8%</attention><br>이동 속도 <attention>45</attention></stats><br><br></mainText>",
+    "description": "<mainText><stats>마법 관통력 <attention>20</attention><br>마법 관통력 <attention>8%</attention><br>이동 속도 <attention>45</attention></stats><br><br></mainText>",
     "plaintext": "",
     "gold": {
       "base": 0,
@@ -3233,7 +3233,7 @@
       "MagicPenetration"
     ],
     "stats": {
-      "magicpenFlat": 18,
+      "magicpenFlat": 20,
       "magicpenPercent": 0.08,
       "movespeedFlat": 45
     },
@@ -3416,7 +3416,7 @@
   {
     "id": "3302",
     "name": "경계",
-    "description": "<mainText><stats>공격력 <attention>30</attention><br>공격 속도 <attention>35%</attention></stats><br><br><passive>그림자</passive><br>기본 공격 시 <magicDamage>30의 추가 마법 피해</magicDamage>(<OnHit>적중 시</OnHit> )를 입힙니다.<br><br><passive>빛과 어둠</passive><br>챔피언에게 기본 공격 시 <keywordMajor>빛</keywordMajor>과 <keywordMajor>어둠</keywordMajor> 기본 공격을 번갈아 가며 적용합니다. <li><keywordMajor>빛</keywordMajor> 기본 공격 시 5초 동안 <scaleArmor>방어력</scaleArmor>과 <scaleMR>마법 저항력</scaleMR>이 증가합니다. <li><keywordMajor>어둠</keywordMajor> 기본 공격 시 5초 동안 <scaleArmor>방어구 관통력</scaleArmor>과 <scaleMR>마법 관통력</scaleMR>이 10% 증가합니다. </mainText>",
+    "description": "<mainText><stats>공격력 <attention>30</attention><br>공격 속도 <attention>35%</attention></stats><br><br><passive>그림자</passive><br>기본 공격 시 <magicDamage>0의 추가 마법 피해</magicDamage>(<OnHit>적중 시</OnHit> )를 입힙니다.<br><br><passive>빛과 어둠</passive><br>챔피언에게 기본 공격 시 <keywordMajor>빛</keywordMajor>과 <keywordMajor>어둠</keywordMajor> 기본 공격을 번갈아 가며 적용합니다. <li><keywordMajor>빛</keywordMajor> 기본 공격 시 5초 동안 <scaleArmor>방어력</scaleArmor>과 <scaleMR>마법 저항력</scaleMR>이 증가합니다. <li><keywordMajor>어둠</keywordMajor> 기본 공격 시 5초 동안 <scaleArmor>방어구 관통력</scaleArmor>과 <scaleMR>마법 관통력</scaleMR>이 10% 증가합니다. </mainText>",
     "plaintext": "주기적으로 미니언을 처치하여 근처 아군을 치유하고 골드를 부여합니다.",
     "gold": {
       "base": 1100,
@@ -3914,10 +3914,10 @@
   {
     "id": "4005",
     "name": "제국의 명령",
-    "description": "<mainText><stats>주문력 <attention>65</attention><br>스킬 가속 <attention>15</attention><br>기본 마나 재생 <attention>150%</attention></stats><br><br><passive>통제</passive><br><keyword>이동 불가</keyword> 효과를 지닌 스킬의 스킬 가속이 15 증가합니다.<br><br><passive>명령</passive><br>적 챔피언에게 <keyword>이동 불가</keyword> 효과를 적용하면 4초 동안 해당 챔피언에게 6% <Keyword>취약</Keyword> 표식을 남깁니다.<br></mainText>",
+    "description": "<mainText><stats>주문력 <attention>60</attention><br>스킬 가속 <attention>15</attention><br>기본 마나 재생 <attention>150%</attention></stats><br><br><passive>통제</passive><br><keyword>이동 불가</keyword> 효과를 지닌 스킬의 스킬 가속이 20 증가합니다.<br><br><passive>명령</passive><br>적 챔피언에게 <keyword>이동 불가</keyword> 효과를 적용하면 4초 동안 해당 챔피언에게 7% <Keyword>취약</Keyword> 표식을 남깁니다.<br></mainText>",
     "plaintext": "피해량의 일부를 나중에 받습니다.",
     "gold": {
-      "base": 650,
+      "base": 700,
       "purchasable": true,
       "total": 2400,
       "sell": 1680
@@ -3929,7 +3929,7 @@
       "AbilityHaste"
     ],
     "stats": {
-      "abilitypower": 65,
+      "abilitypower": 60,
       "abilityhaste": 15,
       "mpregen": 1.5
     },
@@ -4097,7 +4097,7 @@
   {
     "id": "4645",
     "name": "그림자불꽃",
-    "description": "<mainText><stats>주문력 <attention>110</attention><br>마법 관통력 <attention>15</attention></stats><br><br><passive>잿덩이꽃</passive><br>체력이 40% 이하인 적에게 <magicDamage>마법</magicDamage>과 <trueDamage>고정 피해</trueDamage>가 <attention>치명타</attention>로 적용되어 20%의 추가 피해를 입힙니다. </mainText>",
+    "description": "<mainText><stats>주문력 <attention>110</attention><br>마법 관통력 <attention>15</attention></stats><br><br><passive>잿덩이꽃</passive><br>체력이 40% 아래인 적에게 <magicDamage>마법</magicDamage> 및 <trueDamage>고정 피해</trueDamage>가 <attention>치명타</attention>로 적용되어 20%의 추가 피해를 입힙니다. </mainText>",
     "plaintext": "",
     "gold": {
       "base": 900,
@@ -4189,10 +4189,10 @@
   {
     "id": "6610",
     "name": "갈라진 하늘",
-    "description": "<mainText><stats>공격력 <attention>45</attention><br>체력 <attention>400</attention><br>스킬 가속 <attention>10</attention></stats><br><br><passive>라이트실드 타격</passive><br>챔피언에게 처음 기본 공격을 가할 때 <attention>치명타</attention>로 적용되고 <healing>체력을 회복</healing>합니다.</mainText>",
+    "description": "<mainText><stats>공격력 <attention>40</attention><br>체력 <attention>400</attention><br>스킬 가속 <attention>10</attention></stats><br><br><passive>라이트실드 타격</passive><br>챔피언에게 처음 기본 공격을 가할 때 <attention>치명타</attention>로 적용되고 <healing>체력을 회복</healing>합니다.</mainText>",
     "plaintext": "",
     "gold": {
-      "base": 500,
+      "base": 900,
       "purchasable": true,
       "total": 3100,
       "sell": 2170
@@ -4204,7 +4204,7 @@
       "AbilityHaste"
     ],
     "stats": {
-      "attackdamage": 45,
+      "attackdamage": 40,
       "hp": 400,
       "abilityhaste": 10
     },
@@ -4290,7 +4290,7 @@
   {
     "id": "6621",
     "name": "새벽심장",
-    "description": "<mainText><stats>주문력 <attention>45</attention><br>체력 회복 및 보호막 <attention>16%</attention><br>기본 마나 재생 <attention>100%</attention></stats><br><br><passive>태초의 빛</passive><br>기본 마나 재생 100%당 <healing>체력 회복 및 보호막 효과가 2%</healing>, <scaleAP>주문력이 10</scaleAP> 증가합니다.</mainText>",
+    "description": "<mainText><stats>주문력 <attention>45</attention><br>체력 회복 및 보호막 <attention>16%</attention><br>기본 마나 재생 <attention>100%</attention></stats><br><br><passive>태초의 빛</passive><br>기본 마나 재생 100%당 <healing>체력 회복 및 보호막 효과가 2%</healing>, <scaleAP>주문력이 15</scaleAP> 증가합니다.</mainText>",
     "plaintext": "",
     "gold": {
       "base": 450,
@@ -4427,7 +4427,7 @@
   {
     "id": "6662",
     "name": "얼어붙은 건틀릿",
-    "description": "<mainText><stats>체력 <attention>300</attention><br>방어력 <attention>50</attention><br>스킬 가속 <attention>15</attention></stats><br><br><passive>주문 검</passive><br>스킬을 사용하고 나면 다음 기본 공격 시 <physicalDamage>추가 물리 피해</physicalDamage>(<OnHit>적중 시</OnHit> )를 입힙니다. 또한 <status>둔화</status>시키는 서리 영역을 2초 동안 생성합니다.</mainText>",
+    "description": "<mainText><stats>체력 <attention>300</attention><br>방어력 <attention>50</attention><br>스킬 가속 <attention>20</attention></stats><br><br><passive>주문 검</passive><br>스킬을 사용하고 나면 다음 기본 공격 시 <physicalDamage>추가 물리 피해</physicalDamage>(<OnHit>적중 시</OnHit> )를 입힙니다. 또한 <status>둔화</status>시키는 서리 영역을 2초 동안 생성합니다.</mainText>",
     "plaintext": "마법 저항력이 크게 증가하며, 기본 지속 효과로 주변 적들을 둔화시킵니다. 주변에서 스킬이 사용되면 에너지 파동을 발산해 적들에게 피해를 입히고 둔화시킵니다.",
     "gold": {
       "base": 800,
@@ -4446,7 +4446,7 @@
     "stats": {
       "hp": 300,
       "armor": 50,
-      "abilityhaste": 15
+      "abilityhaste": 20
     },
     "imageKey": "6662.png"
   },
@@ -4727,7 +4727,7 @@
   {
     "id": "6697",
     "name": "오만",
-    "description": "<mainText><stats>공격력 <attention>55</attention><br>물리 관통력 <attention>18</attention><br>스킬 가속 <attention>10</attention></stats><br><br><passive>명성</passive><br>자신이 피해를 입힌 챔피언이 3초 안에 죽으면 90초 동안 <physicalDamage>12+처치한 챔피언 하나당 3의 공격력</physicalDamage>이 증가합니다.</mainText>",
+    "description": "<mainText><stats>공격력 <attention>55</attention><br>물리 관통력 <attention>18</attention><br>스킬 가속 <attention>10</attention></stats><br><br><passive>명성</passive><br>자신이 피해를 입힌 챔피언이 3초 안에 죽으면 90초 동안 <physicalDamage>0+처치한 챔피언 하나당 0의 공격력</physicalDamage>이 증가합니다.</mainText>",
     "plaintext": "",
     "gold": {
       "base": 750,
@@ -5197,7 +5197,7 @@
   {
     "id": "324005",
     "name": "제국의 명령",
-    "description": "<mainText><stats>주문력 <attention>65</attention><br>스킬 가속 <attention>15</attention><br>기본 마나 재생 <attention>150%</attention></stats><br><br><passive>통제</passive><br><keyword>이동 불가</keyword> 효과를 지닌 스킬의 스킬 가속이 15 증가합니다.<br><br><passive>명령</passive><br>적 챔피언에게 <keyword>이동 불가</keyword> 효과를 적용하면 4초 동안 해당 챔피언에게 6% <Keyword>취약</Keyword> 표식을 남깁니다.<br></mainText>",
+    "description": "<mainText><stats>주문력 <attention>65</attention><br>스킬 가속 <attention>15</attention><br>기본 마나 재생 <attention>150%</attention></stats><br><br><passive>통제</passive><br><keyword>이동 불가</keyword> 효과를 지닌 스킬의 스킬 가속이 20 증가합니다.<br><br><passive>명령</passive><br>적 챔피언에게 <keyword>이동 불가</keyword> 효과를 적용하면 4초 동안 해당 챔피언에게 7% <Keyword>취약</Keyword> 표식을 남깁니다.<br></mainText>",
     "plaintext": "",
     "gold": {
       "base": 650,
@@ -5298,7 +5298,7 @@
   {
     "id": "326621",
     "name": "새벽심장",
-    "description": "<mainText><stats>주문력 <attention>50</attention><br>체력 회복 및 보호막 <attention>20%</attention><br>기본 마나 재생 <attention>150%</attention></stats><br><br><passive>태초의 빛</passive><br>기본 마나 재생 100%당 <healing>체력 회복 및 보호막 효과가 2%</healing>, <scaleAP>주문력이 10</scaleAP> 증가합니다.</mainText>",
+    "description": "<mainText><stats>주문력 <attention>50</attention><br>체력 회복 및 보호막 <attention>20%</attention><br>기본 마나 재생 <attention>150%</attention></stats><br><br><passive>태초의 빛</passive><br>기본 마나 재생 100%당 <healing>체력 회복 및 보호막 효과가 2%</healing>, <scaleAP>주문력이 15</scaleAP> 증가합니다.</mainText>",
     "plaintext": "",
     "gold": {
       "base": 850,

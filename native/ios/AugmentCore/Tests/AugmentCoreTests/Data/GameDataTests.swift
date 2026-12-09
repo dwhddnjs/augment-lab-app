@@ -37,6 +37,7 @@ struct GameDataTests {
         #expect(d.items.allSatisfy { Set($0.statOrder) == Set($0.stats.keys) && $0.statOrder.count == $0.stats.count })
         // 3153(안개의 검): 원문 순서 공격력 → 공격 속도 → 생명력 흡수
         #expect(d.itemsById["3153"]?.statOrder == ["attackdamage", "attackspeed", "lifesteal"])
+        #expect(d.itemsById["3097"]?.id == "3095") // 바뀐 id — 옛 빌드도 읽힌다
     }
 
     @Test func localesShareIdsAndOrder() throws {

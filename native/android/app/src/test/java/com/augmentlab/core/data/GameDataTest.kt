@@ -45,6 +45,7 @@ class GameDataTest {
         assertEquals(raw.map { it.jsonObject["stats"]!!.jsonObject.keys.toList() }, d.items.map { it.stats.keys.toList() })
         // 3153(안개의 검): 원문 순서 공격력 → 공격 속도 → 생명력 흡수
         assertEquals(listOf("attackdamage", "attackspeed", "lifesteal"), d.itemsById["3153"]!!.stats.keys.toList())
+        assertEquals("3095", d.itemsById["3097"]?.id) // 바뀐 id — 옛 빌드도 읽힌다
     }
 
     @Test fun localesShareIdsAndOrder() {

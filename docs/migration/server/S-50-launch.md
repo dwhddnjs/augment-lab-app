@@ -19,7 +19,7 @@ spec: docs/server/setup-accounts.md, docs/server/deploy.md
 - [ ] 사용자: `setup-accounts.md` §1~§6(Oracle·DuckDNS·Gmail·구글·애플·GitHub)
 - [ ] VM 설정(`deploy/README.md` 런북) → 첫 서버 배포(CD) → `/healthz`
 - [ ] 백업 1회 + 복원 리허설
-- [ ] 첫 데이터 PR — 밀린 패치(16.16.1 → 최신) 반영, 스냅샷 테스트·증강 설명 손보기, 검수 페이지(`augment-check`) → main 머지 → 발행 확인(`manifest.json`)
+- [ ] 첫 데이터 PR — 밀린 패치(16.16.1 → 최신) 반영, 스냅샷 테스트·증강 설명 손보기, 검수 페이지(`augment-check`) → main 머지 → 발행 확인(`manifest.json`) — dev까지 반영(16.24.1), main 머지·발행 확인 남음
 - [ ] 다음 해 패치 일정이 나왔으면 `patch-schedule.json`에 추가
 - [x] 승격 후보 모아 반영(각 작업 파일의 승격 후보 절), 웹 README §배포 "수동 배포 금지", CLAUDE.md 갱신
 - [ ] 개인정보처리방침(이메일 수집·계정 삭제·보관 기간) — 개정안 PR #311(gh-pages, 시행일 채워 출시 7일 전 머지), App Store 개인정보·Play 데이터 보안(사용자), 계정 삭제 웹 경로 URL = `https://augmentlab.pages.dev/mypage`(en `/en/mypage`)
@@ -48,4 +48,13 @@ spec: docs/server/setup-accounts.md, docs/server/deploy.md
 - 개인정보처리방침 개정안(ko·en): PR #311 → gh-pages. 시행일·공지일 `2026-MM-DD`를 출시 7일 전에 채워 머지.
 - 확인: 서버 typecheck·단위 40·통합 68(PGlite), 웹 vitest 350, `make -C native/ios build`·`make -C native/android build` 통과. 시뮬레이터 확인은 안 함(리플레이 가림은 출시 빌드에서만 동작 — 출시 후 PostHog 리플레이에서 로그인 시트가 가려졌는지 사용자가 본다).
 - 남은 것: 사용자 콘솔 작업(setup-accounts §1~§6 — 지금 GitHub에 Secrets·`production` 환경 없음) → VM·첫 배포 → 백업 리허설 → 첫 데이터 PR(16.16.1 → 16.24.1, 8패치 밀림) → 스토어 개인정보 항목 → 앱 출시. `patch-schedule.json`은 2027년 일정 아직 없음(12-09 확인).
+
+### 2026-12-09 · 첫 데이터 PR(16.16.1 → 16.24.1, 패치 26.24)
+- `node scripts/data-watch/sync.ts --all`(크론과 같은 경로)로 수집 → 손볼 것 처리:
+  - 새 챔피언 로크(Locke) → 색인 페이지 173×2(head.test·prerender-pages·check-dist 주석)
+  - 방출 역장(surge-field)이 KIWI 풀에 들어옴 → 칼바람 234. `check-augment-data` EXPECTED·커스텀 드래프트 골든(웹·iOS 개수·해시) 갱신. 26.24에서 "소환사 주문으로 교체"로 리워크 → 위키 SpellData 수치로 ko·en 설명 새로 씀(카드 ko 6줄·en 5줄)
+  - 폭풍갈퀴 id `3097` → `3095`(이름·가격 같음, 공속 0.2 → 0.25) → `aram-item-ids.json` + 세 플랫폼 `ITEM_ID_ALIASES`(옛 빌드도 읽힘, 테스트 각 1줄)
+  - 나머지 수치 차이 4건(슬라임 타임 등)은 위키와 숫자 순서만 다름 — 그대로
+- 확인: 웹 vitest 350·`run build`(check-dist 838장, data-release 15개 patch 26.24), iOS test 115·build, Android test·build.
+- 주의: 이 데이터는 main 머지 → `deploy-web.yml`이 돌아야 `/data/v1/`로 발행된다(지금 Secrets 없음). 원격 데이터는 **이 코드가 들어간 앱**만 받는다 — `ITEM_ID_ALIASES`는 코드라서 옛 앱이 원격 데이터만 받으면 옛 빌드의 폭풍갈퀴가 빈칸.
 

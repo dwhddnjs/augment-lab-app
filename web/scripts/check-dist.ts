@@ -1,5 +1,5 @@
 // 프리렌더 결과(dist/client) 검사 — `npm run build` 뒤 `node scripts/check-dist.ts`. 문제가 있으면 exit 1.
-//  1. HTML 집합 = prerenderPages 집합(챔피언 172×2·증강 233×2·정적·앱 셸·404)
+//  1. HTML 집합 = prerenderPages 집합(챔피언 173×2·증강 234×2·정적·앱 셸·404)
 //  2. 페이지마다 <html lang>·<title>. 색인 페이지: description·canonical·hreflang 3종·og:title·og:image, noindex 없음. 앱 화면: noindex
 //  3. sitemap.xml <loc> 집합 = 색인 페이지 집합
 //  4. 게임 데이터 발행(data/v1/manifest.json + 해시 파일 15개)

@@ -96,7 +96,8 @@ check(aram.length + unreleased.length === ko.length, '모드 분류에 빠진 �
 // 패치로 증강이 늘거나 줄면 tag-augment-modes.mjs 를 돌린 뒤 이 값을 함께 갱신할 것.
 // 26.21: 신규 35 · 칼바람 풀에서 빠진 14 → 칼바람 213 → 234. 클래식 제거로 전용 31개도 미출시로.
 // 26.22: 신규 2(원 히트 원더·RISE) · 풀에서 빠진 3(인내심·눈덩이 업그레이드·양자 연산, 패치 노트엔 없음) → 233.
-const EXPECTED = { total: 323, aram: 233, unreleased: 90 };
+// 26.24: 방출 역장(surge-field)이 KIWI 풀에 들어옴(미출시 → 칼바람) → 234.
+const EXPECTED = { total: 323, aram: 234, unreleased: 89 };
 check(ko.length === EXPECTED.total, `전체 ${EXPECTED.total}개 유지 (실제 ${ko.length})`);
 check(aram.length === EXPECTED.aram, `칼바람 ${EXPECTED.aram}개 유지 (실제 ${aram.length})`);
 check(unreleased.length === EXPECTED.unreleased, `미출시 ${EXPECTED.unreleased}개 유지 (실제 ${unreleased.length})`);

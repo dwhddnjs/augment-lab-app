@@ -498,7 +498,7 @@
   {
     "id": "1086",
     "name": "Doran's Bow",
-    "description": "<mainText><stats><attention>8</attention> Attack Damage<br><attention>15%</attention> Attack Speed<br><attention>1.5%</attention> Omnivamp</stats><br><br></mainText>",
+    "description": "<mainText><stats><attention>7</attention> Attack Damage<br><attention>15%</attention> Attack Speed<br><attention>1.5%</attention> Omnivamp</stats><br><br></mainText>",
     "plaintext": "",
     "gold": {
       "base": 400,
@@ -513,7 +513,7 @@
       "Lane"
     ],
     "stats": {
-      "attackdamage": 8,
+      "attackdamage": 7,
       "attackspeed": 0.15,
       "omnivamp": 0.015
     },
@@ -624,7 +624,7 @@
   {
     "id": "1120",
     "name": "Doran's Helm",
-    "description": "<mainText><stats><attention>140</attention> Health<br><attention>10</attention> Armor<br><attention>10</attention> Magic Resist</stats><br><br><passive>Helping Hand</passive><br>Attacks deal <physicalDamage>5 bonus physical damage</physicalDamage> to minions.</mainText>",
+    "description": "<mainText><stats><attention>150</attention> Health<br><attention>8</attention> Armor<br><attention>8</attention> Magic Resist</stats><br><br><passive>Helping Hand</passive><br>Attacks deal <physicalDamage>5 bonus physical damage</physicalDamage> to minions.</mainText>",
     "plaintext": "",
     "gold": {
       "base": 450,
@@ -639,9 +639,9 @@
       "Lane"
     ],
     "stats": {
-      "hp": 140,
-      "armor": 10,
-      "spellblock": 10
+      "hp": 150,
+      "armor": 8,
+      "spellblock": 8
     },
     "imageKey": "1120.png"
   },
@@ -958,7 +958,7 @@
   {
     "id": "2501",
     "name": "Overlord's Bloodmail",
-    "description": "<mainText><stats><attention>30</attention> Attack Damage<br><attention>550</attention> Health</stats><br><br><passive>Tyranny</passive><br>Gain 2.5% of your <healing>bonus Health</healing> as <scaleAD>Attack Damage</scaleAD>. <br><br><passive>Retribution</passive><br>Gain up to 12% increased <scaleAD>Attack Damage</scaleAD> based on your percent missing Health. </mainText>",
+    "description": "<mainText><stats><attention>40</attention> Attack Damage<br><attention>550</attention> Health</stats><br><br><passive>Tyranny</passive><br>Gain 2.5% of your <healing>bonus Health</healing> as <scaleAD>Attack Damage</scaleAD>. <br><br><passive>Retribution</passive><br>Gain up to 10% increased <scaleAD>Attack Damage</scaleAD> based on your percent missing Health. </mainText>",
     "plaintext": "",
     "gold": {
       "base": 1000,
@@ -971,7 +971,7 @@
       "Damage"
     ],
     "stats": {
-      "attackdamage": 30,
+      "attackdamage": 40,
       "hp": 550
     },
     "imageKey": "2501.png"
@@ -1144,13 +1144,13 @@
   {
     "id": "2520",
     "name": "Bastionbreaker",
-    "description": "<mainText><stats><attention>55</attention> Attack Damage<br><attention>22</attention> Lethality<br><attention>15</attention> Ability Haste</stats><br><br><passive>Shaped Charge</passive> (0s)<br>Dealing Ability damage to a Champion or Epic Monster deals an additional <trueDamage> true damage</trueDamage>.<br><br><passive>Sabotage</passive><br>Taking down a champion within 3 seconds of damaging them grants Sabotage for 90 seconds. While you have Sabotage, your next Attack against an Epic Monster or Turret deals an additional <trueDamage> true damage</trueDamage> over 3 seconds. </mainText>",
+    "description": "<mainText><stats><attention>55</attention> Attack Damage<br><attention>18</attention> Lethality<br><attention>15</attention> Ability Haste</stats><br><br><passive>Shaped Charge</passive> (0s)<br>Dealing Ability damage to a Champion or Epic Monster deals an additional <trueDamage> true damage</trueDamage>.<br><br><passive>Sabotage</passive><br>Taking down a champion within 3 seconds of damaging them grants Sabotage for 25000 seconds. While you have Sabotage, your next Attack against an Epic Monster or Turret deals an additional <trueDamage> true damage</trueDamage> over 3 seconds. </mainText>",
     "plaintext": "",
     "gold": {
-      "base": 863,
+      "base": 663,
       "purchasable": true,
-      "total": 3200,
-      "sell": 2240
+      "total": 3000,
+      "sell": 2100
     },
     "tags": [
       "Damage",
@@ -1159,7 +1159,7 @@
     ],
     "stats": {
       "attackdamage": 55,
-      "lethality": 22,
+      "lethality": 18,
       "abilityhaste": 15
     },
     "imageKey": "2520.png"
@@ -1241,10 +1241,10 @@
     "description": "<mainText><stats><attention>600</attention> Health<br><attention>20</attention> Ability Haste</stats><br><br><passive>Lifeline</passive> (0s)<br>Taking damage that would reduce your Health below 30% causes you to gain <health> maximum Health</health> for 5 seconds, then heal <health> Health</health> over the duration. While regenerating Health, you gain 15% increased Size, 10% Move Speed, and 25% Tenacity. </mainText>",
     "plaintext": "",
     "gold": {
-      "base": 800,
+      "base": 900,
       "purchasable": true,
-      "total": 2500,
-      "sell": 1750
+      "total": 2600,
+      "sell": 1820
     },
     "tags": [
       "Health",
@@ -1333,7 +1333,7 @@
   {
     "id": "3006",
     "name": "Berserker's Greaves",
-    "description": "<mainText><stats><attention>25%</attention> Attack Speed<br><attention>45</attention> Move Speed</stats><br><br></mainText>",
+    "description": "<mainText><stats><attention>30%</attention> Attack Speed<br><attention>45</attention> Move Speed</stats><br><br></mainText>",
     "plaintext": "Enhances Move Speed and Attack Speed",
     "gold": {
       "base": 300,
@@ -1346,7 +1346,7 @@
       "Boots"
     ],
     "stats": {
-      "attackspeed": 0.25,
+      "attackspeed": 0.3,
       "movespeedFlat": 45
     },
     "imageKey": "3006.png"
@@ -1357,10 +1357,10 @@
     "description": "<mainText><stats><attention>45</attention> Move Speed<br><attention>4%</attention> Omnivamp</stats><br><br><passive>Slay</passive><br>Gain 0.6% Omnivamp on Champion takedown, stacking up to 10 times.</mainText>",
     "plaintext": "Increases Attack Damage based on maximum Mana",
     "gold": {
-      "base": 700,
+      "base": 800,
       "purchasable": true,
-      "total": 1000,
-      "sell": 700
+      "total": 1100,
+      "sell": 770
     },
     "tags": [
       "LifeSteal",
@@ -1483,13 +1483,13 @@
   {
     "id": "3032",
     "name": "Yun Tal Wildarrows",
-    "description": "<mainText><stats><attention>50</attention> Attack Damage<br><attention>40%</attention> Attack Speed<br><attention>0%</attention> Critical Strike Chance</stats><br><br><passive>Practice Makes Lethal</passive><br>On-Attack, gain Critical Strike Chance permanently up to 25%.<br><br><passive>Flurry</passive><br>On-Attacking an enemy champion, gain 30% Attack Speed for 6 seconds (30 second cooldown). <br>Attacks reduce this cooldown by 1 second, increased to 2 seconds for Critical Strikes.</mainText>",
+    "description": "<mainText><stats><attention>50</attention> Attack Damage<br><attention>45%</attention> Attack Speed<br><attention>0%</attention> Critical Strike Chance</stats><br><br><passive>Practice Makes Lethal</passive><br>On-Attack, gain Critical Strike Chance permanently up to 25%.<br><br><passive>Flurry</passive><br>On-Attacking an enemy champion, gain 30% Attack Speed for 6 seconds (30 second cooldown). <br>Attacks reduce this cooldown by 1 second, increased to 2 seconds for Critical Strikes.</mainText>",
     "plaintext": "",
     "gold": {
-      "base": 850,
+      "base": 750,
       "purchasable": true,
-      "total": 3100,
-      "sell": 2170
+      "total": 3000,
+      "sell": 2100
     },
     "tags": [
       "Damage",
@@ -1498,7 +1498,7 @@
     ],
     "stats": {
       "attackdamage": 50,
-      "attackspeed": 0.4,
+      "attackspeed": 0.45,
       "crit": 0
     },
     "imageKey": "3032.png"
@@ -1821,10 +1821,10 @@
     "description": "<mainText><stats><attention>350</attention> Health<br><attention>50</attention> Armor<br><attention>10</attention> Ability Haste</stats><br><br><passive>Immolate</passive><br>After taking or dealing damage, deal <magicDamage>magic damage</magicDamage> per second to nearby enemies for 3 seconds. </mainText>",
     "plaintext": "High armor. Constantly deals damage to nearby enemies. Immobilize enemies to release a wave of damaging flame",
     "gold": {
-      "base": 600,
+      "base": 700,
       "purchasable": true,
-      "total": 2700,
-      "sell": 1890
+      "total": 2800,
+      "sell": 1960
     },
     "tags": [
       "Health",
@@ -1862,7 +1862,7 @@
   {
     "id": "3071",
     "name": "Black Cleaver",
-    "description": "<mainText><stats><attention>40</attention> Attack Damage<br><attention>400</attention> Health<br><attention>20</attention> Ability Haste</stats><br><br><passive>Carve</passive><br>Dealing <physicalDamage>physical damage</physicalDamage> to champions reduces the target's <scaleArmor>Armor by 6%</scaleArmor> for 6 seconds. (stacks 5 times).<br><br><passive>Fervor</passive><br>Dealing <physicalDamage>physical damage</physicalDamage> grants <speed>20 Move Speed</speed> for 2 seconds.</mainText>",
+    "description": "<mainText><stats><attention>45</attention> Attack Damage<br><attention>400</attention> Health<br><attention>20</attention> Ability Haste</stats><br><br><passive>Carve</passive><br>Dealing <physicalDamage>physical damage</physicalDamage> to champions reduces the target's <scaleArmor>Armor by 6%</scaleArmor> for 6 seconds. (stacks 5 times).<br><br><passive>Fervor</passive><br>Dealing <physicalDamage>physical damage</physicalDamage> grants <speed> Move Speed</speed> for 2 seconds.</mainText>",
     "plaintext": "Dealing physical damage to enemy champions reduces their Armor",
     "gold": {
       "base": 225,
@@ -1880,7 +1880,7 @@
       "AbilityHaste"
     ],
     "stats": {
-      "attackdamage": 40,
+      "attackdamage": 45,
       "hp": 400,
       "abilityhaste": 20
     },
@@ -2001,7 +2001,7 @@
   {
     "id": "3077",
     "name": "Tiamat",
-    "description": "<mainText><stats><attention>20</attention> Attack Damage</stats><br><br><passive>Cleave</passive><br>Attacks deal <physicalDamage>physical damage</physicalDamage> to nearby enemies.<br><active>Crescent</active><br>Deal <physicalDamage>physical damage</physicalDamage> to enemies around you.</mainText>",
+    "description": "<mainText><stats><attention>25</attention> Attack Damage</stats><br><br><passive>Cleave</passive><br>Attacks deal <physicalDamage>physical damage</physicalDamage> to nearby enemies.<br><active>Crescent</active><br>Deal <physicalDamage>physical damage</physicalDamage> to enemies around you.</mainText>",
     "plaintext": "Melee attacks hit nearby enemies",
     "gold": {
       "base": 500,
@@ -2014,7 +2014,7 @@
       "OnHit"
     ],
     "stats": {
-      "attackdamage": 20
+      "attackdamage": 25
     },
     "imageKey": "3077.png"
   },
@@ -2110,7 +2110,7 @@
   {
     "id": "3085",
     "name": "Runaan's Hurricane",
-    "description": "<mainText><stats><attention>40%</attention> Attack Speed<br><attention>25%</attention> Critical Strike Chance<br><attention>4%</attention> Move Speed</stats><br><br><passive>Wind's Fury</passive><br>Attacks fire bolts at 2 additional enemies near the target.<br>Each bolt deals <physicalDamage>physical damage</physicalDamage> and applies <OnHit>On-Hit</OnHit> effects.</mainText>",
+    "description": "<mainText><stats><attention>40%</attention> Attack Speed<br><attention>25%</attention> Critical Strike Chance<br><attention>5%</attention> Move Speed</stats><br><br><passive>Wind's Fury</passive><br>Attacks fire bolts at 2 additional enemies near the target.<br>Each bolt deals <physicalDamage>physical damage</physicalDamage> and applies <OnHit>On-Hit</OnHit> effects.</mainText>",
     "plaintext": "Ranged attacks fire two bolts at nearby enemies",
     "gold": {
       "base": 850,
@@ -2127,7 +2127,7 @@
     "stats": {
       "attackspeed": 0.4,
       "crit": 0.25,
-      "movespeedPercent": 0.04
+      "movespeedPercent": 0.05
     },
     "imageKey": "3085.png"
   },
@@ -2247,10 +2247,10 @@
     "imageKey": "3094.png"
   },
   {
-    "id": "3097",
+    "id": "3095",
     "name": "Stormrazor",
-    "description": "<mainText><stats><attention>50</attention> Attack Damage<br><attention>20%</attention> Attack Speed<br><attention>25%</attention> Critical Strike Chance</stats><br><br><passive>Energized</passive><br>Moving and Attacking generates an <keyword>Energized Attack</keyword>.<br><br><passive>Bolt</passive><br>Your <keyword>Energized Attack</keyword> applies <magicDamage> bonus magic damage</magicDamage> and grants <speed>45% Movement Speed</speed> for 1.5 seconds.<br></mainText>",
-    "plaintext": "Periodically kill enemy minions to heal and grant gold to a nearby ally",
+    "description": "<mainText><stats><attention>50</attention> Attack Damage<br><attention>25%</attention> Attack Speed<br><attention>25%</attention> Critical Strike Chance</stats><br><br><passive>Energized</passive><br>Moving and Attacking generates an <keyword>Energized Attack</keyword>.<br><br><passive>Bolt</passive><br>Your <keyword>Energized Attack</keyword> applies <magicDamage> bonus magic damage</magicDamage> and grants <speed>45% Movement Speed</speed> for 1.5 seconds.<br></mainText>",
+    "plaintext": "Tremendously empower other Energized effects.",
     "gold": {
       "base": 700,
       "purchasable": true,
@@ -2265,10 +2265,10 @@
     ],
     "stats": {
       "attackdamage": 50,
-      "attackspeed": 0.2,
+      "attackspeed": 0.25,
       "crit": 0.25
     },
-    "imageKey": "3097.png"
+    "imageKey": "3095.png"
   },
   {
     "id": "3100",
@@ -2616,7 +2616,7 @@
   {
     "id": "3124",
     "name": "Guinsoo's Rageblade",
-    "description": "<mainText><stats><attention>30</attention> Attack Damage<br><attention>30</attention> Ability Power<br><attention>25%</attention> Attack Speed</stats><br><br><passive>Wrath</passive><br>Attacks deal <magicDamage>30 bonus magic damage <OnHit>On-Hit</OnHit></magicDamage>.<br><br><passive>Seething Strike</passive><br>Attacks grant <attackSpeed>8% Attack Speed</attackSpeed> for 3 seconds. (stacks 4 times). <br>While fully stacked, every third Attack applies <OnHit>On-Hit</OnHit> effects twice.</mainText>",
+    "description": "<mainText><stats><attention>30</attention> Attack Damage<br><attention>30</attention> Ability Power<br><attention>25%</attention> Attack Speed</stats><br><br><passive>Wrath</passive><br>Attacks deal <magicDamage>30 bonus magic damage <OnHit>On-Hit</OnHit></magicDamage>.<br><br><passive>Seething Strike</passive><br>Attacks grant <attackSpeed>8% Attack Speed</attackSpeed> for 4 seconds. (stacks 4 times). <br>While fully stacked, every third Attack applies <OnHit>On-Hit</OnHit> effects twice.</mainText>",
     "plaintext": "",
     "gold": {
       "base": 1025,
@@ -2904,10 +2904,10 @@
   {
     "id": "3152",
     "name": "Hextech Rocketbelt",
-    "description": "<mainText><stats><attention>70</attention> Ability Power<br><attention>300</attention> Health<br><attention>20</attention> Ability Haste</stats><br><br><active>Supersonic</active><br>Dash in target direction, unleashing missiles that deal <magicDamage>magic damage</magicDamage>.</mainText>",
+    "description": "<mainText><stats><attention>60</attention> Ability Power<br><attention>350</attention> Health<br><attention>10</attention> Ability Haste</stats><br><br><active>Supersonic</active><br>Dash in target direction, unleashing missiles that deal <magicDamage>magic damage</magicDamage>.</mainText>",
     "plaintext": "Activate to dash forward and unleash a fiery explosion",
     "gold": {
-      "base": 300,
+      "base": 350,
       "purchasable": true,
       "total": 2650,
       "sell": 1855
@@ -2921,9 +2921,9 @@
       "AbilityHaste"
     ],
     "stats": {
-      "abilitypower": 70,
-      "hp": 300,
-      "abilityhaste": 20
+      "abilitypower": 60,
+      "hp": 350,
+      "abilityhaste": 10
     },
     "imageKey": "3152.png"
   },
@@ -3090,13 +3090,13 @@
   {
     "id": "3168",
     "name": "Immortal Path",
-    "description": "<mainText><stats><attention>45</attention> Move Speed<br><attention>4%</attention> Omnivamp</stats><br><br><passive>Slay</passive><br>Gain 0.6% Omnivamp on Champion takedown, stacking up to 10 times.<br><br><passive>Now and Forever</passive><br>While above half Health, deal 5% increased damage. <br><br>While below half Health, gain 15% increased healing, shielding, and regeneration.</mainText>",
+    "description": "<mainText><stats><attention>45</attention> Move Speed<br><attention>4%</attention> Omnivamp</stats><br><br><passive>Slay</passive><br>Gain 0.6% Omnivamp on Champion takedown, stacking up to 10 times.<br><br><passive>Now and Forever</passive><br>While above half Health, deal 4% increased damage. <br><br>While below half Health, gain 12% increased healing, shielding, and regeneration.</mainText>",
     "plaintext": "",
     "gold": {
       "base": 0,
       "purchasable": true,
-      "total": 1000,
-      "sell": 700
+      "total": 1100,
+      "sell": 770
     },
     "tags": [
       "LifeSteal",
@@ -3112,7 +3112,7 @@
   {
     "id": "3170",
     "name": "Swiftmarch",
-    "description": "<mainText><stats><attention>65</attention> Move Speed</stats><br><br><passive>Fleetfooted</passive><br>Reduce the effectiveness of <keyword>Slows</keyword> by 40%.<br><br><passive>Noxian Fervor</passive><br>Gain 5% of your <speed>Move Speed</speed> as Adaptive Force.</mainText>",
+    "description": "<mainText><stats><attention>65</attention> Move Speed</stats><br><br><passive>Fleetfooted</passive><br>Reduce the effectiveness of <keyword>Slows</keyword> by 25%.<br><br><passive>Noxian Fervor</passive><br>Gain 5% of your <speed>Move Speed</speed> as Adaptive Force.</mainText>",
     "plaintext": "Improves defense and reduces duration of disabling effects",
     "gold": {
       "base": 0,
@@ -3152,7 +3152,7 @@
   {
     "id": "3172",
     "name": "Gunmetal Greaves",
-    "description": "<mainText><stats><attention>40%</attention> Attack Speed<br><attention>45</attention> Move Speed<br><attention>5%</attention> Life Steal</stats><br><br><passive>Noxian Gait</passive><br>Attacks against Champions grant <speed>Move Speed</speed> <OnHit>On-Hit</OnHit> decaying over 2 seconds.</mainText>",
+    "description": "<mainText><stats><attention>45%</attention> Attack Speed<br><attention>45</attention> Move Speed<br><attention>5%</attention> Life Steal</stats><br><br></mainText>",
     "plaintext": "Mobility and Tenacity",
     "gold": {
       "base": 0,
@@ -3166,7 +3166,7 @@
       "NonbootsMovement"
     ],
     "stats": {
-      "attackspeed": 0.4,
+      "attackspeed": 0.45,
       "movespeedFlat": 45,
       "lifesteal": 0.05
     },
@@ -3175,7 +3175,7 @@
   {
     "id": "3173",
     "name": "Chainlaced Crushers",
-    "description": "<mainText><stats><attention>30</attention> Magic Resist<br><attention>45</attention> Move Speed<br><attention>30%</attention> Tenacity</stats><br><br><passive>Noxian Persistence</passive> (0s)<br>After taking magic damage from a Champion, gain a <shield></shield> <magicDamage>magic</magicDamage> <shield>shield</shield> for 5 seconds.</mainText>",
+    "description": "<mainText><stats><attention>25</attention> Magic Resist<br><attention>45</attention> Move Speed<br><attention>30%</attention> Tenacity</stats><br><br><passive>Noxian Persistence</passive> (0s)<br>After taking magic damage from a Champion, gain a <shield></shield> <magicDamage>magic</magicDamage> <shield>shield</shield> for 5 seconds.</mainText>",
     "plaintext": "Increases Move Speed and Cooldown Reduction",
     "gold": {
       "base": 0,
@@ -3190,7 +3190,7 @@
       "MagicResist"
     ],
     "stats": {
-      "spellblock": 30,
+      "spellblock": 25,
       "movespeedFlat": 45,
       "tenacity": 0.3
     },
@@ -3220,7 +3220,7 @@
   {
     "id": "3175",
     "name": "Spellslinger's Shoes",
-    "description": "<mainText><stats><attention>18</attention> Magic Penetration<br><attention>8%</attention> Magic Penetration<br><attention>45</attention> Move Speed</stats><br><br></mainText>",
+    "description": "<mainText><stats><attention>20</attention> Magic Penetration<br><attention>8%</attention> Magic Penetration<br><attention>45</attention> Move Speed</stats><br><br></mainText>",
     "plaintext": "",
     "gold": {
       "base": 0,
@@ -3233,7 +3233,7 @@
       "MagicPenetration"
     ],
     "stats": {
-      "magicpenFlat": 18,
+      "magicpenFlat": 20,
       "magicpenPercent": 0.08,
       "movespeedFlat": 45
     },
@@ -3416,7 +3416,7 @@
   {
     "id": "3302",
     "name": "Terminus",
-    "description": "<mainText><stats><attention>30</attention> Attack Damage<br><attention>35%</attention> Attack Speed</stats><br><br><passive>Shadow</passive><br>Attacks deal <magicDamage>30 bonus magic damage</magicDamage> <OnHit>On-Hit</OnHit>.<br><br><passive>Juxtaposition</passive><br>Alternate between <keywordMajor>Light</keywordMajor> and <keywordMajor>Dark</keywordMajor> Attacks against champions: <li><keywordMajor>Light</keywordMajor> Attacks grant <scaleArmor>Armor</scaleArmor> and <scaleMR>Magic Resist</scaleMR> for 5s. <li><keywordMajor>Dark</keywordMajor> Attacks grant 10% <scaleArmor>Armor Penetration</scaleArmor> and <scaleMR>Magic Penetration</scaleMR> for 5s. </mainText>",
+    "description": "<mainText><stats><attention>30</attention> Attack Damage<br><attention>35%</attention> Attack Speed</stats><br><br><passive>Shadow</passive><br>Attacks deal <magicDamage> bonus magic damage</magicDamage> <OnHit>On-Hit</OnHit>.<br><br><passive>Juxtaposition</passive><br>Alternate between <keywordMajor>Light</keywordMajor> and <keywordMajor>Dark</keywordMajor> Attacks against champions: <li><keywordMajor>Light</keywordMajor> Attacks grant <scaleArmor>Armor</scaleArmor> and <scaleMR>Magic Resist</scaleMR> for 5s. <li><keywordMajor>Dark</keywordMajor> Attacks grant 10% <scaleArmor>Armor Penetration</scaleArmor> and <scaleMR>Magic Penetration</scaleMR> for 5s. </mainText>",
     "plaintext": "Kill minions periodically to heal and grant gold to a nearby ally",
     "gold": {
       "base": 1100,
@@ -3914,10 +3914,10 @@
   {
     "id": "4005",
     "name": "Imperial Mandate",
-    "description": "<mainText><stats><attention>65</attention> Ability Power<br><attention>15</attention> Ability Haste<br><attention>150%</attention> Base Mana Regen</stats><br><br><passive>Control</passive><br>Gain 15 Ability Haste for your abilities with <keyword>Immobilizing</keyword> effects.<br><br><passive>Command</passive><br>On <keyword>Immobilizing</keyword> an enemy champion, mark them as 6% <Keyword>Vulnerable</Keyword> for 4 seconds.<br></mainText>",
+    "description": "<mainText><stats><attention>60</attention> Ability Power<br><attention>15</attention> Ability Haste<br><attention>150%</attention> Base Mana Regen</stats><br><br><passive>Control</passive><br>Gain 20 Ability Haste for your abilities with <keyword>Immobilizing</keyword> effects.<br><br><passive>Command</passive><br>On <keyword>Immobilizing</keyword> an enemy champion, mark them as 7% <Keyword>Vulnerable</Keyword> for 4 seconds.<br></mainText>",
     "plaintext": "Defer damage until later.",
     "gold": {
-      "base": 650,
+      "base": 700,
       "purchasable": true,
       "total": 2400,
       "sell": 1680
@@ -3929,7 +3929,7 @@
       "AbilityHaste"
     ],
     "stats": {
-      "abilitypower": 65,
+      "abilitypower": 60,
       "abilityhaste": 15,
       "mpregen": 1.5
     },
@@ -4097,7 +4097,7 @@
   {
     "id": "4645",
     "name": "Shadowflame",
-    "description": "<mainText><stats><attention>110</attention> Ability Power<br><attention>15</attention> Magic Penetration</stats><br><br><passive>Cinderbloom</passive><br><magicDamage>Magic</magicDamage> and <trueDamage>true damage</trueDamage> <attention>Critically Strikes</attention> enemies below 40% Health, dealing 20% increased damage. </mainText>",
+    "description": "<mainText><stats><attention>110</attention> Ability Power<br><attention>15</attention> Magic Penetration</stats><br><br><passive>Cinderbloom</passive><br><magicDamage>Magic</magicDamage> and <trueDamage>true damage</trueDamage> <attention>Critically Strike</attention> enemies below 40% Health, dealing 20% increased damage. </mainText>",
     "plaintext": "",
     "gold": {
       "base": 900,
@@ -4189,10 +4189,10 @@
   {
     "id": "6610",
     "name": "Sundered Sky",
-    "description": "<mainText><stats><attention>45</attention> Attack Damage<br><attention>400</attention> Health<br><attention>10</attention> Ability Haste</stats><br><br><passive>Lightshield Strike</passive><br>Your first Attack against a champion <attention>Critically Strikes</attention> and <healing>restores Health</healing>.</mainText>",
+    "description": "<mainText><stats><attention>40</attention> Attack Damage<br><attention>400</attention> Health<br><attention>10</attention> Ability Haste</stats><br><br><passive>Lightshield Strike</passive><br>Your first Attack against a champion <attention>Critically Strikes</attention> and <healing>restores Health</healing>.</mainText>",
     "plaintext": "",
     "gold": {
-      "base": 500,
+      "base": 900,
       "purchasable": true,
       "total": 3100,
       "sell": 2170
@@ -4204,7 +4204,7 @@
       "AbilityHaste"
     ],
     "stats": {
-      "attackdamage": 45,
+      "attackdamage": 40,
       "hp": 400,
       "abilityhaste": 10
     },
@@ -4290,7 +4290,7 @@
   {
     "id": "6621",
     "name": "Dawncore",
-    "description": "<mainText><stats><attention>45</attention> Ability Power<br><attention>16%</attention> Heal and Shield Power<br><attention>100%</attention> Base Mana Regen</stats><br><br><passive>First Light</passive><br>Gain <healing>2% Heal and Shield Power</healing> and <scaleAP>10 Ability Power</scaleAP> per 100% Base Mana Regen.</mainText>",
+    "description": "<mainText><stats><attention>45</attention> Ability Power<br><attention>16%</attention> Heal and Shield Power<br><attention>100%</attention> Base Mana Regen</stats><br><br><passive>First Light</passive><br>Gain <healing>2% Heal and Shield Power</healing> and <scaleAP>15 Ability Power</scaleAP> per 100% Base Mana Regen.</mainText>",
     "plaintext": "",
     "gold": {
       "base": 450,
@@ -4427,7 +4427,7 @@
   {
     "id": "6662",
     "name": "Iceborn Gauntlet",
-    "description": "<mainText><stats><attention>300</attention> Health<br><attention>50</attention> Armor<br><attention>15</attention> Ability Haste</stats><br><br><passive>Spellblade</passive><br>After using an Ability, your next Attack deals <physicalDamage>bonus physical damage</physicalDamage> <OnHit>On-Hit</OnHit> and creates a frost field for 2s that <status>Slows</status>.</mainText>",
+    "description": "<mainText><stats><attention>300</attention> Health<br><attention>50</attention> Armor<br><attention>20</attention> Ability Haste</stats><br><br><passive>Spellblade</passive><br>After using an Ability, your next Attack deals <physicalDamage>bonus physical damage</physicalDamage> <OnHit>On-Hit</OnHit> and creates a frost field for 2s that <status>Slows</status>.</mainText>",
     "plaintext": "High Magic Resist.Passively slow nearby enemies. When spells are cast near you, release a wave of energy that damages and slows.",
     "gold": {
       "base": 800,
@@ -4446,7 +4446,7 @@
     "stats": {
       "hp": 300,
       "armor": 50,
-      "abilityhaste": 15
+      "abilityhaste": 20
     },
     "imageKey": "6662.png"
   },
@@ -4727,7 +4727,7 @@
   {
     "id": "6697",
     "name": "Hubris",
-    "description": "<mainText><stats><attention>55</attention> Attack Damage<br><attention>18</attention> Lethality<br><attention>10</attention> Ability Haste</stats><br><br><passive>Eminence</passive><br>When a champion that you damaged within 3 seconds dies, gain <physicalDamage>12 Attack Damage plus 3 per champion killed</physicalDamage> for 90 seconds.</mainText>",
+    "description": "<mainText><stats><attention>55</attention> Attack Damage<br><attention>18</attention> Lethality<br><attention>10</attention> Ability Haste</stats><br><br><passive>Eminence</passive><br>When a champion that you damaged within 3 seconds dies, gain <physicalDamage> Attack Damage plus  per champion killed</physicalDamage> for 90 seconds.</mainText>",
     "plaintext": "",
     "gold": {
       "base": 750,
@@ -5197,7 +5197,7 @@
   {
     "id": "324005",
     "name": "Imperial Mandate",
-    "description": "<mainText><stats><attention>65</attention> Ability Power<br><attention>15</attention> Ability Haste<br><attention>150%</attention> Base Mana Regen</stats><br><br><passive>Control</passive><br>Gain 15 Ability Haste for your abilities with <keyword>Immobilizing</keyword> effects.<br><br><passive>Command</passive><br>On <keyword>Immobilizing</keyword> an enemy champion, mark them as 6% <Keyword>Vulnerable</Keyword> for 4 seconds.<br></mainText>",
+    "description": "<mainText><stats><attention>65</attention> Ability Power<br><attention>15</attention> Ability Haste<br><attention>150%</attention> Base Mana Regen</stats><br><br><passive>Control</passive><br>Gain 20 Ability Haste for your abilities with <keyword>Immobilizing</keyword> effects.<br><br><passive>Command</passive><br>On <keyword>Immobilizing</keyword> an enemy champion, mark them as 7% <Keyword>Vulnerable</Keyword> for 4 seconds.<br></mainText>",
     "plaintext": "",
     "gold": {
       "base": 650,
@@ -5298,7 +5298,7 @@
   {
     "id": "326621",
     "name": "Dawncore",
-    "description": "<mainText><stats><attention>50</attention> Ability Power<br><attention>20%</attention> Heal and Shield Power<br><attention>150%</attention> Base Mana Regen</stats><br><br><passive>First Light</passive><br>Gain <healing>2% Heal and Shield Power</healing> and <scaleAP>10 Ability Power</scaleAP> per 100% Base Mana Regen.</mainText>",
+    "description": "<mainText><stats><attention>50</attention> Ability Power<br><attention>20%</attention> Heal and Shield Power<br><attention>150%</attention> Base Mana Regen</stats><br><br><passive>First Light</passive><br>Gain <healing>2% Heal and Shield Power</healing> and <scaleAP>15 Ability Power</scaleAP> per 100% Base Mana Regen.</mainText>",
     "plaintext": "",
     "gold": {
       "base": 850,

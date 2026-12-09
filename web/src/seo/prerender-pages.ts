@@ -17,7 +17,7 @@ export type PrerenderPage = {
   sitemap?: { exclude?: boolean; lastmod?: string; alternateRefs?: Array<{ href: string; hreflang: string }> }
 }
 
-/** 색인할 경로(로케일 없는 꼴): 정적 4 + 챔피언 172 + 칼바람 증강 233 */
+/** 색인할 경로(로케일 없는 꼴): 정적 4 + 챔피언 173 + 칼바람 증강 234 */
 export function indexablePaths(): string[] {
   return [
     ...PUBLIC,

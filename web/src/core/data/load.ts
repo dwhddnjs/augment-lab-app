@@ -42,6 +42,18 @@ export interface GameData {
 
 const byId = <T extends { id: string }>(list: T[]) => new Map(list.map((x) => [x.id, x]))
 
+/** 라이엇이 id를 바꾼 아이템(옛 → 새) — 옛 id로 저장된 빌드도 새 아이템으로 읽는다. iOS·Android GameData와 같은 표 */
+// ponytail: 코드에 둔 표라 원격 데이터만으론 못 늘린다. id 변경이 잦아지면 data/ JSON으로
+export const ITEM_ID_ALIASES: Readonly<Record<string, string>> = { '3097': '3095' } // 16.24.1 폭풍갈퀴
+
+function withItemAliases<T>(m: Map<string, T>): Map<string, T> {
+  for (const [old, now] of Object.entries(ITEM_ID_ALIASES)) {
+    const it = m.get(now)
+    if (it && !m.has(old)) m.set(old, it)
+  }
+  return m
+}
+
 const loaded = new Map<Locale, GameData>()
 const pending = new Map<Locale, Promise<GameData>>()
 
@@ -83,7 +95,7 @@ export function loadGameData(locale: Locale): Promise<GameData> {
         championsByKey: new Map(champions.map((c) => [c.key, c])),
         championSpells: b.championSpells as unknown as Record<string, ChampionSpells>,
         items,
-        itemsById: byId(items),
+        itemsById: withItemAliases(byId(items)),
         itemPool: items.filter((it) => pool.has(it.id)),
         headliners: b.headliners as unknown as HeadlinerTexts,
         tierlistItems,

@@ -1,11 +1,6 @@
 {
   "generatedFrom": "CDragon latest + map30.bin + wiki MayhemAugmentData",
-  "newIds": [
-    "slime-time",
-    "fortified",
-    "mystic-guard",
-    "steadfaster-presence"
-  ],
+  "newIds": [],
   "needsNumbers": [],
   "noCoefficients": [],
   "missingNumbers": [
@@ -708,11 +703,9 @@
       "id": "porcupine",
       "name": "Porcupine",
       "app": "Damage from champions builds needles. At max they burst, damaging and slowing nearby enemies.",
-      "wiki": "You build up a burst of needles from within you when taking damage from enemy champions, storing up to 400 to 3900 pre-mitigation damage taken. After reaching the maximum damage stored, you consume the stored damage to burst the needles outward in a 400 radius, dealing 75 to 200 (+ 125% bonus armor) (+ 125% bonus magic resistance) physical damage to enemies hit and slowing them by 30% for 2 seconds.",
+      "wiki": "You build up a burst of needles from within you when taking damage from enemy champions, storing up to an amount of damage taken. After reaching the maximum stored damage, it is consumed to unleash the needles outward in a 400 radius, dealing 75 to 200 (+ 125% bonus armor) (+ 125% bonus magic resistance) physical damage to enemies hit and slowing them by 30% for 2 seconds.",
       "appNums": [],
       "wikiNums": [
-        "400",
-        "3900",
         "400",
         "75",
         "200",
@@ -1617,13 +1610,13 @@
       "id": "titan-s-resolve",
       "name": "Titan's Resolve",
       "app": "Dealing or taking damage grants stacks. Every 7 stacks grant adaptive force, armor, MR, size, and tenacity.",
-      "wiki": "You generate a stack of Juggernauting for each instance of damage you deal or take (excluding damage over time), lasting for 6 seconds and refreshing on subsequent damage dealt or taken. For every 7 stacks of Juggernauting, you gain 25*0.6 to 75*0.6 bonus Attack Damage or 25 to 75 Ability Power (Adaptive), 5 to 10 bonus armor and bonus magic resistance, 10% increased size, and 8% tenacity. Stacks expire one by one when the duration ends, with the decay rate being faster the more stacks you have.",
+      "wiki": "You generate a stack of Juggernauting for each instance of damage you deal or take (excluding damage over time), lasting for 6 seconds, refreshing on subsequent damage dealt or taken, and stacking infinitely. For every 8 stacks of Juggernauting, you gain 25*0.6 to 75*0.6 bonus Attack Damage or 25 to 75 Ability Power (Adaptive), 5 to 10 bonus armor and bonus magic resistance, 10% increased size, and 8% tenacity. Stacks expire one by one when the duration ends, with the decay rate being faster the more stacks you have.",
       "appNums": [
         "7"
       ],
       "wikiNums": [
         "6",
-        "7",
+        "8",
         "25",
         "0.6",
         "75",
@@ -1726,11 +1719,14 @@
     {
       "id": "nature-is-healing",
       "name": "Nature is Healing",
-      "app": "Heal yourself for 0.6 to 2.1 of your maximum health for each second that you are within brush.",
+      "app": "Entering brush heals you for 40-300 (+15% missing Health) over 1.5s. (20s cooldown per brush)",
       "wiki": "Upon entering a patch of brush, you are healed forover 1.5 seconds (20 second cooldown per brush patch).",
       "appNums": [
-        "0.6",
-        "2.1"
+        "40",
+        "300",
+        "15",
+        "1.5",
+        "20"
       ],
       "wikiNums": [
         "1.5",
@@ -1751,6 +1747,16 @@
         "0.5",
         "100"
       ]
+    },
+    {
+      "id": "surge-field",
+      "name": "Surge Field",
+      "app": "Your ultimate spawns a zone granting ability haste and move speed. Inside, reflect 20% of your damage.",
+      "wiki": "Replace a summoner spell with Surge Field. Surge Field:",
+      "appNums": [
+        "20"
+      ],
+      "wikiNums": []
     },
     {
       "id": "adaptive-ward",
@@ -1814,14 +1820,14 @@
       "id": "upgrade-sundered-sky",
       "name": "Upgrade Sundered Sky",
       "app": "Sundered Sky's cooldown drops to 5s and it heals 9% of your missing health. Gain 500 gold.",
-      "wiki": "Upgrades Sundered Sky, empowering with an increased heal health ratio of 9% of your missing health and a reduced cooldown of 5 seconds. Additionally, gain.",
+      "wiki": "Upgrades Sundered Sky, empowering with an increased heal health ratio of 15% of your missing health and a reduced cooldown of 5 seconds. Additionally, gain.",
       "appNums": [
         "5",
         "9",
         "500"
       ],
       "wikiNums": [
-        "9",
+        "15",
         "5"
       ]
     },
@@ -1854,7 +1860,7 @@
       "id": "big-shot",
       "name": "Big Shot",
       "app": "Gain 35% crit damage and 25% bonus AD. 75% of your attack speed is converted into crit damage.",
-      "wiki": "Convert 75% of your total attack speed into critical strike damage, at a rate of 0.67% critical strike damage per 1% attack speed. Additionally, you gain 25% bonus attack damage and 35% critical strike damage.",
+      "wiki": "Convert 75% of your total attack speed into critical strike damage, at a rate of 0.67% critical strike damage per 1% attack speed. Additionally, you gain 10% bonus attack damage, 40 bonus attack damage, and 35% critical strike damage.",
       "appNums": [
         "35",
         "25",
@@ -1864,18 +1870,18 @@
         "75",
         "0.67",
         "1",
-        "25",
+        "10",
+        "40",
         "35"
       ]
     },
     {
       "id": "bouncing-bees",
       "name": "Bouncing Bees",
-      "app": "After an ability, your next attack bounces to the nearest foe for 50-100% damage. Quest: 10/40/163 bounces grant 30 AD, +1 bounce.",
+      "app": "After an ability, your next attack bounces to the nearest foe for 60% damage. Quest: 10/40/163 bounces grant 30 AD, +1 bounce.",
       "wiki": "After casting an ability, your next basic attack is empowered to bounce a bee from the primary target to the nearest enemy champion within 700 units of them, dealing 60% of the triggering attack's damage upon arrival. Additionally, you are assigned with quests that require you to bounce bees onto enemy champions a number of times. There are three quest tiers, and each completed tier rewards you with bonus attack damage and an additional bee bounce on the empowered attack that repeats from the new target with each bounce, forming a chain of bee attacks.",
       "appNums": [
-        "50",
-        "100",
+        "60",
         "10",
         "40",
         "163",
@@ -2046,14 +2052,14 @@
       "id": "hands-off-the-talent",
       "name": "Hands off the Talent",
       "app": "Attacks fired beyond 75% of your max attack range deal 15% bonus AD (+20% AP) bonus physical damage on-hit.",
-      "wiki": "Basic attacks against enemies hit farther than deal 15% bonus AD (+ 20% AP) bonus physical damage.",
+      "wiki": "Basic attacks against enemies hit farther than deal 22% bonus AD (+ 20% AP) bonus physical damage.",
       "appNums": [
         "75",
         "15",
         "20"
       ],
       "wikiNums": [
-        "15",
+        "22",
         "20"
       ]
     },
@@ -2137,7 +2143,7 @@
     {
       "id": "salvation",
       "name": "Salvation",
-      "app": "Below 50% health, release a shockwave that knocks back enemies for 100-500 magic damage and heals allies 200-550. (90s)",
+      "app": "Below 50% health, release a shockwave that knocks back enemies for 100-500 magic damage and heals allies 200-550. (70s)",
       "wiki": "Upon dropping below 50% of your maximum health, you unleash a shockwave that expands from your location over 1200 units, dealing 100 to 500 (+ 125% bonus AD) (+ 75% AP) magic damage to enemies hit and healing you and allied champions hit for 200 to 550 (+ 200% bonus AD) (+ 120% AP) (70 second cooldown). Enemy champions hit within the first 600 units of the shockwave are knocked back 450 to 100 units.",
       "appNums": [
         "50",
@@ -2145,7 +2151,7 @@
         "500",
         "200",
         "550",
-        "90"
+        "70"
       ],
       "wikiNums": [
         "50",
@@ -2223,7 +2229,7 @@
       "id": "take-em-down-down-down",
       "name": "Take'em Down Down Down",
       "app": "Attacks and abilities deal 5-30 bonus magic damage and stack. At 5 stacks, deal 17% missing health damage and heal 67% of it.",
-      "wiki": "Basic attacks on-hit and ability hits against enemy champions apply a stack for 5 seconds, refreshing on subsequent applications and stacking up to 5 times, and deal {{as||magic damage}} {{as|(+ bonus AD)}} {{as|(+ AP)}} bonus magic damage plus {{as||magic damage}} {{as|(+ bonus AD)}} {{as|(+ AP)}} additional magic damage per stack on the target. The fifth stack against a target consumes them all to deal additional magic damage equal to {{as| of the target's missing health}} and heal you for of the post-mitigation damage dealt.",
+      "wiki": "Basic attacks on-hit and ability hits against enemy champions apply a stack for 5 seconds, refreshing on subsequent applications and stacking up to 5 times, and deal {{as||magic damage}} {{as|(+ bonus AD)}} {{as|(+ AP)}} bonus magic damage plus {{as||magic damage}} {{as|(+ bonus AD)}} {{as|(+ AP)}} additional magic damage per stack on the target. The fifth stack against a target consumes them all to deal 75 to 275 additional magic damage (+ 10% of the target's missing health) and heal you for of the post-mitigation damage dealt.",
       "appNums": [
         "5",
         "30",
@@ -2233,18 +2239,21 @@
       ],
       "wikiNums": [
         "5",
-        "5"
+        "5",
+        "75",
+        "275",
+        "10"
       ]
     },
     {
       "id": "the-boom-and-the-bass",
       "name": "The Boom and the Bass",
-      "app": "After an ability, your next attack in 6s is faster, deals 50-200 bonus magic damage, grants 75-150% move speed decaying over 2s.",
+      "app": "After an ability, your next attack in 6s is faster, deals 50-175 bonus magic damage, grants 75-150% move speed decaying over 2s.",
       "wiki": "After casting an ability, your next basic attack on-hit within 6 seconds is empowered to gain 200% bonus attack speed, deal {{as||magic damage}} {{as|(+ bonus AD)}} {{as|(+ AP)}} bonus magic damage, and grant you 75 to 150 bonus movement speed decaying over 2 seconds.",
       "appNums": [
         "6",
         "50",
-        "200",
+        "175",
         "75",
         "150",
         "2"
@@ -2342,6 +2351,83 @@
         "3",
         "2",
         "25"
+      ]
+    },
+    {
+      "id": "slime-time",
+      "name": "Slime Time",
+      "app": "Every 6s, autocast slime for 40-80 + 3-8% max Health magic damage nearby. Champion hits drop a blob that heals 6-15% max Health.",
+      "wiki": "Automatically cast, releasing a burst of slime in a icononly=true 450 radius around you and dealing 40 to 80 (+ 3 to 8 (+ 1.5% per 100 bonus AD) (+ 1.5% per 100 AP) of target's maximum health) magic damage to enemies hit (6 second cooldown). Additionally, hitting a champion secretes a slime blob toward a nearby location. Both you and enemy champions can interact with the blob by moving over it; you may consume it to heal yourself for 6 to 15 of your maximum health, while an enemy may destroy it to deny the effect.",
+      "appNums": [
+        "6",
+        "40",
+        "80",
+        "3",
+        "8",
+        "6",
+        "15"
+      ],
+      "wikiNums": [
+        "450",
+        "40",
+        "80",
+        "3",
+        "8",
+        "1.5",
+        "100",
+        "1.5",
+        "100",
+        "6",
+        "6",
+        "15"
+      ]
+    },
+    {
+      "id": "fortified",
+      "name": "Fortified",
+      "app": "Gain 20 Armor, then increase your bonus Armor by 25%.",
+      "wiki": "Increase your bonus armor by 25%. Additionally, gain 20 bonus armor.",
+      "appNums": [
+        "20",
+        "25"
+      ],
+      "wikiNums": [
+        "25",
+        "20"
+      ]
+    },
+    {
+      "id": "mystic-guard",
+      "name": "Mystic Guard",
+      "app": "Gain 20 Magic Resist, then increase your bonus Magic Resist by 25%.",
+      "wiki": "Increase your bonus magic resistance by 25%. Additionally, gain 20 bonus magic resistance.",
+      "appNums": [
+        "20",
+        "25"
+      ],
+      "wikiNums": [
+        "25",
+        "20"
+      ]
+    },
+    {
+      "id": "steadfaster-presence",
+      "name": "Steadfaster Presence",
+      "app": "Gain 20% Tenacity and increase your bonus Armor and Magic Resist by 16%. Below 40% Health, increased to 32% and 40% Tenacity.",
+      "wiki": "Gain 20% tenacity and increase your bonus armor and bonus magic resistance by 16%. While below 40% maximum health, these bonuses are doubled to 40% tenacity and 32% increased bonus armor and magic resistance.",
+      "appNums": [
+        "20",
+        "16",
+        "40",
+        "32",
+        "40"
+      ],
+      "wikiNums": [
+        "20",
+        "16",
+        "40",
+        "40",
+        "32"
       ]
     }
   ],

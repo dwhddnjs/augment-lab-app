@@ -18,11 +18,11 @@ struct CustomDraftTests {
     }
 
     @Test(arguments: [
-        ("ko", CustomDraft.SortKey.name, nil as Rarity?, "", 233, "01fe824cb23abbbb", "tripleshot"),
-        ("ko", .rarity, nil, "", 233, "5d17fa165776c8ca", "tripleshot"),
+        ("ko", CustomDraft.SortKey.name, nil as Rarity?, "", 234, "2174dc69044ae022", "tripleshot"),
+        ("ko", .rarity, nil, "", 234, "50cd5c3acfd7d5ec", "tripleshot"),
         ("ko", .name, .gold, "ㄱ", 35, "4603002f5e103bc0", "pursuit-of-haste"),
-        ("en", .name, nil, "", 233, "92626f19ad1162cf", "adapt"),
-        ("en", .rarity, nil, "", 233, "66ecc4370cfa42c7", "archmage"),
+        ("en", .name, nil, "", 234, "6e4aa78e99f4b885", "adapt"),
+        ("en", .rarity, nil, "", 234, "9f1c30a27b60decc", "archmage"),
         ("en", .name, .gold, "b", 23, "074f8155ab638147", "bees"),
     ])
     func listMatchesRN(locale: String, sort: CustomDraft.SortKey, tier: Rarity?, query: String, count: Int, hash: String, first: String) {
