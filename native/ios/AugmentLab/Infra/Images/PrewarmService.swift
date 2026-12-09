@@ -21,8 +21,9 @@ final class PrewarmService {
 
     private let chains: [[URL]]
     private let store: KeyValueStore
-    /// ddragon 버전이 바뀌면(에셋 교체) 다시 받도록 버전을 키에 넣는다.
+    /// 버전 있는 옛 플래그. 원격 데이터로 ddragon 버전이 올라도 설치 화면이 다시 뜨지 않게 버전 없는 `prewarm:done`을 함께 쓴다(data-release.md §3)
     private let flagKey: String
+    static let doneKey = "prewarm:done"
     private var started = false
     private var toppingUp = false
 
@@ -31,8 +32,23 @@ final class PrewarmService {
         chains = prewarmChains(data)
         self.store = store
         flagKey = "prewarm:done:\(data.version.ddragonVersion)"
-        // 읽기 실패는 "아직 안 받음"으로(RN과 같음)
-        isFirstRun = ((try? store.get(flagKey)) ?? nil) == nil
+        // 읽기 실패는 "아직 안 받음"으로(RN과 같음). 정말 처음 설치했을 때만 설치 화면 — 버전이 바뀐 경우는 topUp이 뒤에서 채운다
+        let has = { (key: String) in ((try? store.get(key)) ?? nil) != nil }
+        isFirstRun = !has(Self.doneKey) && !has(flagKey)
+        // 기존 사용자(버전 플래그만 있음)는 지금 버전 없는 플래그도 써 둔다
+        if !isFirstRun && !has(Self.doneKey) { try? store.set(Self.doneKey, "1") }
+    }
+
+    private func markDone() {
+        try? store.set(flagKey, "1")
+        try? store.set(Self.doneKey, "1")
+    }
+
+    /// 새로 받은 데이터 릴리스의 아이콘 중 캐시에 없는 것만 조용히 미리 받는다(data-release.md §2.3-4).
+    /// 실패는 무시 — 다음 실행의 topUp이 채운다. 목록·캐시 확인은 메인 밖에서
+    static func prepare(data: GameData) async {
+        let missing = await Task.detached { prewarmChains(data).filter { !ImagePrefetch.isCached($0) } }.value
+        await fetchAll(missing, concurrency: 4)
     }
 
     /// 부팅 때 한 번(두 번 불러도 한 번만 돈다).
@@ -42,12 +58,12 @@ final class PrewarmService {
         guard isFirstRun else { return topUp() }
         Task {
             var done = 0
-            await fetchAll(chains) {
+            await Self.fetchAll(chains, concurrency: Self.concurrency) {
                 done += 1
                 progress = Double(done) / Double(chains.count)
             }
             progress = 1
-            try? store.set(flagKey, "1")
+            markDone()
         }
     }
 
@@ -58,19 +74,20 @@ final class PrewarmService {
         Task {
             let chains = chains
             let missing = await Task.detached { chains.filter { !ImagePrefetch.isCached($0) } }.value
-            await fetchAll(missing)
+            await Self.fetchAll(missing, concurrency: Self.concurrency)
+            markDone()
             toppingUp = false
         }
     }
 
     /// 작업자 `concurrency`개로 받는다. 체인 하나가 끝날 때마다(성공·실패 무관) `onEach`.
-    private func fetchAll(_ list: [[URL]], onEach: () -> Void = {}) async {
+    private static func fetchAll(_ list: [[URL]], concurrency: Int, onEach: () -> Void = {}) async {
         await withTaskGroup(of: Void.self) { group in
             var rest = list[...]
-            for chain in rest.prefix(Self.concurrency) {
+            for chain in rest.prefix(concurrency) {
                 group.addTask { await ImagePrefetch.prefetch(chain) }
             }
-            rest = rest.dropFirst(Self.concurrency)
+            rest = rest.dropFirst(concurrency)
             while await group.next() != nil {
                 onEach()
                 if let chain = rest.popFirst() {
