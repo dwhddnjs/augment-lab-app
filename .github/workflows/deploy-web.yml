@@ -1,4 +1,4 @@
-# 웹 배포 = 게임 데이터 발행. main에 web·data가 들어오면 빌드(W-73 /data/v1/ 포함) → Cloudflare Pages(main = 운영).
+# 웹 배포. main에 web·data가 들어오면 빌드 → Cloudflare Pages(main = 운영).
 # 수동 npm run deploy는 쓰지 않는다 — 이 워크플로로만. 실패하면 GitHub 기본 메일이 온다.
 name: deploy-web
 
@@ -49,13 +49,3 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler pages deploy --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=true
-      - name: 발행 확인 — manifest releaseId = 이 커밋
-        run: |
-          want="$(git rev-parse --short=12 HEAD)"
-          for _ in $(seq 20); do
-            got="$(curl -fsS -H 'Cache-Control: no-cache' "https://augmentlab.pages.dev/data/v1/manifest.json?t=$(date +%s)" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).releaseId)}catch{}})' || true)"
-            [ "$got" = "$want" ] && { echo "발행 $want"; exit 0; }
-            sleep 6
-          done
-          echo "manifest releaseId ${got:-없음} ≠ $want" >&2
-          exit 1

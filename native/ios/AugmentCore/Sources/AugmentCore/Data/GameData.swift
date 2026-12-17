@@ -41,7 +41,6 @@ public struct GameData: Sendable {
         cdn = CDN(ddragonVersion: version.ddragonVersion)
 
         augments = try load("augments.\(l).json")
-        CDN.registerAugmentIconURLs(augments)
         augmentsById = Dictionary(augments.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         augmentPool = augments.filter { $0.modes.contains("aram") }
 
@@ -121,5 +120,5 @@ public final class GameDataStore {
 }
 
 /// 라이엇이 id를 바꾼 아이템(옛 → 새) — 옛 id로 저장된 빌드도 새 아이템으로 읽는다. 웹·Android GameData와 같은 표
-// ponytail: 코드에 둔 표라 원격 데이터만으론 못 늘린다. id 변경이 잦아지면 data/ JSON으로
+// ponytail: 코드에 둔 표라 id가 바뀔 때마다 세 플랫폼을 같이 고친다. 잦아지면 data/ JSON으로
 let itemIdAliases = ["3097": "3095"] // 16.24.1 폭풍갈퀴

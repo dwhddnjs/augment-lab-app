@@ -41,7 +41,6 @@ const MCI = {
   'hand-back-left-outline': 0xf182c,
   'tray-arrow-up': 0xf011d,
   'tray-arrow-down': 0xf0120,
-  logout: 0xf0343,
 } as const
 
 /** MaterialIcons — 탭바·`+`만 */
@@ -76,7 +75,6 @@ export const SF = {
   'square.and.arrow.up': ['mci', 'tray-arrow-up'],
   'square.and.arrow.down': ['mci', 'tray-arrow-down'],
   trash: ['mci', 'trash-can-outline'],
-  'rectangle.portrait.and.arrow.right': ['mci', 'logout'],
   house: ['mi', 'home'],
   'chart.bar': ['mi', 'bar-chart'],
   'person.crop.circle': ['mi', 'account-circle'],

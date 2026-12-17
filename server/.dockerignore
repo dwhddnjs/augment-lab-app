@@ -1,8 +1,0 @@
-node_modules
-dist
-src/db/generated
-test
-**/*.test.ts
-.env
-.env.*
-README.md
