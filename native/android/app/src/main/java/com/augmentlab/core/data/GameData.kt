@@ -43,7 +43,6 @@ class GameData(val locale: AppLocale, read: (String) -> String) {
         augments = json.decodeFromString(read("augments.$l.json"))
         augmentsById = augments.byFirst { it.id }
         augmentPool = augments.filter { "aram" in it.modes }
-        Cdn.registerAugmentIcons(augments)
 
         champions = json.decodeFromString(read("champions.$l.json"))
         championsById = champions.byFirst { it.id }
@@ -94,5 +93,5 @@ class GameDataStore(locale: AppLocale, private val load: (AppLocale) -> GameData
 }
 
 /** 라이엇이 id를 바꾼 아이템(옛 → 새) — 옛 id로 저장된 빌드도 새 아이템으로 읽는다. 웹·iOS GameData와 같은 표 */
-// ponytail: 코드에 둔 표라 원격 데이터만으론 못 늘린다. id 변경이 잦아지면 data/ JSON으로
+// ponytail: 코드에 둔 표라 id가 바뀔 때마다 세 플랫폼을 같이 고친다. 잦아지면 data/ JSON으로
 internal val ITEM_ID_ALIASES = mapOf("3097" to "3095") // 16.24.1 폭풍갈퀴

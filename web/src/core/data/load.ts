@@ -1,6 +1,5 @@
 // 데이터 로더 — 시그니처는 W-00이 고정, 모델·인덱스는 W-02a.
 // 서버(프리렌더)와 클라이언트 모두 렌더 전에 loadGameData(locale)를 await 하고, 렌더 중에는 gameData(locale)로 동기로 읽는다.
-import { registerAugmentIconUrls } from './cdn.ts'
 import type { Locale } from './locale.ts'
 import type {
   Augment,
@@ -43,7 +42,7 @@ export interface GameData {
 const byId = <T extends { id: string }>(list: T[]) => new Map(list.map((x) => [x.id, x]))
 
 /** 라이엇이 id를 바꾼 아이템(옛 → 새) — 옛 id로 저장된 빌드도 새 아이템으로 읽는다. iOS·Android GameData와 같은 표 */
-// ponytail: 코드에 둔 표라 원격 데이터만으론 못 늘린다. id 변경이 잦아지면 data/ JSON으로
+// ponytail: 코드에 둔 표라 id가 바뀔 때마다 세 플랫폼을 같이 고친다. 잦아지면 data/ JSON으로
 export const ITEM_ID_ALIASES: Readonly<Record<string, string>> = { '3097': '3095' } // 16.24.1 폭풍갈퀴
 
 function withItemAliases<T>(m: Map<string, T>): Map<string, T> {
@@ -79,7 +78,6 @@ export function loadGameData(locale: Locale): Promise<GameData> {
     const bundle = locale === 'en' ? import('./bundle.en.ts') : import('./bundle.ko.ts')
     p = Promise.all([bundle, loadShared()]).then(([b, shared]) => {
       const augments = b.augments as unknown as Augment[]
-      registerAugmentIconUrls(augments)
       const champions = b.champions as Champion[]
       const items = b.items as unknown as Item[]
       const tierlistItems = b.tierlistItems as TierItem[]
